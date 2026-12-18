@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const lib = process.argv[2] || join(root, '..', '..', 'study-library', 'library', 'calculus-made-easy');
+const lib = process.argv[2] || join(root, '..', '..', '..', 'study-library', 'library', 'calculus-made-easy');
 const srcDir = join(lib, 'original');
 const assetDir = join(lib, 'site', 'assets');
 const outDir = join(root, 'text', 'en');

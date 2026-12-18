@@ -5,10 +5,10 @@ await page.route('http://lbh.test/**', r => r.fulfill({ status: 200, contentType
 await page.setViewportSize({ width: 1300, height: 900 });
 await page.goto('http://lbh.test/index.html', { waitUntil: 'load' });
 await page.waitForTimeout(500);
-const ids = await page.$$eval('.side a.li', as => as.map(a => a.getAttribute('href')).filter(h => h.startsWith('?lesson=')).map(h => h.slice(8)));
+const ids = await page.$$eval('.side a.li', as => as.map(a => a.getAttribute('href')).filter(h => h.startsWith('?ch=')).map(h => h.slice(4)));
 const out = [];
 for (const id of ids) {
-  await page.goto('http://lbh.test/index.html?lesson=' + id, { waitUntil: 'load' });
+  await page.goto('http://lbh.test/index.html?ch=' + id, { waitUntil: 'load' });
   await page.waitForTimeout(600);
   const n = await page.$$eval('.b-widget', ws => ws.length);
   const res = await page.evaluate(async () => {

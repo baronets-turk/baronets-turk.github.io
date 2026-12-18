@@ -13,7 +13,7 @@ Course.glossary({
 });
 
 const pre = s => '<pre style="background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0">' + s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>';
-const L = (n, t) => `<b>lesson ${n}</b> (<a href="?lesson=${t[0]}">${t[1]}</a>)`;
+const L = (n, t) => `<b>lesson ${n}</b> (<a href="?ch=${t[0]}">${t[1]}</a>)`;
 const LS = {
   1: ['pixels', 'Pixels, colour and light'], 3: ['dot-cross', 'Dot and cross: angles, light and frames'], 4: ['camera', 'Rays and a camera made of them'],
   5: ['sphere', 'Hitting a sphere'], 6: ['shapes', 'Planes, boxes and a whole scene'], 7: ['shading', 'Light and shadow'], 8: ['mirrors-glass', 'Mirrors and recursion'],
@@ -242,7 +242,7 @@ Course.lesson({
   ],
   blocks: [
     { type: 'h', text: 'Light is a spectrum' },
-    { type: 'text', html: `<p>Since <a href="?lesson=pixels">lesson 1</a> a colour has been three numbers, red, green and blue. That lesson also said this is a shortcut: real light is a mix of pure colours. Physically, light is a wave, and a pure colour is one [[wavelength]]: the distance from one crest of the wave to the next. Your eyes respond to wavelengths from about 380 nanometres (violet) to about 700 nm (deep red); a nanometre, nm, is a millionth of a millimetre. Sunlight contains all of them in roughly equal amounts; we call that mixture white. A sodium street lamp emits almost only 589 nm; a red laser only 650 nm.</p>
+    { type: 'text', html: `<p>Since <a href="?ch=pixels">lesson 1</a> a colour has been three numbers, red, green and blue. That lesson also said this is a shortcut: real light is a mix of pure colours. Physically, light is a wave, and a pure colour is one [[wavelength]]: the distance from one crest of the wave to the next. Your eyes respond to wavelengths from about 380 nanometres (violet) to about 700 nm (deep red); a nanometre, nm, is a millionth of a millimetre. Sunlight contains all of them in roughly equal amounts; we call that mixture white. A sodium street lamp emits almost only 589 nm; a red laser only 650 nm.</p>
 <p>A [[spectrum]] S(λ) says how much light there is at each wavelength. The Greek letter λ (“lambda”) is the usual symbol for a wavelength, and S(λ) reads “the amount S at wavelength λ”. An RGB triple is what remains after an eye or a camera has <i>summarised</i> that spectrum. Usually the summary is enough. It fails exactly when wavelengths are treated differently by the scene, and glass is the classic case: it bends violet more than red. To render a rainbow you must trace wavelengths.</p>` },
     { type: 'h', text: 'From a spectrum to RGB: the colour matching functions' },
     { type: 'text', html: `<p>The eye has three kinds of colour sensors, the cone cells of lesson 1, sensitive to long, medium and short wavelengths. In 1931 the CIE (the International Commission on Illumination) turned colour-matching experiments with real observers into a standard: three curves, the [[colour matching functions]] x̄(λ), ȳ(λ), z̄(λ). Read them “x bar, y bar, z bar”; the bar is only part of the name. Multiply a spectrum by each curve and add up over all wavelengths: you get three numbers X, Y, Z, the [[cie xyz|CIE XYZ]] colour. Two spectra with the same XYZ look identical to a standard observer, even if the spectra differ. That is the [[metamerism]] of lesson 1, and it is why three numbers are usually enough.</p>` },

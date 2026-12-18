@@ -25,7 +25,7 @@ const strip = s => plugins.reduce((x, p) => p.strip ? p.strip(x) : x, String(s))
 const prose = s => /\p{L}\p{Ll}{2,}/u.test(strip(s).replace(/<[^>]+>/g, '').replace(/\[\[[^\]]*\]\]/g, ''));
 /** Reports reader-visible strings that are not { en, ru, … } and language objects missing a language. */
 function checkLangs(o, where, field = '') {
-  if (typeof o === 'string') { if (VISIBLE.has(field) && prose(o)) err(where, `not translated (needs { ${langs.join(', ')} }): ${o.slice(0, 60)}`); return; }
+  if (typeof o === 'string') { if (langs.length > 1 && VISIBLE.has(field) && prose(o)) err(where, `not translated (needs { ${langs.join(', ')} }): ${o.slice(0, 60)}`); return; }
   if (!o || typeof o !== 'object' || o instanceof RegExp || typeof o === 'function') return;
   if (!Array.isArray(o) && langs[0] in o) {
     for (const x of langs) if (typeof o[x] !== typeof o[langs[0]] || (typeof o[x] === 'string' && !o[x].trim())) err(where, `missing or empty “${x}”`);
@@ -42,6 +42,7 @@ for (const [pat, key] of autoterms) {
 }
 for (const k in glossary) {
   const g = glossary[k];
+  if (typeof g === 'string' && langs.length === 1) { walkStrings(g, s => { for (const m of s.matchAll(/\[\[([^\]|]+)/g)) if (!glossary[m[1].trim().toLowerCase()]) err(`glossary ${k}`, `links to undefined term [[${m[1]}]]`); }); continue; }
   if (!g || typeof g !== 'object' || langs.some(x => typeof g[x] !== 'string') || langs.slice(1).some(x => !(g.term && g.term[x]))) err(`glossary ${k}`, `needs { term: { ${langs.slice(1).join(', ')} }, ${langs.join(', ')} }`);
   walkStrings(g, s => { for (const m of s.matchAll(/\[\[([^\]|]+)/g)) if (!glossary[m[1].trim().toLowerCase()]) err(`glossary ${k}`, `links to undefined term [[${m[1]}]]`); });
 }
@@ -53,6 +54,7 @@ const images = new Set(imageFiles());
 const selected = lessons.filter(l => !only.length || only.includes(l.id) || only.includes(l.chapter));
 const ids = new Set();
 const checks = [];
+const raw = config.verify.raw && config.verify.raw.length ? new RegExp(`\\.(${config.verify.raw.join('|')})(\\[|\\.|$)`) : null;
 for (const l of selected) {
   const where = `${files[l.id]} (${l.id})`;
   if (ids.has(l.id)) err(where, 'duplicate id'); ids.add(l.id);
@@ -60,6 +62,7 @@ for (const l of selected) {
   if (l.passport && !(l.passport.level >= 1 && l.passport.level <= 3)) err(where, 'passport.level must be 1, 2 or 3');
   checkLangs({ title: l.title, summary: l.summary, part: l.part, label: l.label, passport: l.passport }, where);
   walkStrings(l, (s, p) => {
+    if (raw && raw.test(p)) return;
     for (const m of s.matchAll(/\[\[([^\]|]+)/g)) if (!glossary[m[1].trim().toLowerCase()]) err(`${where} ${p}`, `glossary term [[${m[1]}]] is not defined`);
     for (const m of s.matchAll(/href="\?ch=([^"#&]+)(?:#([^"]+))?"/g)) {
       const to = lessons.find(x => x.id === m[1]);

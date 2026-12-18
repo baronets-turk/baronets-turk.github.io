@@ -1,59 +1,66 @@
 (() => {
 'use strict';
 
-const LS_KEY = 'lightbyhand.v1';
-const store = (() => {
-  let s = {};
-  try { s = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (e) { s = {}; }
-  s.done = s.done || {};
-  s.code = s.code || {};
-  s.codeT = s.codeT || {};
-  s.asm = s.asm || {};
-  s.asmT = s.asmT || {};
-  s.last = s.last || null;
-  s.lastT = s.lastT || 0;
-  return s;
-})();
+const addLesson = Course.lesson;
+/** Registers a lesson: its number is its label, a recap without a title gets the course's default one. */
+Course.lesson = l => {
+  if (l.label === undefined) l.label = String(l.num);
+  (l.blocks || []).forEach(b => { if (b.type === 'recap' && !b.title) b.title = 'What you now know'; });
+  addLesson(l);
+};
+Course.glossary({ term: 'Words like this one are glossary terms. Hover or tap them for a short definition. The full list is on the Glossary page.' });
+
+Course.plugin(E => {
+const { h, esc } = E;
+const IS_MAC = /Mac|iPhone|iPad|iPod/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '');
+const MOD = IS_MAC ? '⌘' : 'Ctrl';
 
 const API = 'api/progress';
-const sync = { mode: 'local', timer: 0 };
+const sync = { mode: 'local', timer: 0, last: null };
+const keep = () => { try { localStorage.setItem(E.config.storageKey, JSON.stringify(E.store)); } catch (e) {} };
+function fill(s) {
+  s.code = s.code || {}; s.codeT = s.codeT || {};
+  s.asm = s.asm || {}; s.asmT = s.asmT || {};
+  s.lastT = s.lastT || 0;
+}
 function mergeInto(remote) {
   if (!remote || typeof remote !== 'object') return;
-  for (const k in remote.done || {}) if (remote.done[k] === true) store.done[k] = true;
+  const s = E.store;
+  for (const k in remote.done || {}) if (remote.done[k] === true) s.done[k] = true;
   const rt = remote.codeT || {};
   for (const k in remote.code || {}) {
     const t = Number(rt[k]) || 0;
-    if (typeof remote.code[k] === 'string' && (store.code[k] === undefined || t > (store.codeT[k] || 0))) { store.code[k] = remote.code[k]; store.codeT[k] = t; }
+    if (typeof remote.code[k] === 'string' && (s.code[k] === undefined || t > (s.codeT[k] || 0))) { s.code[k] = remote.code[k]; s.codeT[k] = t; }
   }
   const at = remote.asmT || {};
   for (const k in remote.asm || {}) {
     const t = Number(at[k]) || 0;
-    if (Array.isArray(remote.asm[k]) && (store.asm[k] === undefined || t > (store.asmT[k] || 0))) { store.asm[k] = remote.asm[k]; store.asmT[k] = t; }
+    if (Array.isArray(remote.asm[k]) && (s.asm[k] === undefined || t > (s.asmT[k] || 0))) { s.asm[k] = remote.asm[k]; s.asmT[k] = t; }
   }
-  if ((Number(remote.lastT) || 0) > store.lastT && typeof remote.last === 'string') { store.last = remote.last; store.lastT = Number(remote.lastT); }
+  if ((Number(remote.lastT) || 0) > s.lastT && typeof remote.last === 'string') { s.last = remote.last; s.lastT = Number(remote.lastT); }
+}
+function paintSync(el) {
+  el.className = 'sync s-' + sync.mode;
+  el.textContent = { server: 'Progress saved on your server', offline: 'Server unreachable · saved in this browser', local: 'Progress saved in this browser' }[sync.mode];
 }
 function setSync(mode) {
   if (sync.mode === mode) return;
   sync.mode = mode;
-  const el = document.getElementById('syncState');
+  const el = document.querySelector('.side .sync');
   if (el) paintSync(el);
-}
-function paintSync(el) {
-  const txt = { server: 'Progress saved on your server', offline: 'Server unreachable · saved in this browser', local: 'Progress saved in this browser' }[sync.mode];
-  el.className = 'sync s-' + sync.mode;
-  el.textContent = txt;
 }
 async function push(keepalive) {
   clearTimeout(sync.timer); sync.timer = 0;
   try {
-    const r = await fetch(API, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(store), keepalive: !!keepalive });
+    const r = await fetch(API, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(E.store), keepalive: !!keepalive });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    if (!keepalive) { mergeInto(await r.json()); try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {} }
+    if (!keepalive) { mergeInto(await r.json()); keep(); }
     setSync('server');
   } catch (e) { setSync('offline'); }
 }
+/** Merges the progress kept by the local progress server (server/server.ts) into this browser's, when the page is served by it. */
 async function initSync() {
-  if (location.protocol === 'file:' || PATHS) return;
+  if (location.protocol === 'file:' || window.BOOK_SITE || /\.github\.io$/.test(location.hostname)) return;
   try {
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 2000);
@@ -61,60 +68,14 @@ async function initSync() {
     clearTimeout(to);
     if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return;
     mergeInto(await r.json());
-    try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+    keep();
     sync.mode = 'server';
     push();
     addEventListener('pagehide', () => { if (sync.timer) push(true); });
     setInterval(() => { if (sync.mode === 'offline') push(); }, 30000);
   } catch (e) {}
 }
-const save = () => {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
-  if (sync.mode !== 'local') { clearTimeout(sync.timer); sync.timer = setTimeout(() => push(), 700); }
-};
 
-const lessons = [];
-const glossary = {};
-let disposers = [];
-const onDispose = fn => disposers.push(fn);
-
-const Course = window.Course = {
-  /** Registers one lesson. See AUTHORING.md for the object shape. */
-  lesson(l) { lessons.push(l); },
-  /** Adds glossary terms: { key: 'definition html' }. Keys are matched case-insensitively. */
-  glossary(obj) { for (const k in obj) glossary[k.toLowerCase()] = obj[k]; },
-  /** Starts the app once every lesson script has registered. */
-  boot,
-};
-
-const $ = (sel, root = document) => root.querySelector(sel);
-function h(tag, cls, html) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (html !== undefined) e.innerHTML = html;
-  return e;
-}
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const IS_MAC = /Mac|iPhone|iPad|iPod/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '');
-const MOD = IS_MAC ? '⌘' : 'Ctrl';
-const rich = s => String(s || '').replace(/⌘\s*\/\s*Ctrl/g, MOD).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, k, t) => `<button type="button" class="term" data-k="${esc(k.trim().toLowerCase())}">${t || k}</button>`);
-
-function toast(msg, kind = 'ok') {
-  const t = h('div', 'toast ' + kind, msg);
-  document.body.appendChild(t);
-  requestAnimationFrame(() => t.classList.add('in'));
-  setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, 2600);
-}
-
-const probeEl = h('i');
-probeEl.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
-const css = name => {
-  if (!probeEl.isConnected) document.body.appendChild(probeEl);
-  probeEl.style.color = `var(${name})`;
-  return getComputedStyle(probeEl).color;
-};
-
-/* ---------------- syntax highlighting ---------------- */
 const KW = {
   js: new Set('const let var function return if else for while do break continue new of in typeof instanceof await async class this switch case default try catch throw finally yield'.split(' ')),
   glsl: new Set('in out inout uniform const return if else for while do break continue struct discard precision highp mediump lowp layout flat smooth'.split(' ')),
@@ -123,6 +84,7 @@ const TYPES = {
   js: new Set('true false null undefined NaN Infinity Math Array Float32Array Float64Array Uint8Array Number String Object'.split(' ')),
   glsl: new Set('void bool int uint float vec2 vec3 vec4 ivec2 ivec3 ivec4 uvec2 uvec3 uvec4 bvec2 bvec3 mat2 mat3 mat4 sampler2D true false'.split(' ')),
 };
+/** Source code as HTML with spans for comments, strings, numbers, keywords, types and calls. */
 function highlight(src, lang) {
   const kw = KW[lang] || KW.js, ty = TYPES[lang] || TYPES.js;
   const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d+\.?\d*(?:[eE][+-]?\d+)?[uf]?\b|\.\d+(?:[eE][+-]?\d+)?\b)|(#\s*\w+)|([A-Za-z_$][\w$]*)/g;
@@ -167,7 +129,6 @@ function bracketHint(code) {
   return null;
 }
 
-/* ---------------- editor ---------------- */
 const LH = 21, PAD = 12;
 let charW = 0;
 function measureChar() {
@@ -199,7 +160,7 @@ function Editor(parent, opts) {
   parent.append(root);
   let errLine = 0, nLines = 0;
 
-  function sync() {
+  function paint() {
     const v = ta.value;
     pre.innerHTML = highlight(v, lang) + '\n';
     const lines = v.split('\n');
@@ -227,7 +188,7 @@ function Editor(parent, opts) {
     if (!ok) ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
     changed();
   }
-  function changed() { sync(); if (opts.onChange) opts.onChange(ta.value); }
+  function changed() { paint(); if (opts.onChange) opts.onChange(ta.value); }
   function lineBounds() {
     const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
     const ls = v.lastIndexOf('\n', s - 1) + 1;
@@ -291,10 +252,10 @@ function Editor(parent, opts) {
     }
   });
   ta.value = opts.value || '';
-  sync();
-  const ro = new ResizeObserver(() => sync());
+  paint();
+  const ro = new ResizeObserver(() => paint());
   ro.observe(scroller);
-  onDispose(() => ro.disconnect());
+  E.onDispose(() => ro.disconnect());
   return {
     root,
     get value() { return ta.value; },
@@ -304,7 +265,7 @@ function Editor(parent, opts) {
   };
 }
 
-/* ---------------- JS runner ---------------- */
+/** Runs learner JavaScript against the runtime `rt`: prelude, code, then the check, posting log/check/error/done messages. Stringified into the Web Worker, so it uses nothing outside its arguments. */
 async function __runCode(rt, m, post, useWith) {
   const AsyncFunction = (async () => {}).constructor;
   const pre = m.prelude ? m.prelude + '\n' : '';
@@ -367,7 +328,6 @@ function startJS(m, canvas, on) {
   }
 }
 
-/* ---------------- GLSL runner ---------------- */
 const GLSL_PRE = `#version 300 es
 precision highp float;
 precision highp int;
@@ -421,6 +381,7 @@ void main() {
 const GLSL_VS = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 
+/** Compiles and draws a Shadertoy-style GLSL exercise on a WebGL2 canvas, with progressive accumulation, exposure and pixel probes. */
 function GLRunner(canvas, block, on) {
   const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, alpha: false });
   if (!gl) throw new Error('WebGL2 is not available in this browser.');
@@ -554,119 +515,6 @@ function GLRunner(canvas, block, on) {
   };
 }
 
-/* ---------------- blocks ---------------- */
-const blockKey = (lesson, b, i) => `${lesson.id}:${b.id || i}`;
-const isRequired = b => (b.type === 'code' && !b.optional) || b.type === 'quiz';
-function lessonProgress(l) {
-  const req = l.blocks.map((b, i) => [b, i]).filter(([b]) => isRequired(b));
-  const done = req.filter(([b, i]) => store.done[blockKey(l, b, i)]).length;
-  return { done, total: req.length };
-}
-function markDone(key, lesson) {
-  if (store.done[key]) return;
-  store.done[key] = true;
-  save();
-  refreshSidebar();
-  const p = lessonProgress(lesson);
-  const lp = document.querySelector('.l-prog');
-  if (lp) lp.textContent = `${p.done} / ${p.total} done`;
-  if (p.done === p.total) toast(`Lesson ${lesson.num} complete. ${lesson.num < lessons[lessons.length - 1].num ? 'On to the next one.' : 'You finished the course!'}`, 'big');
-}
-
-/** Numbers the text figures of a lesson (`<figure class="tfig" data-fig="id">`) as "Figure N.k" and turns every `<button class="figref" data-fig="id">` into a link that scrolls to it. */
-function numberFigures(root, num) {
-  root.querySelectorAll('figure.tfig[data-fig]').forEach((f, i) => {
-    const name = `Figure ${num}.${i + 1}`;
-    const cap = f.querySelector('figcaption');
-    if (cap) cap.insertAdjacentHTML('afterbegin', `<b>${name}.</b> `);
-    root.querySelectorAll(`.figref[data-fig="${f.dataset.fig}"]`).forEach(r => {
-      r.textContent = name;
-      r.onclick = () => { cancelRestore(); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); };
-    });
-  });
-}
-function renderText(b) { const d = h('div', 'b-text prose', rich(b.html)); return d; }
-function renderH(b, lesson, i) {
-  const e = h('h2', 'b-h', esc(b.text));
-  e.id = `s-${lesson.id}-${i}`;
-  return e;
-}
-function renderMath(b) {
-  const d = h('div', 'b-math');
-  d.append(h('div', 'formula', b.formula));
-  if (b.legend && b.legend.length) {
-    const t = h('dl', 'legend');
-    b.legend.forEach(([sym, meaning]) => { t.append(h('dt', '', sym), h('dd', '', rich(meaning))); });
-    d.append(t);
-  }
-  if (b.caption) d.append(h('div', 'cap', rich(b.caption)));
-  return d;
-}
-const CALLOUT = { tip: 'Tip', warn: 'Watch out', nerd: 'Nerd corner', history: 'History', intuition: 'Intuition', try: 'Try this' };
-function renderCallout(b) {
-  const d = h('aside', 'b-callout k-' + (b.kind || 'tip'));
-  d.append(h('div', 'co-k', CALLOUT[b.kind] || 'Note'));
-  if (b.title) d.append(h('div', 'co-t', rich(b.title)));
-  d.append(h('div', 'prose', rich(b.html)));
-  return d;
-}
-function renderTable(b) {
-  const w = h('div', 'b-table');
-  const t = h('table');
-  if (b.head) t.append(h('thead', '', '<tr>' + b.head.map(c => `<th>${rich(c)}</th>`).join('') + '</tr>'));
-  t.append(h('tbody', '', b.rows.map(r => '<tr>' + r.map(c => `<td>${rich(c)}</td>`).join('') + '</tr>').join('')));
-  w.append(t);
-  if (b.caption) w.append(h('div', 'cap', rich(b.caption)));
-  return w;
-}
-function renderRecap(b) {
-  const d = h('div', 'b-recap');
-  d.append(h('div', 'co-k', b.title || 'What you now know'));
-  d.append(h('ul', '', b.items.map(x => `<li>${rich(x)}</li>`).join('')));
-  return d;
-}
-function renderSteps(b) {
-  const d = h('div', 'b-steps');
-  if (b.title) d.append(h('div', 'st-title', rich(b.title)));
-  const nav = h('div', 'st-nav'), body = h('div', 'st-body prose'), foot = h('div', 'st-foot');
-  let k = 0;
-  const prev = h('button', 'btn', '← Back'), next = h('button', 'btn pri', 'Next →');
-  const show = () => {
-    [...nav.children].forEach((c, i) => c.classList.toggle('on', i === k));
-    body.innerHTML = `<h4>${rich(b.items[k].title)}</h4>` + rich(b.items[k].html);
-    prev.disabled = k === 0; next.disabled = k === b.items.length - 1;
-  };
-  b.items.forEach((it, i) => { const p = h('button', 'st-pill', `<span>${i + 1}</span>${rich(it.title)}`); p.onclick = () => { k = i; show(); }; nav.append(p); });
-  prev.onclick = () => { if (k > 0) { k--; show(); } };
-  next.onclick = () => { if (k < b.items.length - 1) { k++; show(); } };
-  foot.append(prev, next);
-  d.append(nav, body, foot);
-  show();
-  return d;
-}
-function renderQuiz(b, lesson, i) {
-  const key = blockKey(lesson, b, i);
-  const d = h('div', 'b-quiz' + (store.done[key] ? ' solved' : ''));
-  d.append(h('div', 'co-k', 'Check yourself'));
-  d.append(h('div', 'q', rich(b.q)));
-  const opts = h('div', 'opts'), ex = h('div', 'explain prose');
-  b.options.forEach((o, k) => {
-    const text = typeof o === 'string' ? o : o.text, why = typeof o === 'string' ? '' : (o.why || '');
-    const btn = h('button', 'opt', `<span class="mk">${String.fromCharCode(65 + k)}</span><span>${rich(text)}</span>`);
-    btn.onclick = () => {
-      const right = k === b.answer;
-      btn.classList.add(right ? 'right' : 'wrong');
-      ex.innerHTML = (right ? '<b class="ok">Correct.</b> ' : '<b class="bad">Not quite.</b> ') + rich(right ? (b.explain || '') : (why || 'Think again, then try another option.'));
-      ex.classList.add('in');
-      if (right) { d.classList.add('solved'); markDone(key, lesson); [...opts.children].forEach(c => { c.disabled = true; }); }
-    };
-    opts.append(btn);
-  });
-  d.append(opts, ex);
-  if (store.done[key]) { const rb = opts.children[b.answer]; rb.classList.add('right'); [...opts.children].forEach(c => { c.disabled = true; }); ex.innerHTML = '<b class="ok">Solved.</b> ' + rich(b.explain || ''); ex.classList.add('in'); }
-  return d;
-}
-
 /** Builds the program for Assemble mode: each slot's `find` text in the starter is replaced by the chosen option, indented like `find`. pick(k) returns the option text for slot k, or null for an empty slot. */
 function assembleCode(starter, slots, pick) {
   let s = starter;
@@ -686,9 +534,11 @@ function seededOrder(seed, n) {
   return a;
 }
 const COARSE = matchMedia('(pointer: coarse)').matches;
-const asmPreferred = () => store.asmMode !== undefined ? store.asmMode : COARSE;
+const asmPreferred = () => E.store.asmMode !== undefined ? E.store.asmMode : COARSE;
 
+/** Assemble mode of an exercise: the starter with a tappable slot at every TODO; each slot opens a menu of shuffled lines to pick from. */
 function AsmView(parent, b, key, lang, onChange) {
+  const store = E.store;
   const root = h('div', 'asm');
   const pre = h('pre', 'hl asm-code');
   const menu = h('div', 'asm-menu');
@@ -723,7 +573,7 @@ function AsmView(parent, b, key, lang, onChange) {
     orders[open].forEach(j => {
       const o = h('button', 'asm-opt' + (picks[open] === j ? ' on' : ''), `<pre class="hl">${highlight(sl.options[j], lang)}</pre>`);
       o.dataset.i = j;
-      o.onclick = () => { picks[open] = j; store.asm[key] = picks.slice(); store.asmT[key] = Date.now(); save(); const nx = b.slots.findIndex((_, q) => chosen(q) < 0); open = -1; paint(); onChange(); if (nx >= 0) toggle(nx); };
+      o.onclick = () => { picks[open] = j; store.asm[key] = picks.slice(); store.asmT[key] = Date.now(); E.save(); const nx = b.slots.findIndex((_, q) => chosen(q) < 0); open = -1; paint(); onChange(); if (nx >= 0) toggle(nx); };
       menu.append(o);
     });
     const btn = pre.querySelector(`.asm-slot[data-k="${open}"]`);
@@ -738,17 +588,30 @@ function AsmView(parent, b, key, lang, onChange) {
     get value() { return assembleCode(b.starter, b.slots, k => chosen(k) < 0 ? null : b.slots[k].options[chosen(k)]); },
     get complete() { return b.slots.every((_, k) => chosen(k) >= 0); },
     reveal(on) { reveal = on; open = -1; paint(); },
-    reset() { picks = Array(n).fill(-1); store.asm[key] = picks.slice(); store.asmT[key] = Date.now(); save(); open = -1; paint(); },
+    reset() { picks = Array(n).fill(-1); store.asm[key] = picks.slice(); store.asmT[key] = Date.now(); E.save(); open = -1; paint(); },
   };
 }
 
-function renderCode(b, lesson, i) {
-  const key = blockKey(lesson, b, i);
-  const lang = b.lang || 'js';
-  const d = h('div', 'b-code' + (store.done[key] ? ' passed' : ''));
+function codeHead(b, lang) {
   const head = h('div', 'cb-head');
   head.append(h('span', 'cb-lang', lang === 'glsl' ? 'GLSL · GPU' : 'JavaScript'));
   head.append(h('b', 'cb-title', esc(b.title || 'Exercise')));
+  return head;
+}
+/** A coding exercise (`code` block): task, read-only prelude, editor or Assemble mode, output canvas, Run / Stop / Hint / Solution / Reset, console with the checks. */
+function renderCode(b, ctx, i) {
+  const lesson = ctx.lesson, store = E.store;
+  const key = `${lesson.id}:${b.id || i}`;
+  const lang = b.lang || 'js';
+  if (E.PRINT()) {
+    const d = h('div', 'b-code');
+    d.append(codeHead(b, lang));
+    if (b.task) d.append(h('div', 'cb-task prose', E.richT(b.task, ctx)));
+    d.append(h('pre', 'hl cb-print', highlight(b.starter || '', lang)));
+    return d;
+  }
+  const d = h('div', 'b-code' + (store.done[key] ? ' passed' : ''));
+  const head = codeHead(b, lang);
   const state = h('span', 'cb-state', b.optional ? 'optional' : (store.done[key] ? 'passed' : 'to do'));
   head.append(state);
   const hasAsm = Array.isArray(b.slots) && b.slots.length > 0;
@@ -759,7 +622,7 @@ function renderCode(b, lesson, i) {
     head.append(modeSw);
   }
   d.append(head);
-  if (b.task) d.append(h('div', 'cb-task prose', rich(b.task)));
+  if (b.task) d.append(h('div', 'cb-task prose', E.richT(b.task, ctx)));
   if (b.prelude) {
     const det = h('details', 'cb-prelude');
     det.append(h('summary', '', `Code already written for you (${b.prelude.split('\n').length} lines, runs before yours)`));
@@ -780,7 +643,7 @@ function renderCode(b, lesson, i) {
   let showingSolution = false;
   const ed = Editor(left, {
     value: mine, lang,
-    onChange: v => { if (!showingSolution) { mine = v; store.code[key] = v; store.codeT[key] = Date.now(); save(); } },
+    onChange: v => { if (!showingSolution) { mine = v; store.code[key] = v; store.codeT[key] = Date.now(); E.save(); } },
     onRun: () => run(),
   });
   const asm = hasAsm ? AsmView(left, b, key, lang, () => {}) : null;
@@ -792,7 +655,7 @@ function renderCode(b, lesson, i) {
     d.classList.toggle('asm-on', on);
   };
   if (hasAsm) {
-    modeSw.querySelectorAll('button').forEach(x => { x.onclick = () => { const on = x.dataset.m === '1'; store.asmMode = on; save(); setMode(on); }; });
+    modeSw.querySelectorAll('button').forEach(x => { x.onclick = () => { const on = x.dataset.m === '1'; store.asmMode = on; E.save(); setMode(on); }; });
     setMode(asmOn);
   }
   const [cw, ch] = b.canvas || (lang === 'glsl' ? [480, 270] : [320, 180]);
@@ -846,7 +709,7 @@ function renderCode(b, lesson, i) {
   let hintN = 0;
   const updHint = () => { bHint.textContent = hintN < (b.hints || []).length ? `Hint (${(b.hints || []).length - hintN} left)` : 'No more hints'; bHint.disabled = hintN >= (b.hints || []).length; };
   updHint();
-  bHint.onclick = () => { if (hintN < b.hints.length) { hintBox.append(h('div', 'hint prose', `<b>Hint ${hintN + 1}.</b> ` + rich(b.hints[hintN]))); hintN++; updHint(); } };
+  bHint.onclick = () => { if (hintN < b.hints.length) { hintBox.append(h('div', 'hint prose', `<b>Hint ${hintN + 1}.</b> ` + E.rich(b.hints[hintN]))); hintN++; updHint(); } };
   bSol.onclick = () => {
     showingSolution = !showingSolution;
     if (asm && asmOn) asm.reveal(showingSolution);
@@ -860,7 +723,7 @@ function renderCode(b, lesson, i) {
     armed = 0; bReset.textContent = 'Reset';
     showingSolution = false; bSol.textContent = 'Show solution'; d.classList.remove('sol');
     if (asm && asmOn) { asm.reveal(false); asm.reset(); return; }
-    mine = b.starter; store.code[key] = b.starter; store.codeT[key] = Date.now(); save(); ed.set(b.starter);
+    mine = b.starter; store.code[key] = b.starter; store.codeT[key] = Date.now(); E.save(); ed.set(b.starter);
   };
 
   let job = null, gl = null, watchdog = 0;
@@ -868,7 +731,7 @@ function renderCode(b, lesson, i) {
   function passed() {
     if (b.optional) { state.textContent = 'ran'; return; }
     d.classList.add('passed'); state.textContent = 'passed';
-    if (!store.done[key]) { toast('✓ Exercise passed'); markDone(key, lesson); }
+    if (!store.done[key]) { E.toast('✓ Exercise passed'); E.markDone(key, lesson); }
   }
   function stop() {
     if (job) { job.stop(); job = null; }
@@ -892,7 +755,7 @@ function renderCode(b, lesson, i) {
           }
         }); } catch (e) { line('bad', esc(e.message || String(e))); return; }
         if (expoInput) expoInput.oninput = () => gl.setExposure(parseFloat(expoInput.value));
-        onDispose(() => gl && gl.dispose());
+        E.onDispose(() => gl && gl.dispose());
       }
       const r = gl.run(code);
       if (!r.ok) {
@@ -915,7 +778,7 @@ function renderCode(b, lesson, i) {
     job = startJS({ code, prelude: b.prelude || '', check: b.check || '', width: cw, height: ch }, c, (t, data) => {
       if (t === 'log') line('log', esc(data));
       else if (t === 'status') status.textContent = data;
-      else if (t === 'check') { gotChecks++; if (!data.ok) failed++; line(data.ok ? 'ok' : 'bad', (data.ok ? '✓ ' : '✗ ') + rich(esc(data.msg))); }
+      else if (t === 'check') { gotChecks++; if (!data.ok) failed++; line(data.ok ? 'ok' : 'bad', (data.ok ? '✓ ' : '✗ ') + E.rich(esc(data.msg))); }
       else if (t === 'error') {
         bRun.classList.remove('busy'); clearTimeout(watchdog);
         if (data.phase === 'syntax') {
@@ -943,178 +806,54 @@ function renderCode(b, lesson, i) {
   }
   bRun.onclick = run;
   bStop.onclick = () => { stop(); status.textContent = 'Stopped'; };
-  onDispose(stop);
+  E.onDispose(stop);
   if (b.autorun) setTimeout(run, 60);
   return d;
 }
 
-/* ---------------- widget API ---------------- */
-function widgetAPI(el, own = onDispose) {
-  const onDispose = own;
-  const api = {};
-  api.css = css;
-  api.h = h;
-  api.esc = esc;
-  api.rich = rich;
-  api.v = makeRuntime({ width: 1, height: 1 }).api;
-  api.fig = (parent, draw, opt = {}) => {
-    const box = h('div', 'fig');
-    box.style.height = (opt.height || 340) + 'px';
-    const c = h('canvas');
-    box.append(c);
-    parent.append(box);
-    const g = c.getContext('2d');
-    const f = { canvas: c, ctx: g, box, W: 0, H: 0, redraw() { if (f.W > 0) draw(g, f.W, f.H, f); } };
-    const ro = new ResizeObserver(() => {
-      const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-      f.W = r.width; f.H = r.height;
-      c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
-      g.setTransform(d, 0, 0, d, 0, 0);
-      f.redraw();
-    });
-    ro.observe(c);
-    onDispose(() => ro.disconnect());
-    themeFigs.push(f);
-    return f;
-  };
-  api.drag = (f, handles, opt = {}) => {
-    let act = null;
-    const pos = e => { const r = f.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    f.canvas.style.touchAction = 'none';
-    f.canvas.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-    f.canvas.addEventListener('pointerdown', e => {
-      const [x, y] = pos(e);
-      let best = opt.radius || 30; act = null;
-      for (const hd of handles()) { const dd = Math.hypot(hd.x - x, hd.y - y); if (dd < best) { best = dd; act = hd; } }
-      if (!act && opt.onEmpty) { opt.onEmpty(x, y); f.redraw(); }
-      if (act) { f.canvas.setPointerCapture(e.pointerId); e.preventDefault(); document.body.classList.add('dragging'); act.set(x, y); f.redraw(); }
-    });
-    f.canvas.addEventListener('pointermove', e => {
-      const [x, y] = pos(e);
-      if (!act) { const near = handles().some(hd => Math.hypot(hd.x - x, hd.y - y) < (opt.radius || 30)); f.canvas.style.cursor = near ? 'grab' : ''; return; }
-      act.set(x, y); f.redraw();
-    });
-    const end = () => { act = null; document.body.classList.remove('dragging'); };
-    f.canvas.addEventListener('pointerup', end);
-    f.canvas.addEventListener('pointercancel', end);
-  };
-  api.controls = parent => {
-    const row = h('div', 'ctl');
-    parent.append(row);
-    const c = {
-      row,
-      slider({ label, min = 0, max = 1, step = 0.01, value = 0, format = v => (+v).toFixed(2), onInput }) {
-        const l = h('label', 'ctl-s');
-        const top = h('span', 'ctl-top', `<span>${rich(label)}</span>`);
-        const out = h('b', '', esc(format(value)));
-        top.append(out);
-        const inp = h('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
-        inp.addEventListener('input', () => { out.textContent = format(parseFloat(inp.value)); if (onInput) onInput(parseFloat(inp.value)); });
-        l.append(top, inp); row.append(l);
-        return { input: inp, get value() { return parseFloat(inp.value); }, set(v) { inp.value = v; out.textContent = format(v); } };
-      },
-      check({ label, value = false, onChange }) {
-        const l = h('label', 'ctl-c');
-        const inp = h('input'); inp.type = 'checkbox'; inp.checked = value;
-        inp.addEventListener('change', () => onChange && onChange(inp.checked));
-        l.append(inp, h('span', '', rich(label))); row.append(l);
-        return { input: inp, get value() { return inp.checked; } };
-      },
-      select({ label, options, value, onChange }) {
-        const l = h('label', 'ctl-c', `<span>${rich(label)}</span>`);
-        const s = h('select');
-        options.forEach(o => { const op = h('option', '', esc(Array.isArray(o) ? o[1] : o)); op.value = Array.isArray(o) ? o[0] : o; s.append(op); });
-        if (value !== undefined) s.value = value;
-        s.addEventListener('change', () => onChange && onChange(s.value));
-        l.append(s); row.append(l);
-        return { input: s, get value() { return s.value; } };
-      },
-      button({ label, primary, onClick }) {
-        const bt = h('button', 'btn' + (primary ? ' pri' : ''), rich(label));
-        bt.onclick = onClick; row.append(bt);
-        return bt;
-      },
-    };
-    return c;
-  };
-  api.readout = parent => { const r = h('div', 'readout'); parent.append(r); return r; };
-  api.line = (g, a, b, color, w = 2, dash) => { g.strokeStyle = color; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); };
-  api.arrow = (g, a, b, color, w = 2.5) => {
-    api.line(g, a, b, color, w);
-    const an = Math.atan2(b[1] - a[1], b[0] - a[0]), s = 8 + w * 1.2;
-    g.fillStyle = color; g.beginPath(); g.moveTo(b[0], b[1]);
-    g.lineTo(b[0] - s * Math.cos(an - 0.42), b[1] - s * Math.sin(an - 0.42));
-    g.lineTo(b[0] - s * Math.cos(an + 0.42), b[1] - s * Math.sin(an + 0.42));
-    g.closePath(); g.fill();
-  };
-  api.circle = (g, c, r, stroke, fill, w = 2) => { g.beginPath(); g.arc(c[0], c[1], r, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } };
-  api.knob = (g, p, color) => { api.circle(g, p, 8, css('--panel'), color, 2.5); };
-  api.text = (g, s, x, y, color, align = 'left', size = 13, weight = 500) => {
-    g.font = `${weight} ${size}px -apple-system, "Segoe UI", system-ui, sans-serif`;
-    g.textAlign = align; g.textBaseline = 'middle';
-    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--panel'); g.strokeText(s, x, y);
-    g.fillStyle = color; g.fillText(s, x, y);
-  };
-  api.loop = fn => {
-    let raf = 0, vis = false, last = performance.now(), alive = true;
-    const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf && alive) { last = performance.now(); raf = requestAnimationFrame(tick); } });
-    io.observe(el);
-    function tick(now) {
-      raf = 0;
-      if (!alive || !vis) return;
-      const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      if (fn(dt, now / 1000) === false) return;
-      raf = requestAnimationFrame(tick);
-    }
-    const ctl = { stop() { alive = false; if (raf) cancelAnimationFrame(raf); raf = 0; }, start() { if (!alive) { alive = true; } if (!raf && vis) { last = performance.now(); raf = requestAnimationFrame(tick); } } };
-    onDispose(() => { alive = false; io.disconnect(); if (raf) cancelAnimationFrame(raf); });
-    return ctl;
-  };
-  api.onDispose = onDispose;
-  api.lightRoom = (parent, opt) => lightRoom(parent, Object.assign({}, opt, { onDispose }));
-  return api;
+/** A formula (`math` block): preformatted unicode maths with coloured parts, a legend of every symbol, a caption. */
+function renderMath(b, ctx) {
+  const d = h('div', 'b-math');
+  d.append(h('div', 'formula', b.formula));
+  if (b.legend && b.legend.length) {
+    const t = h('dl', 'legend');
+    b.legend.forEach(([sym, meaning]) => { t.append(h('dt', '', sym), h('dd', '', E.rich(meaning))); });
+    d.append(t);
+  }
+  if (b.caption) d.append(h('div', 'cap', E.richT(b.caption, ctx)));
+  return d;
 }
-let themeFigs = [];
-function renderWidget(b) {
-  const d = h('figure', 'b-widget');
-  const head = h('div', 'w-head');
-  head.append(h('div', 'w-title', b.title ? rich(b.title) : ''));
-  const bReset = h('button', 'w-reset', '↺ Reset');
-  bReset.type = 'button';
-  bReset.title = 'Put everything back as it was at the start';
-  head.append(bReset);
-  d.append(head);
-  const el = h('div', 'w-body');
-  d.append(el);
-  if (b.caption) d.append(h('figcaption', '', rich(b.caption)));
-  let mine = [];
-  const stopMine = () => { mine.forEach(fn => { try { fn(); } catch (e) {} }); mine = []; };
-  onDispose(stopMine);
-  const start = () => {
-    try { b.setup(el, widgetAPI(el, fn => mine.push(fn))); }
-    catch (e) { console.error(e); el.append(h('div', 'cl bad', 'This experiment failed to start: ' + esc(e.message))); }
-  };
-  bReset.onclick = () => {
-    const hgt = el.offsetHeight;
-    el.style.minHeight = hgt + 'px';
-    stopMine();
-    el.innerHTML = '';
-    themeFigs = themeFigs.filter(f => f.canvas.isConnected);
-    start();
-    requestAnimationFrame(() => { el.style.minHeight = ''; });
-  };
-  setTimeout(start, 0);
+const CALLOUT = { tip: 'Tip', warn: 'Watch out', nerd: 'Nerd corner', history: 'History', intuition: 'Intuition', try: 'Try this' };
+/** An aside (`callout` block) with its kind as a label: tip, warn, nerd, history, intuition, try. */
+function renderCallout(b, ctx) {
+  const d = h('aside', 'b-callout k-' + (b.kind || 'tip'));
+  d.append(h('div', 'co-k', CALLOUT[b.kind] || 'Note'));
+  if (b.title) d.append(h('div', 'co-t', E.rich(b.title)));
+  d.append(h('div', 'prose', E.richT(b.html, ctx)));
   return d;
 }
 
-/* ---------------- 2D light room (landing hero) ---------------- */
+/** Numbers the text figures of a lesson (`<figure class="tfig" data-fig="id">`) as "Figure N.k" and turns every `<button class="figref" data-fig="id">` into a link that scrolls to it. */
+function numberFigures(root, num) {
+  root.querySelectorAll('figure.tfig[data-fig]').forEach((f, i) => {
+    const name = `Figure ${num}.${i + 1}`;
+    const cap = f.querySelector('figcaption');
+    if (cap) cap.insertAdjacentHTML('afterbegin', `<b>${name}.</b> `);
+    root.querySelectorAll(`.figref[data-fig="${f.dataset.fig}"]`).forEach(r => {
+      r.textContent = name;
+      r.onclick = () => { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); };
+    });
+  });
+}
+
+/** The landing page's 2D light-transport simulation: rays from a draggable lamp bounce off walls and a mirror and split into colours in a prism and a lens. */
 function lightRoom(parent, opt = {}) {
   const box = h('div', 'room');
   const rays = h('canvas'), geo = h('canvas');
   box.append(rays, geo);
   parent.append(box);
   const gr = rays.getContext('2d'), gg = geo.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = E.reduceMotion();
   const MAX = opt.max || 40000;
   const v = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, s) => [a[0] * s, a[1] * s], dot: (a, b) => a[0] * b[0] + a[1] * b[1] };
   const norm = a => v.mul(a, 1 / Math.hypot(a[0], a[1]));
@@ -1213,259 +952,68 @@ function lightRoom(parent, opt = {}) {
   geo.addEventListener('pointerup', () => { dragging = false; });
   const ro = new ResizeObserver(size);
   ro.observe(rays);
-  (opt.onDispose || onDispose)(() => { alive = false; ro.disconnect(); if (raf) cancelAnimationFrame(raf); });
+  (opt.onDispose || E.onDispose)(() => { alive = false; ro.disconnect(); if (raf) cancelAnimationFrame(raf); });
   return box;
 }
 
-/* ---------------- glossary popover ---------------- */
-const pop = h('div', 'pop');
-pop.hidden = true;
-let popFor = null;
-function showPop(btn) {
-  const k = btn.dataset.k, def = glossary[k];
-  pop.innerHTML = `<b>${esc(btn.textContent)}</b>${def ? rich(def) : '<i>No definition yet.</i>'}<a href="${GLOSSARY_HREF}">All terms →</a>`;
-  pop.hidden = false;
-  popFor = btn;
-  const r = btn.getBoundingClientRect(), pw = Math.min(340, innerWidth - 24);
-  pop.style.width = pw + 'px';
-  let x = r.left + r.width / 2 - pw / 2 + scrollX;
-  x = Math.max(12 + scrollX, Math.min(x, scrollX + innerWidth - pw - 12));
-  pop.style.left = x + 'px';
-  const below = r.bottom + 10 + scrollY;
-  pop.style.top = below + 'px';
-  const ph = pop.getBoundingClientRect().height;
-  if (r.bottom + 10 + ph > innerHeight && r.top - ph - 10 > 0) pop.style.top = (r.top - ph - 10 + scrollY) + 'px';
-}
-function hidePop() { pop.hidden = true; popFor = null; }
-document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('.term'); if (t) showPop(t); else if (popFor && !e.target.closest('.pop')) hidePop(); });
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.term'); if (t) { e.preventDefault(); if (popFor === t && !pop.hidden) hidePop(); else showPop(t); } else if (!e.target.closest('.pop')) hidePop(); });
-document.addEventListener('focusin', e => { const t = e.target.closest && e.target.closest('.term'); if (t) showPop(t); });
-addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
+/** The home page's figure: the light room, with its caption and a live count of light paths under it. */
+Course.hero = (el, api) => {
+  const cap = h('div', 'hero-cap', '<span>This is real light simulation: rays leave the lamp, bounce off walls, reflect in a mirror and split into colours in a prism and a lens. By lesson 20 you will understand every line that makes this. Drag the lamp.</span><span class="hc">0 light paths</span>');
+  el.closest('.hero-stage').after(cap);
+  const n = cap.querySelector('.hc');
+  lightRoom(el, { onCount: c => { n.textContent = c.toLocaleString('en') + ' light paths'; }, onDispose: api.onDispose });
+};
 
-/* ---------------- layout & routing ---------------- */
-let sideEl, mainEl;
-const SITE = window.BOOK_SITE || null;
-const PATHS = !!SITE || /\.github\.io$/.test(location.hostname);
-const lessonHref = id => PATHS ? `lessons/${id}/` : '?lesson=' + encodeURIComponent(id);
-const GLOSSARY_HREF = PATHS ? 'glossary/' : '?glossary';
-const HOME_HREF = PATHS ? './' : '?';
-/** The browser-tab title of a route, also the <title> of the prerendered pages. */
-function pageTitle(r) {
-  if (r.kind === 'glossary') return 'Glossary — Light by Hand';
-  const l = r.kind === 'lesson' && lessons.find(x => x.id === r.id);
-  return l ? `Lesson ${l.num}. ${l.title} — Light by Hand` : 'Light by Hand: learn 3D rendering by writing a path tracer';
-}
-function currentRoute() {
-  if (SITE) return SITE.route;
-  const q = new URLSearchParams(location.search);
-  if (q.has('lesson')) return { kind: 'lesson', id: q.get('lesson') };
-  if (q.has('glossary')) return { kind: 'glossary' };
-  return { kind: 'home' };
-}
-const routeKey = r => r.kind === 'lesson' ? 'lesson:' + r.id : r.kind;
-const SCROLL_KEY = LS_KEY + '.scroll.';
-const pageBlocks = () => mainEl ? [...mainEl.querySelectorAll(':scope > * > *')] : [];
-function saveScroll() {
-  const bl = pageBlocks();
-  const i = bl.findIndex(e => e.getBoundingClientRect().bottom > 0);
-  const pos = { y: Math.round(scrollY), b: i, o: i >= 0 ? Math.round(bl[i].getBoundingClientRect().top) : 0 };
-  try { sessionStorage.setItem(SCROLL_KEY + routeKey(currentRoute()), JSON.stringify(pos)); } catch (e) {}
-}
-function savedScroll() { try { return JSON.parse(sessionStorage.getItem(SCROLL_KEY + routeKey(currentRoute()))) || { y: 0, b: -1 }; } catch (e) { return { y: 0, b: -1 }; } }
-let restoreTimers = [];
-function cancelRestore() { restoreTimers.forEach(clearTimeout); restoreTimers = []; }
-function restoreScroll(pos) {
-  cancelRestore();
-  if (!pos.y) return window.scrollTo(0, 0);
-  let mine = null;
-  const go = () => {
-    if (mine !== null && Math.abs(scrollY - mine) > 2) return cancelRestore();
-    const el = pageBlocks()[pos.b];
-    const y = el ? scrollY + el.getBoundingClientRect().top - pos.o : pos.y;
-    if (Math.abs(scrollY - y) > 2) window.scrollTo(0, y);
-    mine = scrollY;
-  };
-  go();
-  [50, 200, 500, 1000, 2000].forEach(ms => restoreTimers.push(setTimeout(go, ms)));
-}
-function navigate(url) {
-  saveScroll();
-  try { history.pushState(null, '', url); } catch (e) { location.href = url; return; }
-  route(false);
-}
-function closeNav() { document.body.classList.remove('nav-open'); }
-function partsOf() {
-  const parts = [];
-  lessons.forEach(l => { let p = parts.find(x => x.name === l.part); if (!p) { p = { name: l.part, items: [] }; parts.push(p); } p.items.push(l); });
-  return parts;
-}
-function ring(p) {
-  const f = p.total ? p.done / p.total : 0, C = 2 * Math.PI * 7;
-  return `<svg class="ring${f >= 1 ? ' full' : ''}" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"/><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 9 9)"/></svg>`;
-}
-function refreshSidebar() {
-  if (!sideEl) return;
-  const cur = routeKey(currentRoute());
-  const total = lessons.reduce((s, l) => { const p = lessonProgress(l); return [s[0] + p.done, s[1] + p.total]; }, [0, 0]);
-  sideEl.innerHTML = `
-    <a class="brand" href="${HOME_HREF}"><span class="dot"></span>Light by Hand</a>
-    <div class="overall"><div class="bar"><i style="width:${total[1] ? (100 * total[0] / total[1]).toFixed(1) : 0}%"></i></div><span>${total[0]} / ${total[1]} exercises and quizzes</span><div id="syncState"></div></div>
-    ${partsOf().map(p => `<div class="part"><div class="pn">${esc(p.name)}</div>${p.items.map(l => `<a class="li${cur === 'lesson:' + l.id ? ' on' : ''}" href="${lessonHref(l.id)}">${ring(lessonProgress(l))}<span class="n">${l.num}</span><span class="t">${esc(l.title)}</span></a>`).join('')}</div>`).join('')}
-    <div class="part"><div class="pn">Extras</div><a class="li${cur === 'glossary' ? ' on' : ''}" href="${GLOSSARY_HREF}"><span class="n">Aa</span><span class="t">Glossary (${Object.keys(glossary).length} terms)</span></a></div>
-    <div class="side-foot"><button class="btn ghost" id="themeBtn">Theme: ${document.documentElement.dataset.theme || 'auto'}</button></div>`;
-  paintSync($('#syncState', sideEl));
-  $('#themeBtn', sideEl).onclick = () => {
-    const order = ['auto', 'light', 'dark'], curT = document.documentElement.dataset.theme || 'auto';
-    const next = order[(order.indexOf(curT) + 1) % 3];
-    if (next === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
-    try { localStorage.setItem(LS_KEY + '.theme', next); } catch (e) {}
-    refreshSidebar();
-    themeFigs.forEach(f => f.redraw());
-  };
-}
-function dispose() { disposers.forEach(fn => { try { fn(); } catch (e) {} }); disposers = []; themeFigs = []; hidePop(); }
-
-function showHome() {
-  const counts = lessons.reduce((s, l) => { l.blocks.forEach(b => { if (b.type === 'code') s.code++; if (b.type === 'quiz') s.quiz++; if (b.type === 'widget') s.wid++; }); return s; }, { code: 0, quiz: 0, wid: 0 });
-  const last = store.last && lessons.find(l => l.id === store.last);
-  const firstOpen = lessons.find(l => { const p = lessonProgress(l); return p.done < p.total; }) || lessons[0];
-  const go = last || firstOpen;
-  mainEl.innerHTML = '';
-  const hero = h('section', 'hero');
-  hero.innerHTML = `<div class="hero-top"><div><h1>Light by Hand</h1><p class="sub">Learn 3D rendering from zero by writing a physically based path tracer yourself, right here in the page. Math, physics and code, one small step at a time.</p><div class="hero-cta"><a class="btn pri big" href="${lessonHref(go ? go.id : '')}">${last ? `Continue: lesson ${go.num}` : 'Start lesson 0'}</a><a class="btn big" href="demo.html" target="_blank">See the final demo</a><a class="btn big" href="${GLOSSARY_HREF}">Glossary</a></div></div>
-    <div class="facts"><div><b>${lessons.length}</b><span>lessons</span></div><div><b>${counts.code}</b><span>coding exercises</span></div><div><b>${counts.wid}</b><span>experiments</span></div><div><b>${counts.quiz}</b><span>quizzes</span></div></div></div>`;
-  const stage = h('div', 'hero-stage');
-  hero.append(stage);
-  const cap = h('div', 'hero-cap', '<span>This is real light simulation: rays leave the lamp, bounce off walls, reflect in a mirror and split into colours in a prism and a lens. By lesson 20 you will understand every line that makes this. Drag the lamp.</span><span id="hc">0 rays</span>');
-  hero.append(cap);
-  mainEl.append(hero);
-  lightRoom(stage, { onCount: n => { const e = $('#hc'); if (e) e.textContent = n.toLocaleString() + ' light paths'; } });
-  const how = h('section', 'home-sec');
-  how.innerHTML = `<h2>How this course works</h2><div class="how">
-    <div><b>Read a little</b><span>Short explanations in plain words. Any <button type="button" class="term" data-k="term">dotted word</button> opens a definition.</span></div>
-    <div><b>Play with it</b><span>Every idea has an experiment: drag, slide and watch the math move.</span></div>
-    <div><b>Write the code</b><span>Exercises run right here. The editor checks your answer and tells you what is wrong.</span></div>
-    <div><b>Keep it</b><span>Your code and progress are saved in this browser. Nothing leaves your machine.</span></div></div>`;
-  mainEl.append(how);
-  const map = h('section', 'home-sec');
-  map.innerHTML = '<h2>The map</h2>' + partsOf().map(p => `<div class="map-part"><div class="pn">${esc(p.name)}</div><div class="map">${p.items.map(l => { const pr = lessonProgress(l); return `<a href="${lessonHref(l.id)}" class="${pr.total && pr.done === pr.total ? 'done' : ''}"><small>Lesson ${l.num} · ${l.minutes || 30} min</small><b>${esc(l.title)}</b><span>${esc(l.summary || '')}</span><i class="mbar"><i style="width:${pr.total ? 100 * pr.done / pr.total : 0}%"></i></i></a>`; }).join('')}</div></div>`).join('');
-  mainEl.append(map);
-}
-
-function showGlossary() {
-  mainEl.innerHTML = '';
-  const s = h('section', 'lesson');
-  s.append(h('div', 'l-kicker', 'Reference'));
-  s.append(h('h1', '', 'Glossary'));
-  const inp = h('input', 'gl-search'); inp.placeholder = 'Filter terms…'; inp.type = 'search';
-  s.append(inp);
-  const list = h('dl', 'gl');
-  const keys = Object.keys(glossary).sort();
-  const paint = q => { list.innerHTML = keys.filter(k => !q || k.includes(q) || glossary[k].toLowerCase().includes(q)).map(k => `<dt id="g-${esc(k)}">${esc(k)}</dt><dd>${rich(glossary[k])}</dd>`).join(''); };
-  inp.oninput = () => paint(inp.value.trim().toLowerCase());
-  paint('');
-  s.append(list);
-  mainEl.append(s);
-}
-
-function showLesson(id) {
-  const idx = lessons.findIndex(l => l.id === id);
-  if (idx < 0) return showHome();
-  const l = lessons[idx];
-  if (store.last !== l.id) { store.last = l.id; store.lastT = Date.now(); save(); }
-  mainEl.innerHTML = '';
-  const s = h('article', 'lesson');
-  s.append(h('header', 'l-head', `<div class="l-num"><span>Lesson · ${esc(l.part)} · about ${l.minutes || 30} min</span>${l.num}</div><h1>${esc(l.title)}</h1>`));
-  if (l.summary) s.append(h('p', 'l-sum', rich(l.summary)));
-  if (l.goals && l.goals.length) {
-    const g = h('div', 'l-goals');
-    g.append(h('div', 'co-k', 'By the end you will'));
-    g.append(h('ul', '', l.goals.map(x => `<li>${rich(x)}</li>`).join('')));
-    s.append(g);
-  }
-  const heads = l.blocks.map((b, i) => [b, i]).filter(([b]) => b.type === 'h');
-  if (heads.length > 2) {
-    const toc = h('nav', 'l-toc');
-    toc.innerHTML = '<span>On this page</span>' + heads.map(([b, i]) => `<a href="${lessonHref(l.id)}" data-to="s-${l.id}-${i}">${esc(b.text)}</a>`).join('');
-    toc.addEventListener('click', e => { const a = e.target.closest('a[data-to]'); if (!a) return; e.preventDefault(); cancelRestore(); const t = document.getElementById(a.dataset.to); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    s.append(toc);
-  }
-  l.blocks.forEach((b, i) => {
-    let el;
-    try {
-      switch (b.type) {
-        case 'text': el = renderText(b); break;
-        case 'h': el = renderH(b, l, i); break;
-        case 'math': el = renderMath(b); break;
-        case 'callout': el = renderCallout(b); break;
-        case 'table': el = renderTable(b); break;
-        case 'recap': el = renderRecap(b); break;
-        case 'steps': el = renderSteps(b); break;
-        case 'quiz': el = renderQuiz(b, l, i); break;
-        case 'code': el = renderCode(b, l, i); break;
-        case 'widget': el = renderWidget(b); break;
-        default: el = h('div', 'cl bad', 'Unknown block type: ' + esc(b.type));
-      }
-    } catch (e) { console.error(e); el = h('div', 'cl bad', `Block ${i} failed: ${esc(e.message)}`); }
-    s.append(el);
-  });
-  numberFigures(s, l.num);
-  const nav = h('div', 'l-nav');
-  const prev = lessons[idx - 1], next = lessons[idx + 1];
-  const pr = lessonProgress(l);
-  nav.innerHTML = `${prev ? `<a class="btn" href="${lessonHref(prev.id)}">← ${prev.num}. ${esc(prev.title)}</a>` : '<span></span>'}<span class="l-prog">${pr.done} / ${pr.total} done</span>${next ? `<a class="btn pri" href="${lessonHref(next.id)}">${next.num}. ${esc(next.title)} →</a>` : '<span></span>'}`;
-  s.append(nav);
-  mainEl.append(s);
-}
-
-function route(restore) {
-  dispose();
-  cancelRestore();
-  const r = currentRoute();
-  if (r.kind === 'lesson') showLesson(r.id);
-  else if (r.kind === 'glossary') showGlossary();
-  else showHome();
-  document.title = pageTitle(r);
-  refreshSidebar();
-  closeNav();
-  if (restore) restoreScroll(savedScroll());
-  else window.scrollTo(0, 0);
-}
-
-async function boot() {
-  lessons.sort((a, b) => a.num - b.num);
-  await initSync();
-  try { const t = localStorage.getItem(LS_KEY + '.theme'); if (t && t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) {}
-  document.body.innerHTML = '';
-  const top = h('header', 'topbar', `<button class="btn ghost" id="navBtn">☰ Lessons</button><a href="${HOME_HREF}" class="brand"><span class="dot"></span>Light by Hand</a>`);
-  sideEl = h('nav', 'side');
-  mainEl = h('main', 'main');
-  const scrim = h('div', 'scrim');
-  document.body.append(top, sideEl, scrim, mainEl, pop);
-  $('#navBtn').onclick = () => document.body.classList.toggle('nav-open');
-  scrim.addEventListener('click', closeNav);
-  addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
-  if (!glossary.term) Course.glossary({ term: 'Words like this one are glossary terms. Hover or tap them for a short definition. The full list is on the Glossary page.' });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => themeFigs.forEach(f => f.redraw()));
-  try { history.scrollRestoration = 'manual'; } catch (e) {}
-  document.addEventListener('click', e => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target.closest && e.target.closest('a[href]');
-    if (!a || a.target) return;
-    const href = a.getAttribute('href');
-    if (!href.startsWith('?')) return;
-    e.preventDefault();
-    hidePop();
-    navigate(href);
-  });
-  addEventListener('popstate', () => route(true));
-  let scrollT = 0;
-  addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(saveScroll, 150); }, { passive: true });
-  ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, cancelRestore, { passive: true }));
-  addEventListener('pagehide', saveScroll);
-  const inInteractive = e => { const t = e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement); return !!(t && t.closest('.fig, .room, .ctl, .cb-out')); };
-  document.addEventListener('selectstart', e => { if (document.body.classList.contains('dragging') || inInteractive(e)) e.preventDefault(); });
-  document.addEventListener('contextmenu', e => { if (inInteractive(e) && e.target.tagName === 'CANVAS') e.preventDefault(); });
-  route(true);
-}
+const required = b => b.type === 'code' && !b.optional;
+return {
+  name: 'lbh',
+  blocks: { code: renderCode, math: renderMath, callout: renderCallout },
+  rich: s => s.replace(/⌘\s*\/\s*Ctrl/g, MOD),
+  progress: (b, l, i) => required(b) ? [`${l.id}:${b.id || i}`] : [],
+  widget(api) {
+    api.v = makeRuntime({ width: 1, height: 1 }).api;
+    api.lightRoom = (parent, o) => lightRoom(parent, Object.assign({}, o, { onDispose: api.onDispose }));
+    const fig = api.fig;
+    api.fig = (parent, draw, o = {}) => fig(parent, draw, Object.assign({ hover: false, height: 340 }, o));
+  },
+  async init() {
+    fill(E.store);
+    sync.last = E.store.last;
+    const q = new URLSearchParams(location.search);
+    if (q.has('lesson')) history.replaceState(null, '', '?ch=' + encodeURIComponent(q.get('lesson')) + location.hash);
+    await initSync();
+  },
+  saved(s) {
+    if (s.last !== sync.last) { sync.last = s.last; s.lastT = Date.now(); keep(); }
+    if (sync.mode !== 'local') { clearTimeout(sync.timer); sync.timer = setTimeout(() => push(), 700); }
+  },
+  lessonTop(l) {
+    const out = [];
+    if (l.summary) out.push(h('p', 'l-sum', E.rich(l.summary)));
+    if (l.goals && l.goals.length) {
+      const g = h('div', 'l-goals');
+      g.append(h('div', 'co-k', 'By the end you will'));
+      g.append(h('ul', '', l.goals.map(x => `<li>${E.rich(x)}</li>`).join('')));
+      out.push(g);
+    }
+    return out;
+  },
+  rendered(s, l) { numberFigures(s, l.num); },
+  sidebar(el) { const s = el.querySelector('.sync'); if (s) paintSync(s); },
+  home(main) {
+    const counts = E.lessons.reduce((s, l) => { l.blocks.forEach(b => { if (b.type === 'code') s.code++; if (b.type === 'quiz') s.quiz++; if (b.type === 'widget') s.wid++; }); return s; }, { code: 0, quiz: 0, wid: 0 });
+    const top = main.querySelector('.hero-top');
+    if (top) top.append(h('div', 'facts', `<div><b>${E.lessons.length}</b><span>lessons</span></div><div><b>${counts.code}</b><span>coding exercises</span></div><div><b>${counts.wid}</b><span>experiments</span></div><div><b>${counts.quiz}</b><span>quizzes</span></div>`));
+    const cta = main.querySelector('.hero-cta');
+    if (cta) cta.querySelector('a:nth-child(2)').insertAdjacentHTML('beforebegin', '<a class="btn big" href="demo.html" target="_blank">See the final demo</a>');
+    const how = h('section', 'home-sec', `<h2>How this course works</h2><div class="how">
+      <div><b>Read a little</b><span>Short explanations in plain words. Any <a class="term" role="button" tabindex="0" data-k="term">dotted word</a> opens a definition.</span></div>
+      <div><b>Play with it</b><span>Every idea has an experiment: drag, slide and watch the math move.</span></div>
+      <div><b>Write the code</b><span>Exercises run right here. The editor checks your answer and tells you what is wrong.</span></div>
+      <div><b>Keep it</b><span>Your code and progress are saved in this browser. Nothing leaves your machine.</span></div></div>`);
+    const map = main.querySelector('.home-sec');
+    if (map) map.before(how);
+  },
+};
+});
 })();

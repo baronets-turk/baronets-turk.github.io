@@ -1,5 +1,5 @@
 SITE := _site
-ENGINE_BOOKS := metal-book calculus-made-easy tiny-os
+BOOKS := metal-book calculus-made-easy tiny-os light-by-hand
 PDF_BOOKS := calculus-made-easy tiny-os
 
 .PHONY: help install all sites pdfs site serve publish-local
@@ -14,12 +14,12 @@ help:
 	@echo "make publish-local  make all here, then publish $(SITE)/ at once (no build on GitHub); the next push to main replaces it"
 
 install:
-	@for d in engine $(ENGINE_BOOKS) light-by-hand; do (cd $$d && bun install --frozen-lockfile) || exit 1; done
+	@for d in engine $(BOOKS); do (cd $$d && bun install --frozen-lockfile) || exit 1; done
 
 all: sites pdfs site
 
 sites:
-	@for d in $(ENGINE_BOOKS) light-by-hand; do $(MAKE) -C $$d site || exit 1; done
+	@for d in $(BOOKS); do $(MAKE) -C $$d site || exit 1; done
 
 pdfs:
 	@for d in $(PDF_BOOKS); do $(MAKE) -C $$d pdf pdf-ru || exit 1; done

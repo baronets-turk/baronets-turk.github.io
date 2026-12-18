@@ -28,7 +28,9 @@ pdf calculus-made-easy calculus-made-easy.pdf calculus-made-easy.ru.pdf
 mkdir -p "$out/tiny-os"
 cp -R tiny-os/build/site/. "$out/tiny-os/"
 pdf tiny-os os-book.pdf os-book.ru.pdf
-copy light-by-hand index.html assets lessons glossary sitemap.xml demo.html
+mkdir -p "$out/light-by-hand"
+cp -R light-by-hand/build/site/. "$out/light-by-hand/"
+cp light-by-hand/demo.html "$out/light-by-hand/"
 
 cp home/index.html "$out/index.html"
 mkdir -p "$out/books"

@@ -19,9 +19,11 @@ An interactive course that takes you from "what is a pixel" to writing a physica
 
 ## Source
 
-- `course/src/` — the engine (editor, JS worker runtime, GLSL runner, widgets, styles).
-- `course/server/` — the optional progress server (`bun test course/server` runs its tests).
-- `course/lessons/` — one file per lesson.
-- `node course/tools/verify.mjs` — runs every exercise solution against its checks.
-- `node course/tools/build.mjs` — rebuilds `index.html`.
-- `course/AUTHORING.md` — the lesson format.
+The course runs on the shared book engine in `../engine` (the same one as the other books in this repo).
+
+- `src/` — the course's plug-in for the engine (editor, JS worker runtime, GLSL runner, Assemble mode, formulas, the light room) and its styles.
+- `server/` — the optional progress server (`make test` runs its tests).
+- `lessons/` — one file per lesson.
+- `make verify` — checks every lesson and runs every exercise solution against its checks.
+- `make build` — rebuilds `index.html`.
+- `AUTHORING.md` — the lesson format.

@@ -1,6 +1,6 @@
 # Light by Hand — lesson authoring guide
 
-"Light by Hand" is a self-contained interactive course that takes a complete novice (a backend software engineer who never understood 3D) to the level of writing a physically based spectral path tracer on the GPU. It is one offline HTML file (`../index.html`, the GitHub Pages entry point; the original demo renderer is `../demo.html`) built from `src/` (engine) and `lessons/*.js` (content).
+"Light by Hand" is a self-contained interactive course that takes a complete novice (a backend software engineer who never understood 3D) to the level of writing a physically based spectral path tracer on the GPU. It is one offline HTML file (`index.html`; the original demo renderer is `demo.html`) built by the shared book engine (`../engine`) from the course's plug-in in `src/` and `lessons/*.js` (content).
 
 The learner's words: *"all needed information should be here, all code should be done and edited here in place with a nice editor, all things should be understood by a novice. Super rich and full featured, so sexy in terms of interaction and information for a nerd like me that I can't stop learning."*
 
@@ -9,9 +9,9 @@ Read `lessons/00-welcome.js` first: it is the reference example of the format an
 ## Files and commands
 
 - `lessons/NN-slug.js` — one lesson per file, or two lessons that share helpers (as `08-mirrors-glass.js` and `14-microfacets.js` do). **Wrap the whole file in `{ ... }`** (all lesson files share one global scope in the page).
-- `node tools/verify.mjs lessons/NN-slug.js` — validates structure, runs every JS exercise's `solution` + `check` in Node (must all pass), checks that `starter` has no syntax error, and that every `[[term]]` exists in the glossary. Run it until it says "All good." for your files. (It runs JS in "fast mode": `render` computes only 4 rows, `progressive` only 1 frame, canvas is 48×27.)
-- `node tools/build.mjs` — builds `../index.html`.
-- Do **not** edit anything in `src/` or `tools/`. If you need an engine feature, work around it inside your lesson and mention it in your final report.
+- `BOOK_ROOT=$PWD node ../engine/tools/verify.mjs <lesson id> --no-browser` — validates structure, runs every JS exercise's `solution` + `check` in Node (must all pass), checks that `starter` has no syntax error, and that every `[[term]]` exists in the glossary. Run it until it says "All good." for your lessons. (It runs JS in "fast mode": `render` computes only 4 rows, `progressive` only 1 frame, canvas is 48×27.)
+- `make build` — builds `index.html`.
+- Do **not** edit anything in `src/`, `tools/` or `../engine/`. If you need an engine feature, work around it inside your lesson and mention it in your final report.
 - Do **not** use the Playwright browser tools unless your brief says so (one browser is shared by all authors).
 
 ## Lesson object
@@ -20,7 +20,7 @@ Read `lessons/00-welcome.js` first: it is the reference example of the format an
 {
 Course.glossary({ 'albedo': 'The fraction of light a surface reflects, per colour channel. 0 = black, 1 = white.' });
 Course.lesson({
-  id: 'vectors',            // unique, used in the URL ?lesson=vectors (link to a lesson with <a href="?lesson=vectors">)
+  id: 'vectors',            // unique, used in the URL ?ch=vectors and en/vectors/ (link to a lesson with <a href="?ch=vectors">)
   num: 2,                   // order in the course (your brief gives you the numbers)
   part: 'Foundations',      // sidebar group (your brief gives you the part names)
   title: 'Vectors: arrows that do math',
@@ -73,7 +73,7 @@ All `html`/`task`/`q`/`explain`/`caption`/legend/option strings are HTML and sup
 
 **Text figures (book style).** A small static drawing that a paragraph talks about goes into the text block's `html`, before the paragraph it illustrates: `<figure class="tfig" data-fig="some-id"><svg viewBox="…">…</svg><figcaption>What it shows.</figcaption></figure>`. It floats right beside the text (full width on phones) and is numbered automatically as "Figure N.k" in lesson order. Refer to it with `<span class="nw">(see <button type="button" class="figref" data-fig="some-id">the figure</button>)</span>`; the button text becomes "Figure N.k" and scrolls to the figure. Colours in the SVG use the CSS tokens (`var(--ink)`, `var(--line)`, `var(--nrm)`, …) so both themes work.
 
-**Assemble mode.** Every required exercise with TODOs has `slots`. The block then shows a ⌨️ Write / 🧩 Assemble switch (Assemble is the default on touch screens). `find` is an exact substring of `starter` (with its indentation, the TODO comment and the placeholder line), unique, in starter order; the chosen option replaces it, indented like `find`'s first line. `options[0]` is right; the UI shuffles them. 3–4 options. Wrong options are believable mistakes of the same shape (flipped sign, swapped operands, missing normalize or square, wrong factor), never mathematically equivalent to the right one, and must fail the check: verify.mjs assembles the right options (must pass) and each wrong one (must fail). GLSL options are not run by verify; run `node tools/asmtest.mjs ../.playwright-mcp/asm.js <lesson ids> - 1` and execute that file with Playwright's run-code tool.
+**Assemble mode.** Every required exercise with TODOs has `slots`. The block then shows a ⌨️ Write / 🧩 Assemble switch (Assemble is the default on touch screens). `find` is an exact substring of `starter` (with its indentation, the TODO comment and the placeholder line), unique, in starter order; the chosen option replaces it, indented like `find`'s first line. `options[0]` is right; the UI shuffles them. 3–4 options. Wrong options are believable mistakes of the same shape (flipped sign, swapped operands, missing normalize or square, wrong factor), never mathematically equivalent to the right one, and must fail the check: verify assembles the right options (must pass) and each wrong one (must fail). GLSL options are not run by verify; run `node tools/asmtest.mjs .playwright-mcp/asm.js <lesson ids> - 1` and execute that file with Playwright's run-code tool.
 
 ### JS runtime (what learner code can use)
 
@@ -108,7 +108,7 @@ Extra fields for GLSL blocks:
 - `glslPrelude` — GLSL code inserted before the learner's code, shown read-only (helpers like a scene, `intersect`, camera). The prelude may use `random()` and `PI`.
 - `probes: [{ at: [u, v], rgb: [r, g, b], tol: 0.1, msg }]` — the check for GLSL: after `probeFrame` (default 1) frames, reads the displayed pixel at (u, v) (0..1, **origin bottom-left**) and compares with the expected *displayed* colour (after `display` conversion). Without probes, a GLSL block passes when it compiles. Use probes to verify the learner really did the task (e.g. sky pixel is blue, sphere centre is lit).
 
-GLSL is not verified by `tools/verify.mjs` (only that `mainImage` exists); write it extremely carefully (GLSL ES 3.00: `1.0` not `1` for floats, no implicit int→float, `const` arrays need explicit sizes, loops need bounded constant or uniform-safe conditions).
+GLSL is not run by verify (only that `mainImage` exists); write it extremely carefully (GLSL ES 3.00: `1.0` not `1` for floats, no implicit int→float, `const` arrays need explicit sizes, loops need bounded constant or uniform-safe conditions).
 
 ## Widget API (`setup(el, api)`)
 

@@ -410,7 +410,7 @@ Course.lesson({
       upd();
     } },
     { type: 'callout', kind: 'try', html: '<p>Move the light and the eye anywhere, then tilt the facet until the reflection turns green. Every time, the right tilt is the average of the two angles: the facet normal points exactly halfway between the light and the eye. The last readout line computes the same halfway direction with vectors.</p>' },
-    { type: 'text', html: `<p>That halfway direction is the [[half vector]] h, the same arrow that drove the Blinn–Phong highlight in <a href="?lesson=shading">lesson 7</a>. With vectors you get it without any angles: add the unit vector toward the light and the unit vector toward the eye, then normalize (divide by the length). The sum of two equally long arrows points exactly between them.</p>` },
+    { type: 'text', html: `<p>That halfway direction is the [[half vector]] h, the same arrow that drove the Blinn–Phong highlight in <a href="?ch=shading">lesson 7</a>. With vectors you get it without any angles: add the unit vector toward the light and the unit vector toward the eye, then normalize (divide by the length). The sum of two equally long arrows points exactly between them.</p>` },
     { type: 'math', formula: `h = <span class="hl">normalize(l + v)</span>`, legend: [
       ['l', 'unit vector from the surface point toward the light'],
       ['v', 'unit vector from the surface point toward the viewer (the camera)'],
@@ -814,7 +814,7 @@ expect(near(G_smith(0.5, 0.8, 0.4), G1(0.5, 0.4) * G1(0.8, 0.4), 1e-9) && G_smit
 <text class="strong" x="88" y="65" text-anchor="middle" dominant-baseline="central">h</text>
 <text x="110" y="66" text-anchor="middle" dominant-baseline="central">n</text>
 </svg><figcaption>Light (l) at −50°, eye (v) at 20°: the facet that connects them has its normal h at −15°. Fresnel measures the angle from h, not from the surface normal n, and it is the same 35° on both sides.</figcaption></figure>
-<p>The third term is an old friend from <a href="?lesson=glass">lesson 9</a>: the [[fresnel effect|Fresnel effect]]. A surface reflects little light head-on and more and more toward grazing angles, up to a perfect mirror at 90°. The reading at 0° is [[f0|F0]], which lesson 9 computed from the index of refraction (0.04 for glass). For a microfacet, the angle that matters is measured from the <i>facet</i> normal h, not from the surface normal n. Since h lies exactly halfway between the light and the eye, both are at the same angle θ from it <span class="nw">(see <button type="button" class="figref" data-fig="fresnel-angle">the figure</button>),</span> so cos θ = v·h (or l·h, the same number).</p>
+<p>The third term is an old friend from <a href="?ch=glass">lesson 9</a>: the [[fresnel effect|Fresnel effect]]. A surface reflects little light head-on and more and more toward grazing angles, up to a perfect mirror at 90°. The reading at 0° is [[f0|F0]], which lesson 9 computed from the index of refraction (0.04 for glass). For a microfacet, the angle that matters is measured from the <i>facet</i> normal h, not from the surface normal n. Since h lies exactly halfway between the light and the eye, both are at the same angle θ from it <span class="nw">(see <button type="button" class="figref" data-fig="fresnel-angle">the figure</button>),</span> so cos θ = v·h (or l·h, the same number).</p>
 <p>What is new here is metals. Pick a few materials below, and compare the non-metals with the metals.</p>` },
     { type: 'widget', title: 'Fresnel curves of real materials', caption: 'Pick a material. For non-metals the dashed line is the exact Fresnel equation and the solid line Schlick\'s approximation. For metals each colour channel has its own curve. The strip under the plot is the colour the reflection actually takes at each angle. Drag on the plot to read values.', setup(el, api) {
       const MATS = {
@@ -1205,12 +1205,12 @@ Course.lesson({
     'compute the path weight F·G·(v·h) / ((n·v)(n·h)), so rough gold renders cleanly',
   ],
   blocks: [
-    { type: 'text', html: `<p>The <a href="?lesson=microfacets">last lesson</a> built the [[cook-torrance|Cook–Torrance]] [[brdf|BRDF]] f(l, v) out of D, G and F, and used it under one sun. This lesson puts it inside the path tracer.</p>` },
+    { type: 'text', html: `<p>The <a href="?ch=microfacets">last lesson</a> built the [[cook-torrance|Cook–Torrance]] [[brdf|BRDF]] f(l, v) out of D, G and F, and used it under one sun. This lesson puts it inside the path tracer.</p>` },
 
     { type: 'h', text: 'Importance sampling GGX' },
     { type: 'text', html: `<p>For direct sunlight we can evaluate f(l, v) for the one known l. For indirect light the path tracer must <i>choose</i> a random bounce direction. With cosine sampling (lesson 13) a near-mirror is hopeless: almost every random direction lands where f is practically zero, and the rare lucky ones carry huge values. Noise everywhere.</p>
 <p>The cure is [[importance sampling]]: pick directions where the BRDF is large. We cannot sample f exactly, but we can sample the facet normal h in proportion to D(h)(n·h), then reflect the view direction off that facet. The [[pdf]] of h comes from the normalization rule: D(h)(n·h) integrates to 1, so it already <i>is</i> a probability density.</p>
-<p>You have already used such a sampler: the dots in "Count the facets by tilt" in <a href="?lesson=microfacets">lesson 14</a> were made by it. Here it is opened up. Two random numbers go in, one facet comes out, and the view direction bounces off it.</p>` },
+<p>You have already used such a sampler: the dots in "Count the facets by tilt" in <a href="?ch=microfacets">lesson 14</a> were made by it. Here it is opened up. Two random numbers go in, one facet comes out, and the view direction bounces off it.</p>` },
     { type: 'widget', title: 'Two random numbers become a facet', caption: 'Left: side view. Green is the eye direction v, violet the sampled facet normal h, orange the bounce direction l = reflect(−v, h). Right: the sampled facet normal seen from above (violet), among 400 other samples (grey). u₁ sets how far the facet tilts, u₂ which way it turns.', setup(el, api) {
       const st = { u1: 0.5, u2: 0.1, rough: 0.3, tv: 40 };
       const RNG = L13.rng(77), CLOUD = [];
@@ -1279,7 +1279,7 @@ p<sub>l</sub>(l) = D(h) · (n·h) / ( <span class="hl">4 (v·h)</span> )
 
 weight = f · (n·l) / p<sub>l</sub>  =  <span class="hv">F(v·h) · G(l, v) · (v·h) / ( (n·v) (n·h) )</span>`, legend: [
       ['p<sub>h</sub>', 'the [[pdf]] of the sampled facet normal (per steradian of h)'],
-      ['p<sub>l</sub>', 'the pdf of the bounce direction l, the one the path tracer needs. Reflection spreads the facet cone over a cone 4 (v·h) times bigger (the same factor as in the BRDF derivation of <a href="?lesson=microfacets">lesson 14</a>), so the same samples lie 4 (v·h) times thinner: divide by it'],
+      ['p<sub>l</sub>', 'the pdf of the bounce direction l, the one the path tracer needs. Reflection spreads the facet cone over a cone 4 (v·h) times bigger (the same factor as in the BRDF derivation of <a href="?ch=microfacets">lesson 14</a>), so the same samples lie 4 (v·h) times thinner: divide by it'],
       ['f · (n·l) / p<sub>l</sub>', 'the usual Monte Carlo weight, BRDF × cosine / pdf, that multiplies the path [[throughput]] (lesson 12)'],
       ['weight', 'D cancels completely. No division by a spike: this is why GGX sampling is so clean'],
     ], caption: 'Plug f = DGF / (4 (n·l)(n·v)) into f·(n·l)/p: the 4, D and (n·l) cancel and only F·G·(v·h)/((n·v)(n·h)) survives.' },
@@ -1396,7 +1396,7 @@ expect(near(sIS, sU, 0.025), 'White furnace: average weight ' + sIS.toFixed(3) +
       'Because we sampled h with density proportional to D(h)(n·h), so D appears in both the BRDF and the pdf and cancels',
       { text: 'Because G already includes D', why: 'G is a separate term about masking; it does not contain D.' },
     ], answer: 1, explain: 'Importance sampling puts the biggest, spikiest factor into the pdf. When the pdf matches a factor exactly, that factor cancels from the weight, and the variance it would cause disappears.' },
-    { type: 'callout', kind: 'nerd', title: 'Find it in the demo renderer', html: `<p>Open the <a href="demo.html" target="_blank">demo path tracer</a> (<code>demo.html</code>) and search for <code>D_ggx</code>. Everything from this lesson and <a href="?lesson=microfacets">lesson 14</a> is there, in GLSL:</p>
+    { type: 'callout', kind: 'nerd', title: 'Find it in the demo renderer', html: `<p>Open the <a href="demo.html" target="_blank">demo path tracer</a> (<code>demo.html</code>) and search for <code>D_ggx</code>. Everything from this lesson and <a href="?ch=microfacets">lesson 14</a> is there, in GLSL:</p>
 <ul><li><code>D_ggx(NoH, a2)</code>, <code>G1(NoX, a2)</code> and <code>F_schlick(f0, c)</code> are your three functions from lesson 14. The demo passes <code>a2</code> = α² precomputed instead of α.</li>
 <li><code>float a = max(m.rough * m.rough, 1e-3)</code>: α = roughness², clamped, exactly as here.</li>
 <li><code>evalBsdf</code>, metal branch: <code>f = F_schlick(m.col, VoH) * D * G / (4.0 * NoL * NoV)</code> and <code>pdfSpec = D * NoH / (4.0 * VoH)</code>: Cook–Torrance and the GGX sampling pdf.</li>

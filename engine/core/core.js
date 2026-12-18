@@ -50,7 +50,8 @@ const loadStore = () => {
   s.last = s.last || null;
   store = s;
 };
-const save = () => { try { localStorage.setItem(cfg.storageKey, JSON.stringify(store)); } catch (e) {} };
+const saveHooks = [];
+const save = () => { try { localStorage.setItem(cfg.storageKey, JSON.stringify(store)); } catch (e) {} saveHooks.forEach(fn => fn(store)); };
 
 let lang = 'en';
 const t = k => (UI[lang] && UI[lang][k] !== undefined ? UI[lang][k] : UI.en[k]);
@@ -63,13 +64,14 @@ const images = {};
 const plugins = {};
 const blocks = {};
 const richHooks = [], protectRes = [], progressHooks = [], widgetHooks = [], popHooks = [];
+const initHooks = [], topHooks = [], renderedHooks = [], sidebarHooks = [], homeHooks = [];
 let disposers = [];
 const onDispose = fn => disposers.push(fn);
 
 const Course = window.Course = {
   /** Sets the book's options (storageKey, langs, mark, pdf, paths, glossaryJump, sidebarToc, figureNumbers, touchHover, autotermBlocks, ui); injected by the build from book.config.mjs. */
   config(c) { const { ui, ...rest } = c || {}; Object.assign(cfg, rest); addUI(ui); },
-  /** Registers a plug-in: `Course.plugin(E => ({ name, ui, blocks, rich, protect, progress, widget, popover, course }))`; `E` is the engine toolbox. */
+  /** Registers a plug-in: `Course.plugin(E => ({ name, ui, blocks, rich, protect, progress, widget, popover, init, saved, lessonTop, rendered, sidebar, home, course }))`; `E` is the engine toolbox. */
   plugin(fn) {
     const p = typeof fn === 'function' ? fn(E) : fn;
     if (p.name) plugins[p.name] = p;
@@ -80,6 +82,12 @@ const Course = window.Course = {
     if (p.progress) progressHooks.push(p.progress);
     if (p.widget) widgetHooks.push(p.widget);
     if (p.popover) popHooks.push(p.popover);
+    if (p.init) initHooks.push(p.init);
+    if (p.saved) saveHooks.push(p.saved);
+    if (p.lessonTop) topHooks.push(p.lessonTop);
+    if (p.rendered) renderedHooks.push(p.rendered);
+    if (p.sidebar) sidebarHooks.push(p.sidebar);
+    if (p.home) homeHooks.push(p.home);
     Object.assign(Course, p.course || {});
     return p;
   },
@@ -477,9 +485,11 @@ function widgetAPI(el, own, paint = true) {
     ro.observe(c);
     own(() => { ro.disconnect(); if (raf) cancelAnimationFrame(raf); });
     const pos = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    c.addEventListener('pointermove', e => { if (!cfg.touchHover && e.pointerType !== 'mouse') return; const [x, y] = pos(e); f.ptr = { x, y, in: true }; f.redraw(); });
-    c.addEventListener('pointerleave', () => { f.ptr = { x: -1, y: -1, in: false }; f.redraw(); });
-    c.addEventListener('pointerdown', e => { const [x, y] = pos(e); f.tap = { x, y, in: true }; if (o.onTap) o.onTap(x, y); f.redraw(); });
+    if (o.hover !== false) {
+      c.addEventListener('pointermove', e => { if (!cfg.touchHover && e.pointerType !== 'mouse') return; const [x, y] = pos(e); f.ptr = { x, y, in: true }; f.redraw(); });
+      c.addEventListener('pointerleave', () => { f.ptr = { x: -1, y: -1, in: false }; f.redraw(); });
+      c.addEventListener('pointerdown', e => { const [x, y] = pos(e); f.tap = { x, y, in: true }; if (o.onTap) o.onTap(x, y); f.redraw(); });
+    }
     themeFigs.push(f);
     return f;
   };
@@ -537,6 +547,15 @@ function widgetAPI(el, own, paint = true) {
         inp.addEventListener('change', () => onChange && onChange(inp.checked));
         l.append(inp, h('span', '', wr(label))); row.append(l);
         return { input: inp, get value() { return inp.checked; } };
+      },
+      select({ label, options, value, onChange }) {
+        const l = h('label', 'ctl-c ctl-sel', `<span>${wr(label)}</span>`);
+        const s = h('select');
+        options.forEach(o => { const op = h('option', '', esc(L(Array.isArray(o) ? o[1] : o))); op.value = Array.isArray(o) ? o[0] : o; s.append(op); });
+        if (value !== undefined) s.value = value;
+        s.addEventListener('change', () => onChange && onChange(s.value));
+        l.append(s); row.append(l);
+        return { input: s, get value() { return s.value; }, set(v) { s.value = v; } };
       },
       button({ label, primary, onClick }) {
         const bt = h('button', 'btn' + (primary ? ' pri' : ''), wr(label));
@@ -816,7 +835,7 @@ const linkFor = href => { if (!PATHS || href[0] !== '?') return href; const i = 
 function pageTitle(r) {
   if (r.kind === 'glossary') return `${t('glossary')} — ${t('book')}`;
   const l = r.kind === 'lesson' && lessons.find(x => x.id === r.id);
-  if (!l) return t('book');
+  if (!l) return t('homeTitle') || t('book');
   return `${l.label ? `${t('chapter')} ${l.label}. ` : ''}${L(l.title)} — ${t('book')}`;
 }
 function currentRoute() {
@@ -883,6 +902,7 @@ function refreshSidebar() {
     document.documentElement.lang = lang;
     route();
   };
+  sidebarHooks.forEach(fn => fn(sideEl));
 }
 function dispose() { disposers.forEach(fn => { try { fn(); } catch (e) {} }); disposers = []; themeFigs = []; hidePop(); }
 
@@ -910,6 +930,11 @@ function showHome() {
   const map = h('section', 'home-sec');
   map.innerHTML = `<h2>${t('contents')}</h2>` + partsOf().map(p => `<div class="map-part"><div class="pn">${esc(p.name)}</div><div class="map">${p.items.map(l => { const pr = chapterProgress(l); return `<a href="${lessonHref(l.id)}" class="${pr.done === pr.total ? 'done' : ''}"><small>${l.label ? `${t('chapter')} ${esc(l.label)}${l.passport ? ` · <span class="pp-dots">${dots(l.passport.level)}</span>` : ''} · ` : ''}${l.minutes || 15} ${t('minutes')}</small><b>${esc(L(l.title))}</b><span>${rich(l.summary || '')}</span><i class="mbar"><i style="width:${pr.total ? 100 * pr.done / pr.total : 0}%"></i></i></a>`; }).join('')}</div></div>`).join('');
   mainEl.append(map);
+  homeHooks.forEach(fn => fn(mainEl));
+}
+/** What plug-ins add under a chapter's header (`lessonTop`), appended to `s`. */
+function lessonTop(l, s) {
+  topHooks.forEach(fn => { const x = fn(l); if (x) s.append(...[].concat(x)); });
 }
 
 function showGlossary() {
@@ -958,7 +983,9 @@ function showLesson(id) {
   const s = h('article', 'lesson');
   s.append(h('header', 'l-head', `${l.label ? `<div class="l-num"><span>${t('chapter')}</span>${esc(l.label)}</div>` : `<div class="l-kicker">${esc(L(l.part))}</div>`}<h1>${esc(L(l.title))}</h1>`));
   if (l.passport) s.append(renderPassport(l));
+  lessonTop(l, s);
   renderBlocks(l, s, newCtx(l));
+  renderedHooks.forEach(fn => fn(s, l));
   const nav = h('div', 'l-nav');
   const prev = lessons[idx - 1], next = lessons[idx + 1];
   const pr = lessonProgress(l);
@@ -996,8 +1023,10 @@ function showPrint() {
     s.append(h('div', 'pc-num', l.label ? `${t('chapter')} ${esc(l.label)}` : ''));
     s.append(h('h1', 'pc-title', esc(L(l.title))));
     if (l.passport) s.append(renderPassport(l));
+    lessonTop(l, s);
     const ctx = newCtx(l);
     renderBlocks(l, s, ctx);
+    renderedHooks.forEach(fn => fn(s, l));
     if (ctx.answers.length) answers.push({ l, items: ctx.answers });
     book.append(s);
   });
@@ -1059,6 +1088,11 @@ const E = {
 function boot() {
   loadStore();
   lessons.sort((a, b) => a.num - b.num);
+  const waits = initHooks.map(fn => fn()).filter(x => x && x.then);
+  if (waits.length) return Promise.all(waits).catch(e => console.error(e)).then(start);
+  start();
+}
+function start() {
   ONLINE = !!cfg.paths && !SITE && /\.github\.io$/.test(location.hostname);
   PATHS = !!SITE || ONLINE;
   try { const x = localStorage.getItem(cfg.storageKey + '.theme'); if (x && x !== 'auto') document.documentElement.dataset.theme = x; } catch (e) {}

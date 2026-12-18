@@ -7,10 +7,10 @@ await page.route('http://lbh.test/**', r => r.fulfill({ status: 200, contentType
 await page.goto('http://lbh.test/index.html', { waitUntil: 'load' });
 await page.waitForTimeout(800);
 const ONLY = (typeof ONLY_LESSONS !== 'undefined') ? ONLY_LESSONS : null;
-const hrefs = await page.$$eval('.side a.li', as => as.map(a => a.getAttribute('href')).filter(h => h.startsWith('?lesson=')));
+const hrefs = await page.$$eval('.side a.li', as => as.map(a => a.getAttribute('href')).filter(h => h.startsWith('?ch=')));
 const report = [];
 for (const href of hrefs) {
-  const id = href.slice('?lesson='.length);
+  const id = href.slice('?ch='.length);
   if (ONLY && !ONLY.includes(id)) continue;
   await page.evaluate(h => document.querySelector(`.side a.li[href="${h}"]`).click(), href);
   await page.waitForTimeout(700);

@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFil
 import { homedir } from 'node:os';
 import { join, normalize, sep } from 'node:path';
 
-const SITE_ROOT = normalize(join(import.meta.dir, '..', '..'));
+const SITE_ROOT = normalize(join(import.meta.dir, '..'));
 const DATA_DIR = process.env.LBH_DATA || join(homedir(), '.light-by-hand');
 const DATA_FILE = join(DATA_DIR, 'progress.json');
 const PORT = Number(process.env.PORT || 4173);

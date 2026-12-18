@@ -18,7 +18,7 @@ await page.route('http://lbh.test/**', async route => {
 const out = {};
 await page.goto('http://lbh.test/');
 await page.waitForTimeout(800);
-out.syncText1 = await page.textContent('#syncState');
+out.syncText1 = await page.textContent('.side .sync');
 await page.evaluate(() => { location.hash = '#/lesson/welcome'; });
 await page.waitForTimeout(800);
 await page.click('.b-quiz .opt:nth-child(2)');
@@ -33,7 +33,7 @@ apiUp = false;
 await page.evaluate(() => localStorage.clear());
 await page.goto('http://lbh.test/?static=1#/');
 await page.waitForTimeout(800);
-out.syncTextStatic = await page.textContent('#syncState');
+out.syncTextStatic = await page.textContent('.side .sync');
 out.staticProgress = await page.textContent('.overall span');
 out.puts = puts;
 return JSON.stringify(out, null, 1);

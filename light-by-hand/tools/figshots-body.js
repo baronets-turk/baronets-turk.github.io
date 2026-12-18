@@ -8,10 +8,10 @@ for (const scheme of ['light', 'dark']) {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto('http://lbh.test/index.html', { waitUntil: 'load' });
   await page.waitForTimeout(400);
-  const ids = await page.$$eval('.side a.li', as => as.map(a => a.getAttribute('href')).filter(h => h.startsWith('?lesson=')).map(h => h.slice(8)));
+  const ids = await page.$$eval('.side a.li', as => as.map(a => a.getAttribute('href')).filter(h => h.startsWith('?ch=')).map(h => h.slice(4)));
   for (const id of ids) {
     if (ONLY && !ONLY.includes(id)) continue;
-    await page.goto('http://lbh.test/index.html?lesson=' + id, { waitUntil: 'load' });
+    await page.goto('http://lbh.test/index.html?ch=' + id, { waitUntil: 'load' });
     await page.waitForTimeout(400);
     const figs = await page.$$('figure.tfig');
     for (const f of figs) {
@@ -30,7 +30,7 @@ for (const scheme of ['light', 'dark']) {
 await page.setViewportSize({ width: 390, height: 844 });
 await page.emulateMedia({ colorScheme: 'light' });
 for (const o of out) {
-  await page.goto('http://lbh.test/index.html?lesson=' + o.id, { waitUntil: 'load' });
+  await page.goto('http://lbh.test/index.html?ch=' + o.id, { waitUntil: 'load' });
   await page.waitForTimeout(300);
   const f = await page.$(`figure.tfig[data-fig="${o.fig}"]`);
   await f.scrollIntoViewIfNeeded();

@@ -9,9 +9,13 @@ export const SITE_URL = S.url ? S.url.replace(/\/?$/, '/') : '';
 export const pagePath = (lang, id) => id ? `${lang}/${id}/` : lang === langs[0] ? '' : `${lang}/`;
 /** The book's name in a language. */
 export const bookName = lang => ui('book', lang) || config.name;
+/** The home page's <title> in a language: the `homeTitle` UI string, else the book's name. */
+export const homeTitle = lang => ui('homeTitle', lang) || bookName(lang);
 /** The home page's description in a language. */
 export const homeDescription = lang => Ls(S.description, lang) || ui('fullTitle', lang) || bookName(lang);
-const analytics = id => `<script>if(/\\.github\\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=${id}';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${id}');}</script>`;
+const analytics = id => /^GTM-/.test(id)
+  ? `<script>if(/\\.github\\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=${id}';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());}</script>`
+  : `<script>if(/\\.github\\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=${id}';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${id}');}</script>`;
 
 /** Structured data (schema.org) for a page: the Book on a home page, a Chapter of it on a chapter page, the glossary as a DefinedTermSet. */
 export function structured({ lang, id, title, lesson }) {
@@ -19,6 +23,7 @@ export function structured({ lang, id, title, lesson }) {
   const book = { '@type': 'Book', name: bookName(lang), inLanguage: lang, url: SITE_URL + pagePath(lang) };
   if (S.author) book.author = { '@type': 'Person', name: S.author };
   if (S.published) book.datePublished = S.published;
+  if (S.structured) Object.assign(book, S.structured);
   if (!id) return Object.assign({ '@context': 'https://schema.org' }, book, { url });
   if (id === 'glossary') return { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: title, inLanguage: lang, url, isPartOf: book };
   const ch = { '@context': 'https://schema.org', '@type': 'Chapter', name: Ls(lesson.title, lang), headline: title, inLanguage: lang, url, isPartOf: book };

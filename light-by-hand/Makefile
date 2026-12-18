@@ -1,16 +1,18 @@
-.PHONY: serve build site verify test
+PORT ?= 8772
+OWN_SERVE := 1
 
-serve:
-	bun course/server/server.ts
+.PHONY: help serve test
 
-build:
-	node course/tools/build.mjs
+help:
+	@echo "Light by Hand, on the shared engine (../engine). GitHub Actions builds and publishes the site on every push."
+	@echo "make serve     progress server at http://127.0.0.1:4173/ (progress also saved to ~/.light-by-hand/progress.json)"
+	@echo "make test      bun test server (mergeProgress and the HTTP API)"
+	@$(MAKE) --no-print-directory engine-help
 
-site:
-	node course/tools/site.mjs
-
-verify:
-	node course/tools/verify.mjs
+serve: build
+	bun server/server.ts
 
 test:
-	bun test course/server
+	bun test server
+
+include ../engine/book.mk

@@ -2,7 +2,7 @@ import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root, read, readEngine, config, langs, siteDir, imageFiles, lessonFiles, loadLessons, loadPlugins } from './load.mjs';
-import { seoHead, bookName, homeDescription } from './seo.mjs';
+import { seoHead, homeTitle, homeDescription } from './seo.mjs';
 
 const js = s => s.replace(/<\/script/gi, '<\\/script');
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
@@ -40,7 +40,7 @@ export async function build(dir = root) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${seoHead({ lang, title: bookName(lang), description: homeDescription(lang), home: true })}
+${seoHead({ lang, title: homeTitle(lang), description: homeDescription(lang), home: true })}
 ${styles.map(s => `<style>\n${s}\n</style>`).join('\n')}
 </head>
 <body>

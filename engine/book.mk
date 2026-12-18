@@ -27,7 +27,9 @@ dev: build
 	@if curl -s --noproxy '*' -o /dev/null $(URL); then echo "Already running at $(URL)"; exit 0; fi; \
 	PORT=$(PORT) node $(ENGINE)/tools/serve.mjs
 
+ifndef OWN_SERVE
 serve: dev
+endif
 
 stop:
 	@pid=$$(lsof -ti tcp:$(PORT) -sTCP:LISTEN | head -1); \

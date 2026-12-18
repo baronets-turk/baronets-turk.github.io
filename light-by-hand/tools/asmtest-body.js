@@ -5,7 +5,7 @@ p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 await p.route('http://lbh.test/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: HTML }));
 await p.goto('http://lbh.test/index.html', { waitUntil: 'load' });
 await p.waitForTimeout(600);
-const ids = await p.$$eval('.side a.li', as => as.map(a => a.getAttribute('href')).filter(h => h.startsWith('?lesson=')).map(h => h.slice(8)));
+const ids = await p.$$eval('.side a.li', as => as.map(a => a.getAttribute('href')).filter(h => h.startsWith('?ch=')).map(h => h.slice(4)));
 const report = [];
 const runOnce = async (b, isGL) => {
   await b.$eval('.cb-bar .btn.pri', e => e.click());
@@ -28,7 +28,7 @@ const pick = async (b, k, j) => {
 };
 for (const id of ids) {
   if (ONLY && !ONLY.includes(id)) continue;
-  await p.goto('http://lbh.test/index.html?lesson=' + id, { waitUntil: 'load' });
+  await p.goto('http://lbh.test/index.html?ch=' + id, { waitUntil: 'load' });
   await p.waitForTimeout(700);
   const blocks = await p.$$('.b-code');
   for (const b of blocks) {
@@ -60,7 +60,7 @@ for (const id of ids) {
   }
 }
 if (typeof SHOT !== 'undefined' && SHOT) {
-  await p.goto('http://lbh.test/index.html?lesson=' + (ONLY ? ONLY[0] : 'vectors'), { waitUntil: 'load' });
+  await p.goto('http://lbh.test/index.html?ch=' + (ONLY ? ONLY[0] : 'vectors'), { waitUntil: 'load' });
   await p.waitForTimeout(700);
   const b = (await p.$$('.b-code.asm-on'))[0];
   if (b) {

@@ -1,0 +1,522 @@
+{
+ "key": "15",
+ "title": "Как обращаться с синусами и косинусами",
+ "blocks": [
+  {
+   "id": "b1",
+   "kind": "p",
+   "html": "Углы принято обозначать греческими буквами, и потому обычной буквой для любого переменного угла мы возьмём букву $\\theta$ («тэта»)."
+  },
+  {
+   "id": "b2",
+   "kind": "p",
+   "html": "Рассмотрим функцию \\[ y= \\sin \\theta. \\]",
+   "anchors": [
+    "figure3"
+   ]
+  },
+  {
+   "id": "b3",
+   "kind": "fig",
+   "src": "177a.png",
+   "fig": null,
+   "html": ""
+  },
+  {
+   "id": "b4",
+   "kind": "p",
+   "html": "Нам нужно исследовать значение $\\dfrac{d(\\sin \\theta)}{d \\theta}$; иными словами, если угол $\\theta$ меняется, нужно найти отношение между приращением синуса и приращением угла, причём оба приращения сами по себе бесконечно малы. Посмотрите на <button type=\"button\" class=\"figref\" data-fig=\"f43\">рис. 43</button>: если радиус круга равен единице, то высота $y$ есть синус, а $\\theta$ — угол. Пусть теперь $\\theta$ увеличится на маленький угол $d \\theta$ — элемент угла; тогда высота $y$, то есть синус, увеличится на маленький элемент $dy$. Новая высота $y + dy$ будет синусом нового угла $\\theta + d \\theta$, или, если записать это уравнением, \\[ y+dy = \\sin(\\theta + d \\theta); \\] а вычитая отсюда первое уравнение, получаем \\[ dy = \\sin(\\theta + d \\theta)- \\sin \\theta. \\]"
+  },
+  {
+   "id": "b5",
+   "kind": "p",
+   "html": "Величина в правой части — разность двух синусов, а как её вычислять, рассказывают книги по тригонометрии. Они говорят нам, что если $M$ и $N$ — два разных угла, то \\[ \\sin M - \\sin N = 2 \\cos\\frac{M+N}{2}·\\sin\\frac{M-N}{2}. \\]"
+  },
+  {
+   "id": "b6",
+   "kind": "p",
+   "html": "Если, таким образом, взять один угол $M= \\theta + d \\theta$, а другой $N= \\theta$, то можно написать \\begin{align*} dy &amp;= 2 \\cos\\frac{\\theta + d\\theta + \\theta}{2} · \\sin\\frac{\\theta + d\\theta - \\theta}{2},\\\\ \\text{или}\\; dy &amp;= 2\\cos(\\theta + \\tfrac{1}{2}d\\theta) · \\sin\\tfrac{1}{2} d\\theta. \\end{align*}"
+  },
+  {
+   "id": "b7",
+   "kind": "p",
+   "html": "Но если считать $d \\theta$ бесконечно малым, то в пределе можно пренебречь $\\frac{1}{2} d \\theta$ по сравнению с $\\theta$, а $\\sin\\frac{1}{2} d \\theta$ можно считать тем же самым, что и $\\frac{1}{2} d \\theta$. Тогда уравнение принимает вид: \\begin{align*} dy &amp;= 2 \\cos \\theta × \\tfrac{1}{2} d \\theta; \\\\ dy &amp;= \\cos \\theta · d \\theta, \\\\ \\text{ и, наконец,}\\; \\dfrac{dy}{d \\theta} &amp;= \\cos \\theta. \\end{align*}",
+   "anchors": [
+    "differsin"
+   ]
+  },
+  {
+   "id": "b8",
+   "kind": "p",
+   "html": "Прилагаемые кривые, <button type=\"button\" class=\"figref\" data-fig=\"f44\">рис. 44</button> и <button type=\"button\" class=\"figref\" data-fig=\"f45\">рис. 45</button>, показывают в масштабе значения $y=\\sin \\theta$ и $\\dfrac{dy}{d\\theta}=\\cos\\theta$ при соответствующих значениях $\\theta$.",
+   "anchors": [
+    "figure44"
+   ]
+  },
+  {
+   "id": "b9",
+   "kind": "fig",
+   "src": "179a.png",
+   "fig": "f45",
+   "html": ""
+  },
+  {
+   "id": "b10",
+   "kind": "fig",
+   "src": "179b.png",
+   "fig": null,
+   "html": ""
+  },
+  {
+   "id": "b11",
+   "kind": "p",
+   "html": "Возьмём теперь косинус.",
+   "anchors": [
+    "differcos"
+   ]
+  },
+  {
+   "id": "b12",
+   "kind": "p",
+   "html": "Пусть $y=\\cos \\theta$."
+  },
+  {
+   "id": "b13",
+   "kind": "p",
+   "html": "Но $\\cos \\theta=\\sin\\left(\\dfrac{\\pi}{2}-\\theta\\right)$."
+  },
+  {
+   "id": "b14",
+   "kind": "p",
+   "html": "Следовательно, \\begin{align*} &amp;\\begin{aligned} dy = d\\left(\\sin\\left(\\frac{\\pi}{2} - \\theta\\right)\\right) &amp;= \\cos\\left(\\frac{\\pi}{2} - \\theta\\right) × d(-\\theta), \\\\ &amp;= \\cos\\left(\\frac{\\pi}{2} - \\theta\\right) × (-d\\theta), \\end{aligned} \\\\ &amp;\\frac{dy}{d\\theta} = -\\cos\\left(\\frac{\\pi}{2} - \\theta\\right). \\end{align*} Отсюда следует, что \\begin{align*} &amp;\\frac{dy}{d\\theta} = -\\sin \\theta. \\end{align*}"
+  },
+  {
+   "id": "b15",
+   "kind": "p",
+   "html": "Наконец, возьмём тангенс. Пусть \\begin{align*} y &amp;= \\tan \\theta, \\\\ dy &amp;= \\tan(\\theta + d\\theta) - \\tan\\theta. \\\\ \\end{align*} Раскрывая, как показано в книгах по тригонометрии, получаем \\begin{align*} \\tan(\\theta + d\\theta) &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1 - \\tan\\theta·\\tan d\\theta}; \\\\ \\text{откуда}\\; dy &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta} - \\tan\\theta \\\\ &amp;= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta}. \\end{align*}"
+  },
+  {
+   "id": "b16",
+   "kind": "p",
+   "html": "Вспомним теперь, что при неограниченном уменьшении $d\\theta$ значение $\\tan d\\theta$ становится тождественным $d\\theta$, а $\\tan\\theta · d\\theta$ ничтожно мало по сравнению с $1$, так что выражение сводится к \\begin{align*} dy &amp;= \\frac{(1+\\tan^2 \\theta)\\, d\\theta}{1}, \\\\ \\text{так что}\\; \\frac{dy}{d\\theta} &amp;= 1 + \\tan^2\\theta, \\\\ \\text{или}\\; \\frac{dy}{d\\theta} &amp;= \\sec^2 \\theta. \\end{align*}"
+  },
+  {
+   "id": "b17",
+   "kind": "p",
+   "html": "Собрав эти результаты вместе, получаем:"
+  },
+  {
+   "id": "b18",
+   "kind": "table",
+   "html": "<table><tr><th>$y$</th><th>$\\dfrac{dy}{d\\theta}$</th></tr><tr><td>$\\sin\\theta$</td><td>$\\cos\\theta$</td></tr><tr><td>$\\cos\\theta$</td><td>$-\\sin\\theta$</td></tr><tr><td>$\\tan\\theta$</td><td>$\\sec^2\\theta$</td></tr></table>",
+   "mode": "text",
+   "set": ""
+  },
+  {
+   "id": "b19",
+   "kind": "p",
+   "html": "Иногда в задачах механики и физики, например в простом гармоническом движении и в волновом движении, приходится иметь дело с углами, которые растут пропорционально времени. Так, если $T$ — время одного полного <i>периода</i>, то есть одного оборота по кругу, то, поскольку полный угол круга равен $2\\pi$ радиан, или $360°$, угол, пройденный за время $t$, будет \\begin{align*} \\theta &amp;= 2\\pi\\frac{t}{T},\\quad \\text{в радианах,} \\\\ \\text{или}\\; \\theta &amp;= 360\\frac{t}{T},\\quad \\text{в градусах.} \\end{align*}"
+  },
+  {
+   "id": "b20",
+   "kind": "p",
+   "html": "Если обозначить через $n$ <i>частоту</i>, то есть число периодов в секунду, то $n = \\dfrac{1}{T}$, и тогда можно написать: \\[ \\theta=2\\pi nt. \\] Тогда у нас будет \\[ y = \\sin 2\\pi nt. \\]"
+  },
+  {
+   "id": "b21",
+   "kind": "p",
+   "html": "Если же мы хотим знать, как синус меняется со временем, нужно дифференцировать не по $\\theta$, а по $t$. Для этого придётся прибегнуть к уловке, объяснённой в главе IX, и положить \\[ \\frac{dy}{dt} = \\frac{dy}{d\\theta} · \\frac{d\\theta}{dt}. \\]"
+  },
+  {
+   "id": "b22",
+   "kind": "p",
+   "html": "Очевидно, $\\dfrac{d\\theta}{dt}$ будет равно $2\\pi n$, так что \\begin{align*} \\frac{dy}{dt} &amp;= \\cos \\theta × 2\\pi n \\\\ &amp;= 2\\pi n · \\cos 2\\pi nt. \\\\ \\end{align*} Точно так же отсюда следует, что \\begin{align*} \\frac{d(\\cos 2\\pi nt)}{dt} &amp;= -2\\pi n · \\sin 2\\pi nt. \\end{align*}"
+  },
+  {
+   "id": "b23",
+   "kind": "h",
+   "level": 2,
+   "html": "Второй дифференциальный коэффициент синуса и косинуса."
+  },
+  {
+   "id": "b24",
+   "kind": "p",
+   "html": "Мы видели, что $\\sin \\theta$ при дифференцировании по $\\theta$ превращается в $\\cos \\theta$, а $\\cos \\theta$ при дифференцировании по $\\theta$ превращается в $-\\sin \\theta$; или, в символах, \\[ \\frac{d^2(\\sin \\theta)}{d\\theta^2} = -\\sin \\theta. \\]"
+  },
+  {
+   "id": "b25",
+   "kind": "p",
+   "html": "Итак, мы пришли к любопытному результату: нашлась функция, которая, если продифференцировать её дважды, даёт то самое, с чего мы начали, только знак меняется с $+$ на $-$."
+  },
+  {
+   "id": "b26",
+   "kind": "p",
+   "html": "То же верно и для косинуса: дифференцируя $\\cos\\theta$, получаем $-\\sin\\theta$, а дифференцируя $-\\sin\\theta$, получаем $-\\cos\\theta$; или так: \\[ \\frac{d^2(\\cos\\theta)}{d\\theta^2} = -\\cos\\theta. \\]"
+  },
+  {
+   "id": "b27",
+   "kind": "p",
+   "html": "<i>Синусы и косинусы — единственные функции, у которых второй дифференциальный коэффициент равен исходной функции (и противоположен ей по знаку).</i>"
+  },
+  {
+   "id": "b28",
+   "kind": "p",
+   "html": "<i>Примеры.</i> С тем, что мы уже узнали, можно дифференцировать и выражения посложнее.",
+   "anchors": [
+    "intex3"
+   ]
+  },
+  {
+   "id": "b29",
+   "kind": "p",
+   "html": "(1) $y=\\arcsin x$."
+  },
+  {
+   "id": "b30",
+   "kind": "p",
+   "html": "Если $y$ — дуга, синус которой равен $x$, то $x = \\sin y$. \\[ \\frac{dx}{dy}=\\cos y. \\]"
+  },
+  {
+   "id": "b31",
+   "kind": "p",
+   "html": "Переходя теперь от обратной функции к исходной, получаем \\begin{align*} \\frac{dy}{dx} &amp;= \\frac{1}{\\;\\dfrac{dx}{dy}\\;} = \\frac{1}{\\cos y}. \\\\ \\text{Но}\\; \\cos y &amp;= \\sqrt{1-\\sin^2 y}=\\sqrt{1-x^2}; \\\\ \\text{отсюда}\\; \\frac{dy}{dx} &amp;= \\frac{1}{\\sqrt{1-x^2}}, \\end{align*} результат довольно неожиданный."
+  },
+  {
+   "id": "b32",
+   "kind": "p",
+   "html": "(2) $y=\\cos^3 \\theta$."
+  },
+  {
+   "id": "b33",
+   "kind": "p",
+   "html": "Это то же самое, что $y=(\\cos \\theta)^3$."
+  },
+  {
+   "id": "b34",
+   "kind": "p",
+   "html": "Пусть $\\cos\\theta=v$; тогда $y=v^3$; $\\dfrac{dy}{dv}=3v^2$. \\begin{align*} \\frac{dv}{d\\theta} &amp;= -\\sin\\theta.\\\\ \\frac{dy}{d\\theta} &amp;= \\frac{dy}{dv} × \\frac{dv}{d\\theta} = -3 \\cos^2 \\theta \\sin\\theta. \\end{align*}"
+  },
+  {
+   "id": "b35",
+   "kind": "p",
+   "html": "(3) $y=\\sin(x+a)$."
+  },
+  {
+   "id": "b36",
+   "kind": "p",
+   "html": "Пусть $x+a=v$; тогда $y=\\sin v$. \\[ \\frac{dy}{dv}=\\cos v;\\qquad \\frac{dv}{dx}=1 \\quad\\text{и}\\quad \\frac{dy}{dx}=\\cos(x+a). \\]"
+  },
+  {
+   "id": "b37",
+   "kind": "p",
+   "html": "(4) $y=\\log_\\epsilon \\sin \\theta$."
+  },
+  {
+   "id": "b38",
+   "kind": "p",
+   "html": "Пусть $\\sin\\theta=v$; $y=\\log_\\epsilon v$. \\begin{align*} \\frac{dy}{dv} &amp;= \\frac{1}{v};\\quad \\frac{dv}{d\\theta}=\\cos\\theta;\\\\ \\frac{dy}{d\\theta} &amp;= \\frac{1}{\\sin\\theta} × \\cos\\theta = \\cot\\theta. \\end{align*}"
+  },
+  {
+   "id": "b39",
+   "kind": "p",
+   "html": "(5) $y=\\cot\\theta=\\dfrac{\\cos\\theta}{\\sin\\theta}$. \\begin{align*} \\frac{dy}{d\\theta} &amp;= \\frac{-\\sin^2\\theta - \\cos^2 \\theta}{\\sin^2 \\theta}\\\\ &amp;= -(1+\\cot^2 \\theta) = -\\text{cosec}^2 \\theta. \\end{align*}"
+  },
+  {
+   "id": "b40",
+   "kind": "p",
+   "html": "(6) $y=\\tan 3\\theta$."
+  },
+  {
+   "id": "b41",
+   "kind": "p",
+   "html": "Пусть $3\\theta=v$; $y=\\tan v$; $\\dfrac{dy}{dv}=\\sec^2 v$. \\[ \\frac{dv}{d\\theta}=3;\\quad \\frac{dy}{d\\theta}=3 \\sec^2 3\\theta. \\]"
+  },
+  {
+   "id": "b42",
+   "kind": "p",
+   "html": "(7) $y = \\sqrt{1+3\\tan^2\\theta}$; $y=(1+3 \\tan^2 \\theta)^{\\frac{1}{2}}$."
+  },
+  {
+   "id": "b43",
+   "kind": "p",
+   "html": "Пусть $3\\tan^2\\theta=v$. \\begin{align*} y &amp;= (1+v)^{\\frac{1}{2}};\\quad \\frac{dy}{dv} = \\frac{1}{2\\sqrt{1+v}} \\end{align*} (см. здесь); \\begin{align*} \\frac{dv}{d\\theta} &amp;= 6\\tan\\theta \\sec^2 \\theta \\\\ \\end{align*} так как если $\\tan \\theta = u$, то \\begin{align*} v &amp;= 3u^2;\\quad \\frac{dv}{du} = 6u;\\quad \\frac{du}{d\\theta} = \\sec^2 \\theta; \\\\ \\text{откуда } \\frac{dv}{d\\theta} &amp;= 6 (\\tan \\theta \\sec^2 \\theta) \\\\ \\text{откуда } \\frac{dy}{d\\theta} &amp;= \\frac{6\\tan\\theta \\sec^2\\theta}{2\\sqrt{1 + 3\\tan^2\\theta}}. \\end{align*}"
+  },
+  {
+   "id": "b44",
+   "kind": "p",
+   "html": "(8) $y=\\sin x \\cos x$. \\begin{align*} \\frac{dy}{dx} &amp;= \\sin x(-\\sin x) + \\cos x × \\cos x \\\\ &amp;= \\cos^2 x - \\sin^2 x. \\end{align*}",
+   "anchors": [
+    "example1"
+   ]
+  },
+  {
+   "id": "b45",
+   "kind": "h",
+   "level": 3,
+   "html": "Упражнения XIV",
+   "set": "XIV"
+  },
+  {
+   "id": "b46",
+   "kind": "p",
+   "html": "(1) Продифференцируйте следующие выражения: \\begin{align*} \\text{(i)}\\quad y &amp;= A \\sin\\left(\\theta - \\frac{\\pi}{2}\\right).\\\\ \\text{(ii)}\\quad y &amp;= \\sin^2 \\theta;\\quad \\text{и } y = \\sin 2\\theta.\\\\ \\text{(iii)}\\quad y &amp;= \\sin^3 \\theta;\\quad \\text{и } y = \\sin 3\\theta. \\end{align*}",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 1
+  },
+  {
+   "id": "b47",
+   "kind": "p",
+   "html": "(2) Найдите значение $\\theta$, при котором $\\sin\\theta × \\cos\\theta$ достигает максимума.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 2
+  },
+  {
+   "id": "b48",
+   "kind": "p",
+   "html": "(3) Продифференцируйте $y=\\dfrac{1}{2\\pi} \\cos 2\\pi nt$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 3
+  },
+  {
+   "id": "b49",
+   "kind": "p",
+   "html": "(4) Если $y = \\sin a^x$, найдите $\\dfrac{dy}{dx}$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 4
+  },
+  {
+   "id": "b50",
+   "kind": "p",
+   "html": "(5) Продифференцируйте $y=\\log_\\epsilon \\cos x$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 5
+  },
+  {
+   "id": "b51",
+   "kind": "p",
+   "html": "(6) Продифференцируйте $y=18.2 \\sin(x+26°)$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 6
+  },
+  {
+   "id": "b52",
+   "kind": "p",
+   "html": "(7) Постройте кривую $y=100 \\sin(\\theta-15°)$ и покажите, что наклон кривой при $\\theta = 75°$ равен половине наибольшего наклона.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 7
+  },
+  {
+   "id": "b53",
+   "kind": "p",
+   "html": "(8) Если $y=\\sin \\theta·\\sin 2\\theta$, найдите $\\dfrac{dy}{d\\theta}$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 8
+  },
+  {
+   "id": "b54",
+   "kind": "p",
+   "html": "(9) Если $y=a·\\tan^m(\\theta^n)$, найдите дифференциальный коэффициент $y$ по $\\theta$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 9
+  },
+  {
+   "id": "b55",
+   "kind": "p",
+   "html": "(10) Продифференцируйте $y=\\epsilon^x \\sin^2 x$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 10
+  },
+  {
+   "id": "b56",
+   "kind": "p",
+   "html": "(11) Продифференцируйте три уравнения из упражнений XIII (здесь), № 4, и сравните их дифференциальные коэффициенты: равны ли они или почти равны при очень малых значениях $x$, при очень больших значениях $x$ или при значениях $x$ около $x=30$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 11
+  },
+  {
+   "id": "b57",
+   "kind": "p",
+   "html": "(12) Продифференцируйте следующие выражения: \\begin{align*} \\text{(i)}\\quad y &amp;= \\sec x. \\\\ \\text{(ii)}\\quad y &amp;= \\arccos x. \\\\ \\text{(iii)}\\quad y &amp;= \\arctan x. \\\\ \\text{(iv)}\\quad y &amp;= \\text{arcsec} x. \\\\ \\text{(v)}\\quad y &amp;= \\tan x × \\sqrt{3 \\sec x}. &amp;&amp; \\end{align*}",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 12
+  },
+  {
+   "id": "b58",
+   "kind": "p",
+   "html": "(13) Продифференцируйте $y=\\sin(2\\theta +3)^{2.3}$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 13
+  },
+  {
+   "id": "b59",
+   "kind": "p",
+   "html": "(14) Продифференцируйте $y=\\theta^3+3 \\sin(\\theta+3)-3^{\\sin \\theta} - 3^\\theta$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 14
+  },
+  {
+   "id": "b60",
+   "kind": "p",
+   "html": "(15) Найдите максимум или минимум $y=\\theta \\cos \\theta$.",
+   "mode": "ex",
+   "set": "XIV",
+   "n": 15
+  },
+  {
+   "id": "b61",
+   "kind": "h",
+   "level": 3,
+   "html": "Ответы",
+   "set": "XIV",
+   "answers": true
+  },
+  {
+   "id": "b62",
+   "kind": "p",
+   "html": "(1) (i) $\\dfrac{dy}{d\\theta} = A \\cos \\left( \\theta - \\dfrac{\\pi}{2} \\right)$;",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 1
+  },
+  {
+   "id": "b63",
+   "kind": "p",
+   "html": "(ii) $\\dfrac{dy}{d\\theta} = 2\\sin\\theta \\cos\\theta = \\sin2\\theta$ и $\\dfrac{dy}{d\\theta} = 2\\cos2\\theta$;",
+   "mode": "ans",
+   "set": "XIV"
+  },
+  {
+   "id": "b64",
+   "kind": "p",
+   "html": "(iii) $\\dfrac{dy}{d\\theta} = 3\\sin^2 \\theta \\cos\\theta$ и $\\dfrac{dy}{d\\theta} = 3\\cos3\\theta$.",
+   "mode": "ans",
+   "set": "XIV"
+  },
+  {
+   "id": "b65",
+   "kind": "p",
+   "html": "(2) $\\theta = 45°$, или $\\dfrac{\\pi}{4}$ радиан.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 2
+  },
+  {
+   "id": "b66",
+   "kind": "p",
+   "html": "(3) $\\dfrac{dy}{dt} = -n \\sin 2\\pi nt$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 3
+  },
+  {
+   "id": "b67",
+   "kind": "p",
+   "html": "(4) $a^x \\log_\\epsilon a \\cos a^x$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 4
+  },
+  {
+   "id": "b68",
+   "kind": "p",
+   "html": "(5) $\\dfrac{\\cos x}{\\sin x} = \\text{cotan}\\; x$",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 5
+  },
+  {
+   "id": "b69",
+   "kind": "p",
+   "html": "(6) $18.2 \\cos \\left(x + 26° \\right)$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 6
+  },
+  {
+   "id": "b70",
+   "kind": "p",
+   "html": "(7) Наклон равен $\\dfrac{dy}{d\\theta} = 100\\cos\\left(\\theta - 15° \\right)$; он наибольший, когда $(\\theta -15°) = 0$, то есть при $\\theta = 15°$, и тогда наклон ${}= 100$. При $\\theta = 75°$ наклон равен $100\\cos(75° - 15°) = 100\\cos 60° = 100 × \\frac{1}{2} = 50$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 7
+  },
+  {
+   "id": "b71",
+   "kind": "p",
+   "html": "(8) $\\begin{aligned}[t] \\cos\\theta \\sin2\\theta + 2\\cos2\\theta \\sin\\theta &amp;= 2\\sin\\theta\\left(\\cos^2 \\theta + \\cos2\\theta\\right) \\\\ &amp;= 2\\sin\\theta\\left(3\\cos^2 \\theta - 1\\right). \\end{aligned}$",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 8
+  },
+  {
+   "id": "b72",
+   "kind": "p",
+   "html": "(9) $amn\\theta^{n-1} \\tan^{m-1}\\left(\\theta^n\\right)\\sec^2 \\theta^n$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 9
+  },
+  {
+   "id": "b73",
+   "kind": "p",
+   "html": "(10) $\\epsilon^x \\left(\\sin^2 x + \\sin2x\\right)$; $\\epsilon^x \\left(\\sin^2 x + 2\\sin2x + 2\\cos2x\\right)$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 10
+  },
+  {
+   "id": "b74",
+   "kind": "p",
+   "html": "(11) $\\left(i\\right) \\dfrac{dy}{dx} = \\dfrac{ab}{\\left(x + b\\right)^2}$; (ii) $\\dfrac{a}{b} \\epsilon^{-\\frac{x}{b}}$; (iii) $\\dfrac{1}{90}° × \\dfrac{ab}{\\left(b^2 + x^2\\right)}$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 11
+  },
+  {
+   "id": "b75",
+   "kind": "p",
+   "html": "(12) (i) $\\dfrac{dy}{dx} = \\sec x \\tan x$; (ii) $\\dfrac{dy}{dx} = - \\dfrac{1}{\\sqrt{ 1 - x^2}}$; (iii) $\\dfrac{dy}{dx} = \\dfrac{1}{ 1 + x^2}$; (iv) $\\dfrac{dy}{dx} = \\dfrac{1}{x \\sqrt{ x^2 - 1}}$; (v) $\\dfrac{dy}{dx} = \\dfrac{\\sqrt{ 3\\sec x} \\left(3\\sec^2 x - 1\\right)}{2}$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 12
+  },
+  {
+   "id": "b76",
+   "kind": "p",
+   "html": "(13) $\\dfrac{dy}{d\\theta} = 4.6\\left(2\\theta + 3\\right)^{1.3} \\cos\\left(2\\theta + 3\\right)^{2.3}$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 13
+  },
+  {
+   "id": "b77",
+   "kind": "p",
+   "html": "(14) $\\dfrac{dy}{d\\theta} = 3\\theta^2 + 3\\cos \\left( \\theta + 3 \\right) - \\log_\\epsilon 3 \\left( \\cos\\theta × 3^{\\sin\\theta} + 3\\theta \\right)$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 14
+  },
+  {
+   "id": "b78",
+   "kind": "p",
+   "html": "(15) $\\theta = \\cot\\theta; \\theta = ±0.86$; максимум при $+\\theta$, минимум при $-\\theta$.",
+   "mode": "ans",
+   "set": "XIV",
+   "n": 15
+  }
+ ]
+}

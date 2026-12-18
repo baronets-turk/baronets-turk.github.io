@@ -1,0 +1,637 @@
+{
+ "key": "18",
+ "title": "Integrating as the Reverse of Differentiating",
+ "blocks": [
+  {
+   "id": "b1",
+   "kind": "p",
+   "html": "Differentiating is the process by which when $y$ is given us (as a function of $x$), we can find $\\dfrac{dy}{dx}$."
+  },
+  {
+   "id": "b2",
+   "kind": "p",
+   "html": "Like every other mathematical operation, the process of differentiation may be reversed; thus, if differentiating $y = x^4$ gives us $\\dfrac{dy}{dx} = 4x^3$; if one begins with $\\dfrac{dy}{dx} = 4x^3$ one would say that reversing the process would yield $y = x^4$. But here comes in a curious point. We should get $\\dfrac{dy}{dx} = 4x^3$ if we had begun with <i>any</i> of the following: $x^4$, or $x^4 + a$, or $x^4 + c$, or $x^4$ with <i>any</i> added constant. So it is clear that in working backwards from $\\dfrac{dy}{dx}$ to $y$, one must make provision for the possibility of there being an added constant, the value of which will be undetermined until ascertained in some other way. So, if differentiating $x^n$ yields $nx^{n-1}$, going backwards from $\\dfrac{dy}{dx} = nx^{n-1}$ will give us $y = x^n + C$; where $C$ stands for the yet undetermined possible constant.",
+   "anchors": [
+    "revdif"
+   ]
+  },
+  {
+   "id": "b3",
+   "kind": "p",
+   "html": "Clearly, in dealing with powers of $x$, the rule for working backwards will be: Increase the power by $1$, then divide by that increased power, and add the undetermined constant."
+  },
+  {
+   "id": "b4",
+   "kind": "p",
+   "html": "So, in the case where \\[ \\frac{dy}{dx} = x^n, \\] working backwards, we get \\[ y = \\frac{1}{n + 1} x^{n+1} + C. \\]"
+  },
+  {
+   "id": "b5",
+   "kind": "p",
+   "html": "If differentiating the equation $y = ax^n$ gives us \\[ \\frac{dy}{dx} = anx^{n-1}, \\] it is a matter of common sense that beginning with \\[ \\frac{dy}{dx} = anx^{n-1}, \\] and reversing the process, will give us \\[ y = ax^n. \\] So, when we are dealing with a multiplying constant, we must simply put the constant as a multiplier of the result of the integration."
+  },
+  {
+   "id": "b6",
+   "kind": "p",
+   "html": "Thus, if $\\dfrac{dy}{dx} = 4x^2$, the reverse process gives us $y = \\frac{4}{3}x^3$."
+  },
+  {
+   "id": "b7",
+   "kind": "p",
+   "html": "But this is incomplete. For we must remember that if we had started with \\[ y = ax^n + C, \\] where $C$ is any constant quantity whatever, we should equally have found \\[ \\frac{dy}{dx} = anx^{n-1}. \\]"
+  },
+  {
+   "id": "b8",
+   "kind": "p",
+   "html": "So, therefore, when we reverse the process we must always remember to add on this undetermined constant, even if we do not yet know what its value will be."
+  },
+  {
+   "id": "b9",
+   "kind": "p",
+   "html": "This process, the reverse of differentiating, is called <i>integrating</i>; for it consists in finding the value of the whole quantity $y$ when you are given only an expression for $dy$ or for $\\dfrac{dy}{dx}$. Hitherto we have as much as possible kept $dy$ and $dx$ together as a differential coefficient: henceforth we shall more often have to separate them."
+  },
+  {
+   "id": "b10",
+   "kind": "p",
+   "html": "If we begin with a simple case, \\[ \\frac{dy}{dx} = x^2. \\]"
+  },
+  {
+   "id": "b11",
+   "kind": "p",
+   "html": "We may write this, if we like, as \\[ dy = x^2\\, dx. \\]"
+  },
+  {
+   "id": "b12",
+   "kind": "p",
+   "html": "Now this is a “differential equation” which informs us that an element of $y$ is equal to the corresponding element of $x$ multiplied by $x^2$. Now, what we want is the integral; therefore, write down with the proper symbol the instructions to integrate both sides, thus: \\[ \\int dy = \\int x^2\\, dx. \\]"
+  },
+  {
+   "id": "b13",
+   "kind": "p",
+   "html": "[Note as to reading integrals: the above would be read thus: “<i>Integral dee-wy </i> equals <i>integral eks-squared dee-eks</i>.”]"
+  },
+  {
+   "id": "b14",
+   "kind": "p",
+   "html": "We haven't yet integrated: we have only written down instructions to integrate–if we can. Let us try. Plenty of other fools can do it–why not we also? The left-hand side is simplicity itself. The sum of all the bits of $y$ is the same thing as $y$ itself. So we may at once put: \\[ y = \\int x^2\\, dx. \\]"
+  },
+  {
+   "id": "b15",
+   "kind": "p",
+   "html": "But when we come to the right-hand side of the equation we must remember that what we have got to sum up together is not all the $dx$'s, but all such terms as $x^2\\, dx$; and this will <i>not</i> be the same as $x^2 \\int dx$, because $x^2$ is not a constant. For some of the $dx$'s will be multiplied by big values of $x^2$, and some will be multiplied by small values of $x^2$, according to what $x$ happens to be. So we must bethink ourselves as to what we know about this process of integration being the reverse of differentiation. Now, our rule for this reversed process–see here <i>ante</i> –when dealing with $x^n$ is “increase the power by one, and divide by the same number as this increased power.” That is to say, $x^2\\, dx$ will be changed * to $\\frac{1}{3} x^3$. Put this into the equation; but don't forget to add the “constant of integration” $C$ at the end. So we get: \\[ y = \\tfrac{1}{3} x^3 + C. \\]",
+   "anchors": [
+    "diffrule"
+   ]
+  },
+  {
+   "id": "b16",
+   "kind": "p",
+   "html": "You have actually performed the integration. How easy!"
+  },
+  {
+   "id": "b17",
+   "kind": "fn",
+   "html": "*You may ask, what has become of the little $dx$ at the end? Well, remember that it was really part of the differential coefficient, and when changed over to the right-hand side, as in the $x^2\\, dx$, serves as a reminder that $x$ is the independent variable with respect to which the operation is to be effected; and, as the result of the product being totalled up, the power of $x$ has increased by <i>one</i>. You will soon become familiar with all this."
+  },
+  {
+   "id": "b18",
+   "kind": "p",
+   "html": "Let us try another simple case."
+  },
+  {
+   "id": "b19",
+   "kind": "p",
+   "html": "\\begin{align*} \\text{Let } \\dfrac{dy}{dx} &amp;= ax^{12}, \\end{align*} where $a$ is any constant multiplier. Well, we found when differentiating (see here) that any constant factor in the value of $y$ reappeared unchanged in the value of $\\dfrac{dy}{dx}$. In the reversed process of integrating, it will therefore also reappear in the value of $y$. So we may go to work as before, thus \\begin{align*} dy &amp;= ax^{12} · dx,\\\\ \\int dy &amp;= \\int ax^{12} · dx,\\\\ \\int dy &amp;= a \\int x^{12}\\, dx,\\\\ y &amp;= a × \\tfrac{1}{13} x^{13} + C. \\end{align*}"
+  },
+  {
+   "id": "b20",
+   "kind": "p",
+   "html": "So that is done. How easy!"
+  },
+  {
+   "id": "b21",
+   "kind": "p",
+   "html": "We begin to realize now that integrating is a process of <i>finding our way back</i>, as compared with differentiating. If ever, during differentiating, we have found any particular expression–in this example $ax^{12}$–we can find our way back to the $y$ from which it was derived. The contrast between the two processes may be illustrated by the following remark due to a well-known teacher. If a stranger were set down in Trafalgar Square, and told to find his way to Euston Station, he might find the task hopeless. But if he had previously been personally conducted from Euston Station to Trafalgar Square, it would be comparatively easy to him to find his way back to Euston Station."
+  },
+  {
+   "id": "b22",
+   "kind": "h",
+   "level": 2,
+   "html": "Integration of the Sum or Difference of two\nFunctions."
+  },
+  {
+   "id": "b23",
+   "kind": "p",
+   "html": "\\begin{align*} \\text{Let } \\frac{dy}{dx} &amp;= x^2 + x^3, \\\\ \\text{then } dy &amp;= x^2\\, dx + x^3\\, dx. \\end{align*}"
+  },
+  {
+   "id": "b24",
+   "kind": "p",
+   "html": "There is no reason why we should not integrate each term separately: for, as may be seen on here, we found that when we differentiated the sum of two separate functions, the differential coefficient was simply the sum of the two separate differentiations. So, when we work backwards, integrating, the integration will be simply the sum of the two separate integrations."
+  },
+  {
+   "id": "b25",
+   "kind": "p",
+   "html": "Our instructions will then be: \\begin{align*} \\int dy &amp;= \\int (x^2 + x^3)\\, dx \\\\ &amp;= \\int x^2\\, dx + \\int x^3\\, dx \\\\ y &amp;= \\tfrac{1}{3} x^3 + \\tfrac{1}{4} x^4 + C. \\end{align*}"
+  },
+  {
+   "id": "b26",
+   "kind": "p",
+   "html": "If either of the terms had been a negative quantity, the corresponding term in the integral would have also been negative. So that differences are as readily dealt with as sums."
+  },
+  {
+   "id": "b27",
+   "kind": "h",
+   "level": 2,
+   "html": "How to deal with Constant Terms."
+  },
+  {
+   "id": "b28",
+   "kind": "p",
+   "html": "Suppose there is in the expression to be integrated a constant term–such as this: \\[ \\frac{dy}{dx} = x^n + b. \\]"
+  },
+  {
+   "id": "b29",
+   "kind": "p",
+   "html": "This is laughably easy. For you have only to remember that when you differentiated the expression $y = ax$, the result was $\\dfrac{dy}{dx} = a$. Hence, when you work the other way and integrate, the constant reappears multiplied by $x$. So we get \\begin{align*} dy &amp;= x^n\\, dx + b · dx, \\\\ \\int dy &amp;= \\int x^n\\, dx + \\int b\\, dx, \\\\ y &amp;= \\frac{1}{n+1} x^{n+1} + bx + C. \\end{align*}"
+  },
+  {
+   "id": "b30",
+   "kind": "p",
+   "html": "Here are a lot of examples on which to try your newly acquired powers."
+  },
+  {
+   "id": "b31",
+   "kind": "p",
+   "html": "<i>Examples</i>"
+  },
+  {
+   "id": "b32",
+   "kind": "p",
+   "html": "(1) Given $\\dfrac{dy}{dx} = 24x^{11}$. Find $y$."
+  },
+  {
+   "id": "b33",
+   "kind": "p",
+   "html": "<i>Ans</i> . $y = 2x^{12} + C$."
+  },
+  {
+   "id": "b34",
+   "kind": "p",
+   "html": "(2) Find $\\int (a + b)(x + 1)\\, dx$."
+  },
+  {
+   "id": "b35",
+   "kind": "p",
+   "html": "It is $(a + b) \\int (x + 1)\\, dx$ or $(a + b) \\left[\\int x\\, dx + \\int dx\\right]$ or $(a + b) \\left(\\dfrac{x^2}{2} + x\\right) + C$."
+  },
+  {
+   "id": "b36",
+   "kind": "p",
+   "html": "(3) Given $\\dfrac{du}{dt} = gt^{\\frac{1}{2}}$. Find $u$."
+  },
+  {
+   "id": "b37",
+   "kind": "p",
+   "html": "<i>Ans</i> . $u = \\frac{2}{3} gt^{\\frac{3}{2}} + C$."
+  },
+  {
+   "id": "b38",
+   "kind": "p",
+   "html": "(4) $\\dfrac{dy}{dx} = x^3 - x^2 + x$. Find $y$. \\begin{align*} dy &amp;= (x^3 - x^2 + x)\\, dx\\quad\\text{or} \\\\ dy &amp;= x^3\\, dx - x^2\\, dx + x\\, dx;\\quad y = \\int x^3\\, dx - \\int x^2\\, dx + \\int x\\, dx; \\end{align*} and \\begin{align*} y &amp;= \\tfrac{1}{4} x^4 - \\tfrac{1}{3} x^3 + \\tfrac{1}{2} x^2 + C. \\end{align*}"
+  },
+  {
+   "id": "b39",
+   "kind": "p",
+   "html": "(5) Integrate $9.75x^{2.25}\\, dx$."
+  },
+  {
+   "id": "b40",
+   "kind": "p",
+   "html": "<i>Ans</i> . $y = 3x^{3.25} + C$."
+  },
+  {
+   "id": "b41",
+   "kind": "p",
+   "html": "All these are easy enough. Let us try another case."
+  },
+  {
+   "id": "b42",
+   "kind": "p",
+   "html": "\\begin{align*} \\text{Let } \\dfrac{dy}{dx} &amp;= ax^{-1}. \\end{align*}"
+  },
+  {
+   "id": "b43",
+   "kind": "p",
+   "html": "Proceeding as before, we will write \\[ dy = a x^{-1} · dx,\\quad \\int dy = a \\int x^{-1}\\, dx. \\]"
+  },
+  {
+   "id": "b44",
+   "kind": "p",
+   "html": "Well, but what is the integral of $x^{-1}\\, dx$?"
+  },
+  {
+   "id": "b45",
+   "kind": "p",
+   "html": "If you look back amongst the results of differentiating $x^2$ and $x^3$ and $x^n$, etc., you will find we never got $x^{-1}$ from any one of them as the value of $\\dfrac{dy}{dx}$. We got $3x^2$ from $x^3$; we got $2x$ from $x^2$; we got $1$ from $x^1$ (that is, from $x$ itself); but we did not get $x^{-1}$ from $x^0$, for two very good reasons. <i>First</i>, $x^0$ is simply $= 1$, and is a constant, and could not have a differential coefficient. <i>Secondly</i>, even if it could be differentiated, its differential coefficient (got by slavishly following the usual rule) would be $0 × x^{-1}$, and that multiplication by zero gives it zero value! Therefore when we now come to try to integrate $x^{-1}\\, dx$, we see that it does not come in anywhere in the powers of $x$ that are given by the rule: \\[ \\int x^n\\, dx = \\dfrac{1}{n+1} x^{n+1}. \\] It is an exceptional case."
+  },
+  {
+   "id": "b46",
+   "kind": "p",
+   "html": "Well; but try again. Look through all the various differentials obtained from various functions of $x$, and try to find amongst them $x^{-1}$. A sufficient search will show that we actually did get $\\dfrac{dy}{dx} = x^{-1}$ as the result of differentiating the function $y = \\log_\\epsilon x$ (see here).",
+   "anchors": [
+    "intex1"
+   ]
+  },
+  {
+   "id": "b47",
+   "kind": "p",
+   "html": "Then, of course, since we know that differentiating $\\log_\\epsilon x$ gives us $x^{-1}$, we know that, by reversing the process, integrating $dy = x^{-1}\\, dx$ will give us $y = \\log_\\epsilon x$. But we must not forget the constant factor $a$ that was given, nor must we omit to add the undetermined constant of integration. This then gives us as the solution to the present problem, \\[ y = a \\log_\\epsilon x + C. \\]"
+  },
+  {
+   "id": "b48",
+   "kind": "p",
+   "html": "<i>Note</i>–Here note this very remarkable fact, that we could not have integrated in the above case if we had not happened to know the corresponding differentiation. If no one had found out that differentiating $\\log_\\epsilon x$ gave $x^{-1}$, we should have been utterly stuck by the problem how to integrate $x^{-1}\\, dx$. Indeed it should be frankly admitted that this is one of the curious features of the integral calculus:–that you can't integrate anything before the reverse process of differentiating something else has yielded that expression which you want to integrate. No one, even to-day, is able to find the general integral of the expression, \\[ \\frac{dy}{dx} = a^{-x^2}, \\] because $a^{-x^2}$ has never yet been found to result from differentiating anything else."
+  },
+  {
+   "id": "b49",
+   "kind": "p",
+   "html": "<i>Another simple case.</i>"
+  },
+  {
+   "id": "b50",
+   "kind": "p",
+   "html": "Find $\\int (x + 1)(x + 2)\\, dx$."
+  },
+  {
+   "id": "b51",
+   "kind": "p",
+   "html": "On looking at the function to be integrated, you remark that it is the product of two different functions of $x$. You could, you think, integrate $(x + 1)\\, dx$ by itself, or $(x + 2)\\, dx$ by itself. Of course you could. But what to do with a product? None of the differentiations you have learned have yielded you for the differential coefficient a product like this. Failing such, the simplest thing is to multiply up the two functions, and then integrate. This gives us \\[ \\int (x^2 + 3x + 2)\\, dx. \\] And this is the same as \\[ \\int x^2\\, dx + \\int 3x\\, dx + \\int 2\\, dx. \\] And performing the integrations, we get \\[ \\tfrac{1}{3} x^3 + \\tfrac{3}{2} x^2 + 2x + C. \\]"
+  },
+  {
+   "id": "b52",
+   "kind": "h",
+   "level": 2,
+   "html": "Some other Integrals"
+  },
+  {
+   "id": "b53",
+   "kind": "p",
+   "html": "Now that we know that integration is the reverse of differentiation, we may at once look up the differential coefficients we already know, and see from what functions they were derived. This gives us the following integrals ready made: \\begin{alignat*}{4} &amp;x^{-1} &amp;&amp;\\qquad &amp;&amp; \\int x^{-1}\\, dx &amp;&amp;= \\log_\\epsilon x + C. \\\\ &amp;\\frac{1}{x+a} &amp;&amp; &amp;&amp; \\int \\frac{1}{x+a}\\, dx &amp;&amp;= \\log_\\epsilon (x+a) + C. \\\\ &amp;\\epsilon^x &amp;&amp; &amp;&amp; \\int \\epsilon^x\\, dx &amp;&amp;= \\epsilon ^x + C. \\\\ &amp;\\epsilon^{-x} &amp;&amp;&amp;&amp; \\int \\epsilon^{-x}\\, dx &amp;&amp;= -\\epsilon^{-x} + C \\\\ \\end{alignat*} (for if $y = - \\dfrac{1}{\\epsilon^x}$, $\\dfrac{dy}{dx} = -\\dfrac{\\epsilon^x × 0 - 1 × \\epsilon^x}{\\epsilon^{2x}} = \\epsilon^{-x}$). \\begin{alignat*}{4} &amp;\\sin x &amp;&amp; &amp;&amp; \\int \\sin x\\, dx &amp;&amp;= -\\cos x + C. \\\\ &amp;\\cos x &amp;&amp; &amp;&amp; \\int \\cos x\\, dx &amp;&amp;= \\sin x + C. \\\\ \\end{alignat*} Also we may deduce the following: \\begin{alignat*}{4} &amp;\\log_\\epsilon x; &amp;&amp;&amp;&amp; \\int\\log_\\epsilon x\\, dx &amp;&amp;= x(\\log_\\epsilon x - 1) + C \\\\ \\end{alignat*} (for if $y = x \\log_\\epsilon x - x$, $\\dfrac{dy}{dx} = \\dfrac{x}{x} + \\log_\\epsilon x - 1 = \\log_\\epsilon x$). \\begin{alignat*}{4} &amp;\\log_{10} x; &amp;&amp;&amp;&amp; \\int\\log_{10} x\\, dx &amp;&amp;= 0.4343x (\\log_\\epsilon x - 1) + C. \\\\ &amp;a^x &amp;&amp; &amp;&amp; \\int a^x\\, dx &amp;&amp;= \\dfrac{a^x}{\\log_\\epsilon a} + C. \\\\ &amp;\\cos ax; &amp;&amp;&amp;&amp; \\int\\cos ax\\, dx &amp;&amp;= \\frac{1}{a} \\sin ax + C \\\\ \\end{alignat*} (for if $y = \\sin ax$, $\\dfrac{dy}{dx} = a \\cos ax$; hence to get $\\cos ax$ one must differentiate $y = \\dfrac{1}{a} \\sin ax$). \\begin{alignat*}{4} &amp;\\sin ax; &amp;&amp;&amp;&amp; \\int\\sin ax\\, dx &amp;&amp;= -\\frac{1}{a} \\cos ax + C. \\\\ \\end{alignat*}",
+   "anchors": [
+    "intex2",
+    "differ3",
+    "cosax"
+   ]
+  },
+  {
+   "id": "b54",
+   "kind": "p",
+   "html": "Try also $\\cos^2\\theta$; a little dodge will simplify matters: \\[ \\cos 2\\theta = \\cos^2\\theta - \\sin^2\\theta = 2\\cos^2 \\theta - 1; \\\\ \\] hence \\[ \\cos^2\\theta = \\tfrac{1}{2}(\\cos 2\\theta + 1), \\] and \\begin{align*} \\int\\cos^2 \\theta\\, d\\theta &amp;= \\tfrac{1}{2} \\int (\\cos 2\\theta + 1)\\, d\\theta \\\\ &amp;= \\tfrac{1}{2} \\int \\cos 2 \\theta\\, d\\theta + \\tfrac{1}{2} \\int d\\theta. \\\\ &amp;= \\frac{\\sin 2\\theta}{4} + \\frac{\\theta}{2} + C. \\end{align*}"
+  },
+  {
+   "id": "b55",
+   "kind": "p",
+   "html": "(See also here)"
+  },
+  {
+   "id": "b56",
+   "kind": "p",
+   "html": "See also the Table of Standard Forms. You should make such a table for yourself, putting in it only the general functions which you have successfully differentiated and integrated. See to it that it grows steadily!"
+  },
+  {
+   "id": "b57",
+   "kind": "h",
+   "level": 2,
+   "html": "On Double and Triple Integrals."
+  },
+  {
+   "id": "b58",
+   "kind": "p",
+   "html": "In many cases it is necessary to integrate some expression for two or more variables contained in it; and in that case the sign of integration appears more than once. Thus, \\[ \\iint f(x,y,)\\, dx\\, dy \\] means that some function of the variables $x$ and $y$ has to be integrated for each. It does not matter in which order they are done. Thus, take the function $x^2 + y^2$. Integrating it with respect to $x$ gives us: \\[ \\int (x^2+y^2)\\, dx = \\tfrac{1}{3} x^3 + xy^2. \\]"
+  },
+  {
+   "id": "b59",
+   "kind": "p",
+   "html": "Now, integrate this with respect to $y$: \\[ \\int (\\tfrac{1}{3} x^3 + xy^2)\\, dy = \\tfrac{1}{3} x^3y + \\tfrac{1}{3} xy^3, \\] to which of course a constant is to be added. If we had reversed the order of the operations, the result would have been the same."
+  },
+  {
+   "id": "b60",
+   "kind": "p",
+   "html": "In dealing with areas of surfaces and of solids, we have often to integrate both for length and breadth, and thus have integrals of the form \\[ \\iint u · dx\\, dy, \\] where $u$ is some property that depends, at each point, on $x$ and on $y$. This would then be called a <i>surface-integral</i>. It indicates that the value of all such elements as $u · dx · dy$ (that is to say, of the value of $u$ over a little rectangle $dx$ long and $dy$ broad) has to be summed up over the whole length and whole breadth."
+  },
+  {
+   "id": "b61",
+   "kind": "p",
+   "html": "Similarly in the case of solids, where we deal with three dimensions. Consider any element of volume, the small cube whose dimensions are $dx$ $dy$ $dz$. If the figure of the solid be expressed by the function $f(x, y, z)$, then the whole solid will have the <i>volume-integral</i>, \\[ \\text{volume} = \\iiint f(x,y,z) · dx · dy · dz. \\] Naturally, such integrations have to be taken between appropriate limits (See here for integration between limits.) in each dimension; and the integration cannot be performed unless one knows in what way the boundaries of the surface depend on $x$, $y$, and $z$. If the limits for $x$ are from $x_1$ to $x_2$, those for $y$ from $y_1$ to $y_2$, and those for $z$ from $z_1$ to $z_2$, then clearly we have \\[ \\text{volume} = \\int_{z1}^{z2} \\int_{y1}^{y2} \\int_{x1}^{x2} f(x,y,z) · dx · dy · dz. \\]"
+  },
+  {
+   "id": "b62",
+   "kind": "p",
+   "html": "There are of course plenty of complicated and difficult cases; but, in general, it is quite easy to see the significance of the symbols where they are intended to indicate that a certain integration has to be performed over a given surface, or throughout a given solid space."
+  },
+  {
+   "id": "b63",
+   "kind": "h",
+   "level": 3,
+   "html": "Exercises XVII",
+   "set": "XVII"
+  },
+  {
+   "id": "b64",
+   "kind": "p",
+   "html": "(1) Find $\\int y\\, dx$ when $y^2 = 4 ax$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 1
+  },
+  {
+   "id": "b65",
+   "kind": "p",
+   "html": "(2) Find $\\int \\frac{3}{x^4}\\, dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 2
+  },
+  {
+   "id": "b66",
+   "kind": "p",
+   "html": "(3) Find $\\int \\frac{1}{a} x^3\\, dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 3
+  },
+  {
+   "id": "b67",
+   "kind": "p",
+   "html": "(4) Find $\\int (x^2 + a)\\, dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 4
+  },
+  {
+   "id": "b68",
+   "kind": "p",
+   "html": "(5) Integrate $5x^{-\\frac{7}{2}}$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 5
+  },
+  {
+   "id": "b69",
+   "kind": "p",
+   "html": "(6) Find $\\int (4x^3 + 3x^2 + 2x + 1)\\, dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 6
+  },
+  {
+   "id": "b70",
+   "kind": "p",
+   "html": "(7) If $\\dfrac{dy}{dx} = \\dfrac{ax}{2} + \\dfrac{bx^2}{3} + \\dfrac{cx^3}{4}$; find $y$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 7
+  },
+  {
+   "id": "b71",
+   "kind": "p",
+   "html": "(8) Find $\\int \\left(\\frac{x^2 + a}{x + a}\\right) dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 8
+  },
+  {
+   "id": "b72",
+   "kind": "p",
+   "html": "(9) Find $\\int (x + 3)^3\\, dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 9
+  },
+  {
+   "id": "b73",
+   "kind": "p",
+   "html": "(10) Find $\\int (x + 2)(x - a)\\, dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 10
+  },
+  {
+   "id": "b74",
+   "kind": "p",
+   "html": "(11) Find $\\int (\\sqrt x + \\sqrt[3] x) 3a^2\\, dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 11
+  },
+  {
+   "id": "b75",
+   "kind": "p",
+   "html": "(12) Find $\\int (\\sin \\theta - \\tfrac{1}{2})\\, \\frac{d\\theta}{3}$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 12
+  },
+  {
+   "id": "b76",
+   "kind": "p",
+   "html": "(13) Find $\\int \\cos^2 a \\theta\\, d\\theta$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 13
+  },
+  {
+   "id": "b77",
+   "kind": "p",
+   "html": "(14) Find $\\int \\sin^2 \\theta\\, d\\theta$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 14
+  },
+  {
+   "id": "b78",
+   "kind": "p",
+   "html": "(15) Find $\\int \\sin^2 a \\theta\\, d\\theta$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 15
+  },
+  {
+   "id": "b79",
+   "kind": "p",
+   "html": "(16) Find $\\int \\epsilon^{3x}\\, dx$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 16
+  },
+  {
+   "id": "b80",
+   "kind": "p",
+   "html": "(17) Find $\\int \\dfrac{dx}{1 + x}$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 17
+  },
+  {
+   "id": "b81",
+   "kind": "p",
+   "html": "(18) Find $\\int \\dfrac{dx}{1 - x}$.",
+   "mode": "ex",
+   "set": "XVII",
+   "n": 18
+  },
+  {
+   "id": "b82",
+   "kind": "h",
+   "level": 3,
+   "html": "Answers",
+   "set": "XVII",
+   "answers": true
+  },
+  {
+   "id": "b83",
+   "kind": "p",
+   "html": "(1) $\\dfrac{4\\sqrt{a} x^{\\frac{3}{2}}}{3} + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 1
+  },
+  {
+   "id": "b84",
+   "kind": "p",
+   "html": "(2) $-\\dfrac{1}{x^3} + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 2
+  },
+  {
+   "id": "b85",
+   "kind": "p",
+   "html": "(3) $\\dfrac{x^4}{4a} + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 3
+  },
+  {
+   "id": "b86",
+   "kind": "p",
+   "html": "(4) $\\tfrac{1}{3} x^3 + ax + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 4
+  },
+  {
+   "id": "b87",
+   "kind": "p",
+   "html": "(5) $-2x^{-\\frac{5}{2}} + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 5
+  },
+  {
+   "id": "b88",
+   "kind": "p",
+   "html": "(6) $x^4 + x^3 + x^2 + x + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 6
+  },
+  {
+   "id": "b89",
+   "kind": "p",
+   "html": "(7) $\\dfrac{ax^2}{4} + \\dfrac{bx^3}{9} + \\dfrac{cx^4}{16} + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 7
+  },
+  {
+   "id": "b90",
+   "kind": "p",
+   "html": "(8) $\\dfrac{x^2 + a}{x + a} = x - a + \\dfrac{a^2 + a}{x + a}$ by division. Therefore the answer is $\\dfrac{x^2}{2} - ax + (a^2 + a)\\log_\\epsilon (x + a) + C$. (See pages here and here.)",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 8
+  },
+  {
+   "id": "b91",
+   "kind": "p",
+   "html": "(9) $\\dfrac{x^4}{4} + 3x^3 + \\dfrac{27}{2} x^2 + 27x + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 9
+  },
+  {
+   "id": "b92",
+   "kind": "p",
+   "html": "(10) $\\dfrac{x^3}{3} + \\dfrac{2 - a}{2} x^2 - 2ax + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 10
+  },
+  {
+   "id": "b93",
+   "kind": "p",
+   "html": "(11) $a^2(2x^{\\frac{3}{2}} + \\tfrac{9}{4} x^{\\frac{4}{3}}) + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 11
+  },
+  {
+   "id": "b94",
+   "kind": "p",
+   "html": "(12) $-\\tfrac{1}{3} \\cos\\theta - \\tfrac{1}{6} \\theta + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 12
+  },
+  {
+   "id": "b95",
+   "kind": "p",
+   "html": "(13) $\\dfrac{\\theta}{2} + \\dfrac{\\sin 2a\\theta}{4a} + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 13
+  },
+  {
+   "id": "b96",
+   "kind": "p",
+   "html": "(14) $\\dfrac{\\theta}{2} - \\dfrac{\\sin 2\\theta}{4} + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 14
+  },
+  {
+   "id": "b97",
+   "kind": "p",
+   "html": "(15) $\\dfrac{\\theta}{2} - \\dfrac{\\sin 2a\\theta}{4a} + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 15
+  },
+  {
+   "id": "b98",
+   "kind": "p",
+   "html": "(16) $\\tfrac{1}{3} \\epsilon^{3x}$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 16
+  },
+  {
+   "id": "b99",
+   "kind": "p",
+   "html": "(17) $\\log(1 + x) + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 17
+  },
+  {
+   "id": "b100",
+   "kind": "p",
+   "html": "(18) $-\\log_\\epsilon (1 - x) + C$.",
+   "mode": "ans",
+   "set": "XVII",
+   "n": 18
+  }
+ ]
+}

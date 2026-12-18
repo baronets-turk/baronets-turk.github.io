@@ -1,0 +1,409 @@
+{
+ "key": "04",
+ "title": "Simplest Cases",
+ "blocks": [
+  {
+   "id": "b1",
+   "kind": "p",
+   "html": "Now let us see how, on first principles, we can differentiate some simple algebraical expression."
+  },
+  {
+   "id": "b2",
+   "kind": "h",
+   "level": 3,
+   "html": "Case 1"
+  },
+  {
+   "id": "b3",
+   "kind": "p",
+   "html": "Let us begin with the simple expression $y=x^2$. Now remember that the fundamental notion about the calculus is the idea of <i>growing</i>. Mathematicians call it <i>varying</i>. Now as $y$ and $x^2$ are equal to one another, it is clear that if $x$ grows, $x^2$ will also grow. And if $x^2$ grows, then $y$ will also grow. What we have got to find out is the proportion between the growing of $y$ and the growing of $x$. In other words our task is to find out the ratio between $dy$ and $dx$, or, in brief, to find the value of $\\dfrac{dy}{dx}$."
+  },
+  {
+   "id": "b4",
+   "kind": "p",
+   "html": "Let $x$, then, grow a little bit bigger and become $x + dx$; similarly, $y$ will grow a bit bigger and will become $y + dy$. Then, clearly, it will still be true that the enlarged $y$ will be equal to the square of the enlarged $x$. Writing this down, we have: \\begin{align*} y + dy &amp;= (x + dx)^2.\\\\ \\text{Doing the squaring we get:}\\;\\\\ y + dy &amp;= x^2 + 2x · dx+(dx)^2. \\end{align*}"
+  },
+  {
+   "id": "b5",
+   "kind": "p",
+   "html": "What does $(dx)^2$ mean? Remember that $dx$ meant a bit–a little bit–of $x$. Then $(dx)^2$ will mean a little bit of a little bit of $x$; that is, as explained above (here), it is a small quantity of the second order of smallness. It may therefore be discarded as quite inconsiderable in comparison with the other terms. Leaving it out, we then have: \\begin{align*} y + dy &amp;= x^2 + 2x · dx. \\\\ \\text{Now $y=x^2$; so let us subtract this from the equation and we have left}\\;\\\\ dy &amp;= 2x · dx. \\\\ \\text{ Dividing across by $dx$, we find}\\;\\\\ \\frac{dy}{dx} &amp;= 2x. \\end{align*}",
+   "anchors": [
+    "diffexample"
+   ]
+  },
+  {
+   "id": "b6",
+   "kind": "p",
+   "html": "Now <i>this</i>* is what we set out to find. The ratio of the growing of $y$ to the growing of $x$ is, in the case before us, found to be $2x$."
+  },
+  {
+   "id": "b7",
+   "kind": "fn",
+   "html": "*<i>Note</i>–This ratio $\\dfrac{dy}{dx}$ is the result of differentiating $y$ with respect to $x$. Differentiating means finding the differential coefficient. Suppose we had some other function of $x$, as, for example, $u = 7x^2 + 3$. Then if we were told to differentiate this with respect to $x$, we should have to find $\\dfrac{du}{dx}$, or, what is the same thing, $\\dfrac{d(7x^2 + 3)}{dx}$. On the other hand, we may have a case in which time was the independent variable (see here), such as this: $y = b + \\frac{1}{2} at^2$. Then, if we were told to differentiate it, that means we must find its differential coefficient with respect to $t$. So that then our business would be to try to find $\\dfrac{dy}{dt}$, that is, to find $\\dfrac{d(b + \\frac{1}{2} at^2)}{dt}$."
+  },
+  {
+   "id": "b8",
+   "kind": "p",
+   "html": "<i>Numerical example.</i>"
+  },
+  {
+   "id": "b9",
+   "kind": "p",
+   "html": "Suppose $x=100$ and $\\therefore y=10,000$. Then let $x$ grow till it becomes $101$ (that is, let $dx=1$). Then the enlarged $y$ will be $101 × 101 = 10,201$. But if we agree that we may ignore small quantities of the second order, $1$ may be rejected as compared with $10,000$; so we may round off the enlarged $y$ to $10,200$. $y$ has grown from $10,000$ to $10,200$; the bit added on is $dy$, which is therefore $200$."
+  },
+  {
+   "id": "b10",
+   "kind": "p",
+   "html": "$\\dfrac{dy}{dx} = \\dfrac{200}{1} = 200$. According to the algebra-working of the previous paragraph, we find $\\dfrac{dy}{dx} = 2x$. And so it is; for $x=100$ and $2x=200$."
+  },
+  {
+   "id": "b11",
+   "kind": "p",
+   "html": "But, you will say, we neglected a whole unit."
+  },
+  {
+   "id": "b12",
+   "kind": "p",
+   "html": "Well, try again, making $dx$ a still smaller bit."
+  },
+  {
+   "id": "b13",
+   "kind": "p",
+   "html": "Try $dx=\\frac{1}{10}$. Then $x+dx=100.1$, and \\[ (x+dx)^2 = 100.1 × 100.1 = 10,020.01. \\]"
+  },
+  {
+   "id": "b14",
+   "kind": "p",
+   "html": "Now the last figure $1$ is only one-millionth part of the $10,000$, and is utterly negligible; so we may take $10,020$ without the little decimal at the end. And this makes $dy=20$; and $\\dfrac{dy}{dx} = \\dfrac{20}{0.1} = 200$, which is still the same as $2x$."
+  },
+  {
+   "id": "b15",
+   "kind": "h",
+   "level": 3,
+   "html": "Case 2"
+  },
+  {
+   "id": "b16",
+   "kind": "p",
+   "html": "Try differentiating $y = x^3$ in the same way."
+  },
+  {
+   "id": "b17",
+   "kind": "p",
+   "html": "We let $y$ grow to $y+dy$, while $x$ grows to $x+dx$."
+  },
+  {
+   "id": "b18",
+   "kind": "p",
+   "html": "Then we have \\[ y + dy = (x + dx)^3. \\]"
+  },
+  {
+   "id": "b19",
+   "kind": "p",
+   "html": "Doing the cubing we obtain \\[ y + dy = x^3 + 3x^2 · dx + 3x(dx)^2+(dx)^3. \\]"
+  },
+  {
+   "id": "b20",
+   "kind": "p",
+   "html": "Now we know that we may neglect small quantities of the second and third orders; since, when $dy$ and $dx$ are both made indefinitely small, $(dx)^2$ and $(dx)^3$ will become indefinitely smaller by comparison. So, regarding them as negligible, we have left: \\[ y + dy=x^3+3x^2 · dx. \\]"
+  },
+  {
+   "id": "b21",
+   "kind": "p",
+   "html": "But $y=x^3$; and, subtracting this, we have: \\begin{align*} dy &amp;= 3x^2 · dx, \\\\ \\mathllap{\\text{and}\\quad} \\frac{dy}{dx} &amp;= 3x^2. \\end{align*}"
+  },
+  {
+   "id": "b22",
+   "kind": "h",
+   "level": 3,
+   "html": "Case 3"
+  },
+  {
+   "id": "b23",
+   "kind": "p",
+   "html": "Try differentiating $y=x^4$. Starting as before by letting both $y$ and $x$ grow a bit, we have: \\begin{align*} y + dy &amp;= (x+dx)^4. \\\\ \\end{align*} Working out the raising to the fourth power, we get \\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*} Then striking out the terms containing all the higher powers of $dx$, as being negligible by comparison, we have \\begin{align*} y + dy &amp;= x^4+4x^3\\, dx. \\\\ \\end{align*} Subtracting the original $y=x^4$, we have left \\begin{align*} dy &amp;= 4x^3\\, dx, \\\\ \\mathllap{\\text{and}\\quad} \\frac{dy}{dx} &amp;= 4x^3. \\end{align*}"
+  },
+  {
+   "id": "b24",
+   "kind": "p",
+   "html": "Now all these cases are quite easy. Let us collect the results to see if we can infer any general rule. Put them in two columns, the values of $y$ in one and the corresponding values found for $\\dfrac{dy}{dx}$ in the other: thus"
+  },
+  {
+   "id": "b25",
+   "kind": "table",
+   "html": "<table><tr><th>$y$</th><th>$\\frac{dy}{dx}$</th></tr><tr><td>$x^2$</td><td>$2x$</td></tr><tr><td>$x^3$</td><td>$3x^2$</td></tr><tr><td>$x^4$</td><td>$4x^3$</td></tr></table>",
+   "mode": "text",
+   "set": ""
+  },
+  {
+   "id": "b26",
+   "kind": "p",
+   "html": "Just look at these results: the operation of differentiating appears to have had the effect of diminishing the power of $x$ by $1$ (for example in the last case reducing $x^4$ to $x^3$), and at the same time multiplying by a number (the same number in fact which originally appeared as the power). Now, when you have once seen this, you might easily conjecture how the others will run. You would expect that differentiating $x^5$ would give $5x^4$, or differentiating $x^6$ would give $6x^5$. If you hesitate, try one of these, and see whether the conjecture comes right.",
+   "anchors": [
+    "diffrule1"
+   ]
+  },
+  {
+   "id": "b27",
+   "kind": "p",
+   "html": "Try $y = x^5$. \\begin{align*} \\text{ Then}\\; y+dy &amp;= (x+dx)^5 \\\\ &amp;= x^5 + 5x^4\\, dx + 10x^3(dx)^2 + 10x^2(dx)^3 \\\\ &amp;\\phantom{{}= x^5 + 5x^4\\, dx} + 5x(dx)^4 + (dx)^5. \\end{align*}"
+  },
+  {
+   "id": "b28",
+   "kind": "p",
+   "html": "Neglecting all the terms containing small quantities of the higher orders, we have left \\begin{align*} y + dy &amp;= x^5 + 5x^4\\, dx, \\\\ \\text{ and subtracting}\\; y &amp;= x^5 \\text{ leaves us} \\\\ dy &amp;= 5x^4\\, dx, \\\\ \\text{whence}\\; \\frac{dy}{dx} &amp;= 5x^4, \\text{ exactly as we supposed.} \\end{align*}"
+  },
+  {
+   "id": "b29",
+   "kind": "p",
+   "html": "Following out logically our observation, we should conclude that if we want to deal with any higher power,–call it $n$–we could tackle it in the same way."
+  },
+  {
+   "id": "b30",
+   "kind": "p",
+   "html": "Let $y = x^n,$"
+  },
+  {
+   "id": "b31",
+   "kind": "p",
+   "html": "then, we should expect to find that"
+  },
+  {
+   "id": "b32",
+   "kind": "p",
+   "html": "$\\frac{dy}{dx} = nx^{(n-1)}$."
+  },
+  {
+   "id": "b33",
+   "kind": "p",
+   "html": "For example, let $n=8$, then $y=x^8$; and differentiating it would give $\\dfrac{dy}{dx} = 8x^7$."
+  },
+  {
+   "id": "b34",
+   "kind": "p",
+   "html": "And, indeed, the rule that differentiating $x^n$ gives as the result $nx^{n-1}$ is true for all cases where $n$ is a whole number and positive. [Expanding $(x + dx)^n$ by the binomial theorem will at once show this.] But the question whether it is true for cases where $n$ has negative or fractional values requires further consideration."
+  },
+  {
+   "id": "b35",
+   "kind": "p",
+   "html": "<i>Case of a negative power.</i>"
+  },
+  {
+   "id": "b36",
+   "kind": "p",
+   "html": "Let $y = x^{-2}$. Then proceed as before: \\begin{align*} y+dy &amp;= (x+dx)^{-2} \\\\ &amp;= x^{-2} \\left(1 + \\frac{dx}{x}\\right)^{-2}. \\end{align*} Expanding this by the binomial theorem (see here), we get \\begin{align*} &amp;=x^{-2} \\left[1 - \\frac{2\\, dx}{x} + \\frac{2(2+1)}{1×2} \\left(\\frac{dx}{x}\\right)^2 - \\text{etc.}\\right] \\\\ &amp;=x^{-2} - 2x^{-3} · dx + 3x^{-4}(dx)^2 - 4x^{-5}(dx)^3 + \\text{etc.} \\\\ \\end{align*} So, neglecting the small quantities of higher orders of smallness, we have: \\begin{align*} y + dy &amp;= x^{-2} - 2x^{-3} · dx. \\end{align*} Subtracting the original $y = x^{-2}$, we find \\begin{align*} dy &amp;= -2x^{-3}dx, \\\\ \\frac{dy}{dx} &amp;= -2x^{-3}. \\end{align*} And this is still in accordance with the rule inferred above."
+  },
+  {
+   "id": "b37",
+   "kind": "p",
+   "html": "<i>Case of a fractional power.</i>"
+  },
+  {
+   "id": "b38",
+   "kind": "p",
+   "html": "Let $y= x^{\\frac{1}{2}}$. Then, as before, \\begin{align*} y+dy &amp;= (x+dx)^{\\frac{1}{2}} = x^{\\frac{1}{2}} (1 + \\frac{dx}{x} )^{\\frac{1}{2}} \\\\ &amp;= \\sqrt{x} + \\frac{1}{2} \\frac{dx}{\\sqrt{x}} - \\frac{1}{8} \\frac{(dx)^2}{x\\sqrt{x}} + \\text{terms with higher powers of $dx$.} \\end{align*}"
+  },
+  {
+   "id": "b39",
+   "kind": "p",
+   "html": "Subtracting the original $y = x^{\\frac{1}{2}}$, and neglecting higher powers we have left: \\[ dy = \\frac{1}{2} \\frac{dx}{\\sqrt{x}} = \\frac{1}{2} x^{-\\frac{1}{2}} · dx, \\] and $\\dfrac{dy}{dx} = \\dfrac{1}{2} x^{-\\frac{1}{2}}$. Agreeing with the general rule."
+  },
+  {
+   "id": "b40",
+   "kind": "p",
+   "html": "<i>Summary.</i> Let us see how far we have got. We have arrived at the following rule: To differentiate $x^n$, multiply by the power and reduce the power by one, so giving us $nx^{n-1}$ as the result.",
+   "anchors": [
+    "multipow"
+   ]
+  },
+  {
+   "id": "b41",
+   "kind": "h",
+   "level": 3,
+   "html": "Exercises I",
+   "set": "I"
+  },
+  {
+   "id": "b42",
+   "kind": "p",
+   "html": "Differentiate the following:",
+   "mode": "ex",
+   "set": "I"
+  },
+  {
+   "id": "b43",
+   "kind": "p",
+   "html": "(1) $y = x^{13}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 1
+  },
+  {
+   "id": "b44",
+   "kind": "p",
+   "html": "(2) $y = x^{-\\frac{3}{2}}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 2
+  },
+  {
+   "id": "b45",
+   "kind": "p",
+   "html": "(3) $y = x^{2a}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 3
+  },
+  {
+   "id": "b46",
+   "kind": "p",
+   "html": "(4) $u = t^{2.4}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 4
+  },
+  {
+   "id": "b47",
+   "kind": "p",
+   "html": "(5) $z = \\sqrt[3]{u}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 5
+  },
+  {
+   "id": "b48",
+   "kind": "p",
+   "html": "(6) $y = \\sqrt[3]{x^{-5}}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 6
+  },
+  {
+   "id": "b49",
+   "kind": "p",
+   "html": "(7) $u = \\sqrt[5]{\\dfrac{1}{x^8}}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 7
+  },
+  {
+   "id": "b50",
+   "kind": "p",
+   "html": "(8) $y = 2x^a$",
+   "mode": "ex",
+   "set": "I",
+   "n": 8
+  },
+  {
+   "id": "b51",
+   "kind": "p",
+   "html": "(9) $y = \\sqrt[q]{x^3}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 9
+  },
+  {
+   "id": "b52",
+   "kind": "p",
+   "html": "(10) $y = \\sqrt[n]{\\dfrac{1}{x^m}}$",
+   "mode": "ex",
+   "set": "I",
+   "n": 10
+  },
+  {
+   "id": "b53",
+   "kind": "p",
+   "html": "<i>You have now learned how to differentiate powers of $x$. How easy it is!</i>",
+   "mode": "ex",
+   "set": "I"
+  },
+  {
+   "id": "b54",
+   "kind": "h",
+   "level": 3,
+   "html": "Answers",
+   "set": "I",
+   "answers": true
+  },
+  {
+   "id": "b55",
+   "kind": "p",
+   "html": "(1) $\\dfrac{dy}{dx} = 13x^{12}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 1
+  },
+  {
+   "id": "b56",
+   "kind": "p",
+   "html": "(2) $\\dfrac{dy}{dx} = - \\dfrac{3}{2} x^{-\\frac{5}{2}}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 2
+  },
+  {
+   "id": "b57",
+   "kind": "p",
+   "html": "(3) $\\dfrac{dy}{dx} = 2ax^{(2a-1)}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 3
+  },
+  {
+   "id": "b58",
+   "kind": "p",
+   "html": "(4) $\\dfrac{du}{dt} = 2.4t^{1.4}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 4
+  },
+  {
+   "id": "b59",
+   "kind": "p",
+   "html": "(5) $\\dfrac{dz}{du} = \\dfrac{1}{3} u^{-\\frac{2}{3}}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 5
+  },
+  {
+   "id": "b60",
+   "kind": "p",
+   "html": "(6) $\\dfrac{dy}{dx} = -\\dfrac{5}{3}x^{-\\frac{8}{3}}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 6
+  },
+  {
+   "id": "b61",
+   "kind": "p",
+   "html": "(7) $\\dfrac{du}{dx} = -\\dfrac{8}{5}x^{-\\frac{13}{5}}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 7
+  },
+  {
+   "id": "b62",
+   "kind": "p",
+   "html": "(8) $\\dfrac{dy}{dx} = 2ax^{a-1}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 8
+  },
+  {
+   "id": "b63",
+   "kind": "p",
+   "html": "(9) $\\dfrac{dy}{dx} = \\dfrac{3}{q} x^{\\frac{3-q}{q}}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 9
+  },
+  {
+   "id": "b64",
+   "kind": "p",
+   "html": "(10) $\\dfrac{dy}{dx} = -\\dfrac{m}{n} x^{-\\frac{m+n}{n}}$.",
+   "mode": "ans",
+   "set": "I",
+   "n": 10
+  }
+ ]
+}

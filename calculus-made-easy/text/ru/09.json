@@ -1,0 +1,469 @@
+{
+ "key": "09",
+ "title": "Одна полезная уловка",
+ "blocks": [
+  {
+   "id": "b1",
+   "kind": "p",
+   "html": "Бывает, что дело стопорится: выражение, которое надо продифференцировать, слишком запутано, чтобы взяться за него напрямую."
+  },
+  {
+   "id": "b2",
+   "kind": "p",
+   "html": "Так, уравнение \\[ y = (x^2+a^2)^{\\frac{3}{2}} \\] новичку не по зубам.",
+   "anchors": [
+    "dodge"
+   ]
+  },
+  {
+   "id": "b3",
+   "kind": "p",
+   "html": "Уловка, которая обходит эту трудность, такова. Обозначьте каким-нибудь символом, например $u$, выражение $x^2 + a^2$; тогда уравнение примет вид \\[ y = u^{\\frac{3}{2}}, \\] а с ним вы легко справитесь, ведь \\[ \\frac{dy}{du} = \\frac{3}{2} u^{\\frac{1}{2}}. \\] Затем возьмитесь за выражение \\[ u = x^2 + a^2, \\] и продифференцируйте его по $x$: \\[ \\frac{du}{dx} = 2x. \\] Дальше всё идёт как по маслу; \\begin{align*} \\text{ведь}\\; \\frac{dy}{dx} &amp;= \\frac{dy}{du} × \\frac{du}{dx}; \\\\ \\text{то есть}\\; \\frac{dy}{dx} &amp;= \\frac{3}{2} u^{\\frac{1}{2}} × 2x \\\\ &amp;= \\tfrac{3}{2} (x^2 + a^2)^{\\frac{1}{2}} × 2x \\\\ &amp;= 3x(x^2 + a^2)^{\\frac{1}{2}}; \\end{align*} вот фокус и удался."
+  },
+  {
+   "id": "b4",
+   "kind": "p",
+   "html": "Со временем, когда вы научитесь обращаться с синусами, косинусами и показательными функциями, эта уловка будет пригождаться вам всё чаще."
+  },
+  {
+   "id": "b5",
+   "kind": "p",
+   "html": "<i>Примеры</i> Поупражняемся в этой уловке на нескольких примерах."
+  },
+  {
+   "id": "b6",
+   "kind": "p",
+   "html": "(1) Продифференцируйте $y = \\sqrt{a+x}$.",
+   "anchors": [
+    "ExNo1"
+   ]
+  },
+  {
+   "id": "b7",
+   "kind": "p",
+   "html": "Пусть $a+x = u$. \\begin{align*} \\frac{du}{dx} &amp;= 1;\\quad y=u^{\\frac{1}{2}};\\quad \\frac{dy}{du} = \\tfrac{1}{2} u^{-\\frac{1}{2}} = \\tfrac{1}{2} (a+x)^{-\\frac{1}{2}}.\\\\ \\frac{dy}{dx} &amp;= \\frac{dy}{du} × \\frac{du}{dx} = \\frac{1}{2\\sqrt{a+x}}. \\end{align*}"
+  },
+  {
+   "id": "b8",
+   "kind": "p",
+   "html": "(2) Продифференцируйте $y = \\dfrac{1}{\\sqrt{a+x^2}}$."
+  },
+  {
+   "id": "b9",
+   "kind": "p",
+   "html": "Пусть $a + x^2 = u$. \\begin{align*} \\frac{du}{dx} &amp;= 2x;\\quad y=u^{-\\frac{1}{2}};\\quad \\frac{dy}{du} = -\\tfrac{1}{2}u^{-\\frac{3}{2}}.\\\\ \\frac{dy}{dx} &amp;= \\frac{dy}{du}×\\frac{du}{dx} = - \\frac{x}{\\sqrt{(a+x^2)^3}}. \\end{align*}"
+  },
+  {
+   "id": "b10",
+   "kind": "p",
+   "html": "(3) Продифференцируйте $y = \\left(m - nx^{\\frac{2}{3}} + \\dfrac{p}{x^{\\frac{4}{3}}}\\right)^a$."
+  },
+  {
+   "id": "b11",
+   "kind": "p",
+   "html": "Пусть $m - nx^{\\frac{2}{3}} + px^{-\\frac{4}{3}} = u$. \\begin{gather*} \\frac{du}{dx} = -\\tfrac{2}{3} nx^{-\\frac{1}{3}} - \\tfrac{4}{3} px^{-\\frac{7}{3}};\\\\ y = u^a;\\quad \\frac{dy}{du} = a u^{a-1}. \\\\ \\frac{dy}{dx} = \\frac{dy}{du}×\\frac{du}{dx} = -a\\left(m -nx^{\\frac{2}{3}} + \\frac{p}{x^{\\frac{4}{3}}}\\right)^{a-1} (\\tfrac{2}{3} nx^{-\\frac{1}{3}} + \\tfrac{4}{3} px^{-\\frac{7}{3}}). \\end{gather*}"
+  },
+  {
+   "id": "b12",
+   "kind": "p",
+   "html": "(4) Продифференцируйте $y=\\dfrac{1}{\\sqrt{x^3 - a^2}}$."
+  },
+  {
+   "id": "b13",
+   "kind": "p",
+   "html": "Пусть $u = x^3 - a^2$. \\begin{align*} \\frac{du}{dx} &amp;= 3x^2;\\quad y = u^{-\\frac{1}{2}};\\quad \\frac{dy}{du}=-\\frac{1}{2}(x^3 - a^2)^{-\\frac{3}{2}}. \\\\ \\frac{dy}{dx} &amp;= \\frac{dy}{du} × \\frac{du}{dx} = -\\frac{3x^2}{2\\sqrt{(x^3 - a^2)^3}}. \\end{align*}"
+  },
+  {
+   "id": "b14",
+   "kind": "p",
+   "html": "(5) Продифференцируйте $y=\\sqrt{\\dfrac{1-x}{1+x}}$.",
+   "anchors": [
+    "examples4"
+   ]
+  },
+  {
+   "id": "b15",
+   "kind": "p",
+   "html": "Запишем это как $y=\\dfrac{(1-x)^{\\frac{1}{2}}}{(1+x)^{\\frac{1}{2}}}$. \\[ \\frac{dy}{dx} = \\frac{(1+x)^{\\frac{1}{2}}\\, \\dfrac{d(1-x)^{\\frac{1}{2}}}{dx} - (1-x)^{\\frac{1}{2}}\\, \\dfrac{d(1+x)^{\\frac{1}{2}}}{dx}}{1+x}. \\]"
+  },
+  {
+   "id": "b16",
+   "kind": "p",
+   "html": "(Можно также записать $y = (1-x)^{\\frac{1}{2}} (1+x)^{-\\frac{1}{2}}$ и дифференцировать как произведение.)"
+  },
+  {
+   "id": "b17",
+   "kind": "p",
+   "html": "Поступая так же, как в примере (1) выше, получаем \\[ \\frac{d(1-x)^{\\frac{1}{2}}}{dx} = -\\frac{1}{2\\sqrt{1-x}}; \\quad\\text{и}\\quad \\frac{d(1+x)^{\\frac{1}{2}}}{dx} = \\frac{1}{2\\sqrt{1+x}}. \\]"
+  },
+  {
+   "id": "b18",
+   "kind": "p",
+   "html": "Следовательно, \\begin{align*} \\frac{dy}{dx} &amp;= - \\frac{(1 + x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1-x}} - \\frac{(1 - x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1+x}} \\\\ &amp;= - \\frac{1}{2\\sqrt{1+x}\\sqrt{1-x}} - \\frac{\\sqrt{1-x}}{2 \\sqrt{(1+x)^3}};\\\\ \\text{или } \\frac{dy}{dx} &amp;= - \\frac{1}{(1+x)\\sqrt{1-x^2}}. \\end{align*}"
+  },
+  {
+   "id": "b19",
+   "kind": "p",
+   "html": "(6) Продифференцируйте $y = \\sqrt{\\dfrac{x^3}{1+x^2}}$."
+  },
+  {
+   "id": "b20",
+   "kind": "p",
+   "html": "Это можно записать так: \\begin{gather*} y = x^{\\frac{3}{2}}(1+x^2)^{-\\frac{1}{2}}; \\\\ \\frac{dy}{dx} = \\tfrac{3}{2} x^{\\frac{1}{2}}(1 + x^2)^{-\\frac{1}{2}} + x^{\\frac{3}{2}} × \\frac{d\\bigl[(1+x^2)^{-\\frac{1}{2}}\\bigr]}{dx}. \\end{gather*}"
+  },
+  {
+   "id": "b21",
+   "kind": "p",
+   "html": "Дифференцируя $(1+x^2)^{-\\frac{1}{2}}$, как показано в примере (2) выше, получаем \\[ \\frac{d\\bigl[(1+x^2)^{-\\frac{1}{2}}\\bigr]}{dx} = - \\frac{x}{\\sqrt{(1+x^2)^3}}; \\] так что \\[ \\frac{dy}{dx} = \\frac{3\\sqrt{x}}{2\\sqrt{1+x^2}} - \\frac{\\sqrt{x^5}}{\\sqrt{(1+x^2)^3}} = \\frac{\\sqrt{x}(3+x^2)}{2\\sqrt{(1+x^2)^3}}. \\]"
+  },
+  {
+   "id": "b22",
+   "kind": "p",
+   "html": "(7) Продифференцируйте $y=(x+\\sqrt{x^2+x+a})^3$."
+  },
+  {
+   "id": "b23",
+   "kind": "p",
+   "html": "Пусть $x+\\sqrt{x^2+x+a}=u$. \\begin{gather*} \\frac{du}{dx} = 1 + \\frac{d\\bigl[(x^2+x+a)^{\\frac{1}{2}}\\bigr]}{dx}. \\\\ y = u^3;\\quad\\text{и}\\quad \\frac{dy}{du} = 3u^2= 3\\left(x+\\sqrt{x^2+x+a}\\right)^2. \\end{gather*}"
+  },
+  {
+   "id": "b24",
+   "kind": "p",
+   "html": "Теперь пусть $(x^2+x+a)^{\\frac{1}{2}}=v$ и $(x^2+x+a) = w$. \\begin{align*} \\frac{dw}{dx} &amp;= 2x+1;\\quad v = w^{\\frac{1}{2}};\\quad \\frac{dv}{dw} = \\tfrac{1}{2}w^{-\\frac{1}{2}}. \\\\ \\frac{dv}{dx} &amp;= \\frac{dv}{dw} × \\frac{dw}{dx} = \\tfrac{1}{2}(x^2+x+a)^{-\\frac{1}{2}}(2x+1). \\\\ \\text{Отсюда } \\frac{du}{dx} &amp;= 1 + \\frac{2x+1}{2\\sqrt{x^2+x+a}}, \\\\ \\frac{dy}{dx} &amp;= \\frac{dy}{du} × \\frac{du}{dx}\\\\ &amp;= 3\\left(x+\\sqrt{x^2+x+a}\\right)^2 \\left(1 +\\frac{2x+1}{2\\sqrt{x^2+x+a}}\\right). \\end{align*}"
+  },
+  {
+   "id": "b25",
+   "kind": "p",
+   "html": "(8) Продифференцируйте $y=\\sqrt{\\dfrac{a^2+x^2}{a^2-x^2}} \\sqrt[3]{\\dfrac{a^2-x^2}{a^2+x^2}}$."
+  },
+  {
+   "id": "b26",
+   "kind": "p",
+   "html": "Получаем \\begin{align*} y &amp;= \\frac{(a^2+x^2)^{\\frac{1}{2}} (a^2-x^2)^{\\frac{1}{3}}} {(a^2-x^2)^{\\frac{1}{2}} (a^2+x^2)^{\\frac{1}{3}}} = (a^2+x^2)^{\\frac{1}{6}} (a^2-x^2)^{-\\frac{1}{6}}. \\\\ \\frac{dy}{dx} &amp;= (a^2+x^2)^{\\frac{1}{6}} \\frac{d\\bigl[(a^2-x^2)^{-\\frac{1}{6}}\\bigr]}{dx} + \\frac{d\\bigl[(a^2+x^2)^{\\frac{1}{6}}\\bigr]}{(a^2-x^2)^{\\frac{1}{6}}\\, dx}. \\end{align*}"
+  },
+  {
+   "id": "b27",
+   "kind": "p",
+   "html": "Пусть $u = (a^2-x^2)^{-\\frac{1}{6}}$ и $v = (a^2 - x^2)$. \\begin{align*} u &amp;= v^{-\\frac{1}{6}};\\quad \\frac{du}{dv} = -\\frac{1}{6}v^{-\\frac{7}{6}};\\quad \\frac{dv}{dx} = -2x. \\\\ \\frac{du}{dx} &amp;= \\frac{du}{dv} × \\frac{dv}{dx} = \\frac{1}{3}x(a^2-x^2)^{-\\frac{7}{6}}. \\end{align*}"
+  },
+  {
+   "id": "b28",
+   "kind": "p",
+   "html": "Пусть $w = (a^2 + x^2)^{\\frac{1}{6}}$ и $z = (a^2 + x^2)$. \\begin{align*} w &amp;= z^{\\frac{1}{6}};\\quad \\frac{dw}{dz} = \\frac{1}{6}z^{-\\frac{5}{6}};\\quad \\frac{dz}{dx} = 2x. \\\\ \\frac{dw}{dx} &amp;= \\frac{dw}{dz} × \\frac{dz}{dx} = \\frac{1}{3} x(a^2 + x^2)^{-\\frac{5}{6}}. \\end{align*}"
+  },
+  {
+   "id": "b29",
+   "kind": "p",
+   "html": "Следовательно, \\begin{align*} \\frac{dy}{dx} &amp;= (a^2+x^2)^{\\frac{1}{6}} \\frac{x}{3(a^2-x^2)^{\\frac{7}{6}}} + \\frac{x}{3(a^2-x^2)^{\\frac{1}{6}} (a^2+x^2)^{\\frac{5}{6}}}; \\\\ \\text{или } \\frac{dy}{dx} &amp;= \\frac{x}{3} \\left[\\sqrt[6]{\\frac{a^2+x^2}{(a^2-x^2)^7}} + \\frac{1}{\\sqrt[6]{(a^2-x^2)(a^2+x^2)^5]}} \\right]. \\end{align*}"
+  },
+  {
+   "id": "b30",
+   "kind": "p",
+   "html": "(9) Продифференцируйте $y^n$ по $y^5$. \\[ \\frac{d(y^n)}{d(y^5)} = \\frac{ny^{n-1}}{5y^{5-1}} = \\frac{n}{5} y^{n-5}. \\]"
+  },
+  {
+   "id": "b31",
+   "kind": "p",
+   "html": "(10) Найдите первый и второй дифференциальные коэффициенты функции $y = \\dfrac{x}{b} \\sqrt{(a-x)x}$. \\[ \\frac{dy}{dx} = \\frac{x}{b}\\, \\frac{d\\bigl\\{\\bigl[(a-x)x\\bigr]^{\\frac{1}{2}}\\bigr\\}}{dx} + \\frac{\\sqrt{(a-x)x}}{b}. \\]",
+   "anchors": [
+    "Example10"
+   ]
+  },
+  {
+   "id": "b32",
+   "kind": "p",
+   "html": "Пусть $\\bigl[(a-x)x\\bigr]^{\\frac{1}{2}} = u$ и пусть $(a-x)x = w$; тогда $u = w^{\\frac{1}{2}}$. \\[ \\frac{du}{dw} = \\frac{1}{2} w^{-\\frac{1}{2}} = \\frac{1}{2w^{\\frac{1}{2}}} = \\frac{1}{2\\sqrt{(a-x)x}}. \\] \\begin{align*} &amp;\\frac{dw}{dx} = a-2x.\\\\ &amp;\\frac{du}{dw} × \\frac{dw}{dx} = \\frac{du}{dx} = \\frac{a-2x}{2\\sqrt{(a-x)x}}. \\end{align*}"
+  },
+  {
+   "id": "b33",
+   "kind": "p",
+   "html": "Следовательно, \\[ \\frac{dy}{dx} = \\frac{x(a-2x)}{2b\\sqrt{(a-x)x}} + \\frac{\\sqrt{(a-x)x}}{b} = \\frac{x(3a-4x)}{2b\\sqrt{(a-x)x}}. \\]"
+  },
+  {
+   "id": "b34",
+   "kind": "p",
+   "html": "Далее, \\begin{align*} \\frac{d^2y}{dx^2} &amp;= \\frac{2b \\sqrt{(a-x)x}\\, (3a-8x) - \\dfrac{(3ax-4x^2)b(a-2x)}{\\sqrt{(a-x)x}}} {4b^2(a-x)x} \\\\ &amp;= \\frac{3a^2-12ax+8x^2}{4b(a-x)\\sqrt{(a-x)x}}. \\end{align*}"
+  },
+  {
+   "id": "b35",
+   "kind": "p",
+   "html": "(Эти два последних дифференциальных коэффициента понадобятся нам позже. См. главу XII, упражнение 11.)"
+  },
+  {
+   "id": "b36",
+   "kind": "h",
+   "level": 3,
+   "html": "Упражнения VI",
+   "set": "VI"
+  },
+  {
+   "id": "b37",
+   "kind": "p",
+   "html": "Продифференцируйте следующие выражения:",
+   "mode": "ex",
+   "set": "VI"
+  },
+  {
+   "id": "b38",
+   "kind": "p",
+   "html": "(1) $y = \\sqrt{x^2 + 1}$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 1
+  },
+  {
+   "id": "b39",
+   "kind": "p",
+   "html": "(2) $y = \\sqrt{x^2+a^2}$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 2
+  },
+  {
+   "id": "b40",
+   "kind": "p",
+   "html": "(3) $y = \\dfrac{1}{\\sqrt{a+x}}$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 3
+  },
+  {
+   "id": "b41",
+   "kind": "p",
+   "html": "(4) $y = \\dfrac{a}{\\sqrt{a-x^2}}$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 4
+  },
+  {
+   "id": "b42",
+   "kind": "p",
+   "html": "(5) $y = \\dfrac{\\sqrt{x^2-a^2}}{x^2}$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 5
+  },
+  {
+   "id": "b43",
+   "kind": "p",
+   "html": "(6) $y = \\dfrac{\\sqrt[3]{x^4+a}}{\\sqrt[2]{x^3+a}}$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 6
+  },
+  {
+   "id": "b44",
+   "kind": "p",
+   "html": "(7) $y = \\dfrac{a^2+x^2}{(a+x)^2}$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 7
+  },
+  {
+   "id": "b45",
+   "kind": "p",
+   "html": "(8) Продифференцируйте $y^5$ по $y^2$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 8
+  },
+  {
+   "id": "b46",
+   "kind": "p",
+   "html": "(9) Продифференцируйте $y = \\dfrac{\\sqrt{1 - \\theta^2}}{1 - \\theta}$.",
+   "mode": "ex",
+   "set": "VI",
+   "n": 9
+  },
+  {
+   "id": "b47",
+   "kind": "h",
+   "level": 3,
+   "html": "Ответы",
+   "set": "VI",
+   "answers": true
+  },
+  {
+   "id": "b48",
+   "kind": "p",
+   "html": "(1) $\\dfrac{x}{\\sqrt{ x^2 + 1}}$.",
+   "mode": "ans",
+   "set": "VI",
+   "n": 1
+  },
+  {
+   "id": "b49",
+   "kind": "p",
+   "html": "(2) $\\dfrac{x}{\\sqrt{ x^2 + a^2}}$.",
+   "mode": "ans",
+   "set": "VI",
+   "n": 2
+  },
+  {
+   "id": "b50",
+   "kind": "p",
+   "html": "(3) $- \\dfrac{1}{2 \\sqrt{(a + x)^3}}$.",
+   "mode": "ans",
+   "set": "VI",
+   "n": 3
+  },
+  {
+   "id": "b51",
+   "kind": "p",
+   "html": "(4) $\\dfrac{ax}{\\sqrt{(a - x^2)^3}}$.",
+   "mode": "ans",
+   "set": "VI",
+   "n": 4
+  },
+  {
+   "id": "b52",
+   "kind": "p",
+   "html": "(5) $\\dfrac{2a^2 - x^2}{x^3 \\sqrt{ x^2 - a^2}}$.",
+   "mode": "ans",
+   "set": "VI",
+   "n": 5
+  },
+  {
+   "id": "b53",
+   "kind": "p",
+   "html": "(6) $ \\dfrac{\\frac{3}{2} x^2 \\left[ \\frac{8}{9} x \\left( x^3 + a \\right) - \\left( x^4 + a \\right) \\right]}{(x^4 + a)^{\\frac{2}{3}} (x^3 + a)^{\\frac{3}{2}}}$",
+   "mode": "ans",
+   "set": "VI",
+   "n": 6
+  },
+  {
+   "id": "b54",
+   "kind": "p",
+   "html": "(7) $\\dfrac{2a \\left(x - a \\right)}{(x + a)^3}$.",
+   "mode": "ans",
+   "set": "VI",
+   "n": 7
+  },
+  {
+   "id": "b55",
+   "kind": "p",
+   "html": "(8) $\\frac{5}{2} y^3$.",
+   "mode": "ans",
+   "set": "VI",
+   "n": 8
+  },
+  {
+   "id": "b56",
+   "kind": "p",
+   "html": "(9) $\\dfrac{1}{(1 - \\theta) \\sqrt{1 - \\theta^2}}$.",
+   "mode": "ans",
+   "set": "VI",
+   "n": 9
+  },
+  {
+   "id": "b57",
+   "kind": "p",
+   "html": "Этот приём можно распространить на три и более дифференциальных коэффициента, так что $\\dfrac{dy}{dx} = \\dfrac{dy}{dz} × \\dfrac{dz}{dv} × \\dfrac{dv}{dx}$."
+  },
+  {
+   "id": "b58",
+   "kind": "p",
+   "html": "<i>Примеры</i> (1) Если $z = 3x^4$; $v = \\dfrac{7}{z^2}$; $y =\\sqrt{1+v}$, найдите $\\dfrac{dv}{dx}$."
+  },
+  {
+   "id": "b59",
+   "kind": "p",
+   "html": "Имеем \\begin{align*} \\frac{dy}{dv} &amp;= \\frac{1}{2\\sqrt{1+v}};\\quad \\frac{dv}{dz} = -\\frac{14}{z^3};\\quad \\frac{dz}{dx} = 12x^3. \\\\ \\frac{dy}{dx} &amp;= -\\frac{168x^3}{(2\\sqrt{1+v})z^3} = -\\frac{28}{3x^5\\sqrt{9x^8+7}}. \\end{align*}"
+  },
+  {
+   "id": "b60",
+   "kind": "p",
+   "html": "(2) Если $t = \\dfrac{1}{5\\sqrt{\\theta}}$; $x = t^3 + \\dfrac{t}{2}$; $v = \\dfrac{7x^2}{\\sqrt[3]{x-1}}$, найдите $\\dfrac{dv}{d\\theta}$. \\[ \\frac{dv}{dx} = \\frac{7x(5x-6)}{3\\sqrt[3]{(x-1)^4}};\\quad \\frac{dx}{dt} = 3t^2 + \\tfrac{1}{2};\\quad \\frac{dt}{d\\theta} = -\\frac{1}{10\\sqrt{\\theta^3}}. \\\\ \\text{Отсюда} \\; \\frac{dv}{d\\theta} = -\\frac{7x(5x-6)(3t^2+\\frac{1}{2})} {30\\sqrt[3]{(x-1)^4} \\sqrt{\\theta^3}}, \\] — выражение, в котором $x$ нужно заменить его значением, а $t$ — его значением через $\\theta$."
+  },
+  {
+   "id": "b61",
+   "kind": "p",
+   "html": "(3) Если $\\theta = \\dfrac{3a^2x}{\\sqrt{x^3}}$; $\\omega = \\dfrac{\\sqrt{1-\\theta^2}}{1+\\theta}$; и $\\phi = \\sqrt{3} - \\dfrac{1}{\\omega\\sqrt{2}}$, найдите $\\dfrac{d\\phi}{dx}$."
+  },
+  {
+   "id": "b62",
+   "kind": "p",
+   "html": "Получаем \\begin{gather*} \\theta = 3a^2x^{-\\frac{1}{2}};\\quad \\omega = \\sqrt{\\frac{1-\\theta}{1+\\theta}};\\quad \\text{и}\\quad \\phi = \\sqrt{3} - \\frac{1}{\\sqrt{2}} \\omega^{-1}. \\\\ \\frac{d\\theta}{dx} = -\\frac{3a^2}{2\\sqrt{x^3}};\\quad \\frac{d\\omega}{d\\theta} = -\\frac{1}{(1+\\theta)\\sqrt{1-\\theta^2}} \\end{gather*} (см. пример 5 здесь); и \\[ \\frac{d\\phi}{d\\omega} = \\frac{1}{\\sqrt{2}\\omega^2}. \\]"
+  },
+  {
+   "id": "b63",
+   "kind": "p",
+   "html": "Так что $\\dfrac{d\\theta}{dx} = \\dfrac{1}{\\sqrt{2} × \\omega^2} × \\dfrac{1}{(1+\\theta) \\sqrt{1-\\theta^2}} × \\dfrac{3a^2}{2\\sqrt{x^3}}$."
+  },
+  {
+   "id": "b64",
+   "kind": "p",
+   "html": "Теперь подставьте вместо $\\omega$, а затем вместо $\\theta$ их значения."
+  },
+  {
+   "id": "b65",
+   "kind": "h",
+   "level": 3,
+   "html": "Упражнения VII",
+   "set": "VII"
+  },
+  {
+   "id": "b66",
+   "kind": "p",
+   "html": "Теперь вы вполне можете попробовать свои силы на следующих задачах.",
+   "mode": "ex",
+   "set": "VII"
+  },
+  {
+   "id": "b67",
+   "kind": "p",
+   "html": "(1) Если $u = \\frac{1}{2}x^3$; $v = 3(u+u^2)$; и $w = \\dfrac{1}{v^2}$, найдите $\\dfrac{dw}{dx}$.",
+   "mode": "ex",
+   "set": "VII",
+   "n": 1
+  },
+  {
+   "id": "b68",
+   "kind": "p",
+   "html": "(2) Если $y = 3x^2 + \\sqrt{2}$; $z = \\sqrt{1+y}$; и $v = \\dfrac{1}{\\sqrt{3}+4z}$, найдите $\\dfrac{dv}{dx}$.",
+   "mode": "ex",
+   "set": "VII",
+   "n": 2
+  },
+  {
+   "id": "b69",
+   "kind": "p",
+   "html": "(3) Если $y = \\dfrac{x^3}{\\sqrt{3}}$; $z = (1+y)^2$; и $u = \\dfrac{1}{\\sqrt{1+z}}$, найдите $\\dfrac{du}{dx}$.",
+   "mode": "ex",
+   "set": "VII",
+   "n": 3
+  },
+  {
+   "id": "b70",
+   "kind": "h",
+   "level": 3,
+   "html": "Ответы",
+   "set": "VII",
+   "answers": true
+  },
+  {
+   "id": "b71",
+   "kind": "p",
+   "html": "(1) $\\dfrac{dw}{dx} = \\dfrac{3x^2 \\left( 3 + 3x^3 \\right)} {27 \\left(\\frac{1}{2} x^3 + \\frac{1}{4} x^6 \\right)^3}$.",
+   "mode": "ans",
+   "set": "VII",
+   "n": 1
+  },
+  {
+   "id": "b72",
+   "kind": "p",
+   "html": "(2) $\\dfrac{dv}{dx} = - \\dfrac{12x}{\\sqrt{1 + \\sqrt{2} + 3x^2} \\left(\\sqrt{3} + 4 \\sqrt{1 + \\sqrt{2} + 3x^2}\\right)^2}$.",
+   "mode": "ans",
+   "set": "VII",
+   "n": 2
+  },
+  {
+   "id": "b73",
+   "kind": "p",
+   "html": "(3) $\\dfrac{du}{dx} = - \\dfrac{x^2 \\left(\\sqrt{3} + x^3 \\right)} {\\sqrt{ \\left[ 1 + \\left( 1 + \\dfrac{x^3}{\\sqrt{3}} \\right) ^2 \\right]^3}} $",
+   "mode": "ans",
+   "set": "VII",
+   "n": 3
+  }
+ ]
+}

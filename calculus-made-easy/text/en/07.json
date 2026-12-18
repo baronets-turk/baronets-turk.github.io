@@ -1,0 +1,284 @@
+{
+ "key": "07",
+ "title": "Successive Differentiation",
+ "blocks": [
+  {
+   "id": "b1",
+   "kind": "p",
+   "html": "Let us try the effect of repeating several times over the operation of differentiating a function (see here). Begin with a concrete case."
+  },
+  {
+   "id": "b2",
+   "kind": "p",
+   "html": "Let $y = x^5$. \\begin{alignat*}{3} &amp;\\text{First differentiation, } &amp;&amp;5x^4. &amp;&amp; \\\\ &amp;\\text{Second differentiation, } &amp;&amp;5 × 4x^3 &amp;&amp;= 20x^3. \\\\ &amp;\\text{Third differentiation, } &amp;&amp;5 × 4 × 3x^2 &amp;&amp;= 60x^2. \\\\ &amp;\\text{Fourth differentiation, } &amp;&amp;5 × 4 × 3 × 2x &amp;&amp;= 120x. \\\\ &amp;\\text{Fifth differentiation, } &amp;&amp;5 × 4 × 3 × 2 × 1 &amp;&amp;= 120. \\\\ &amp;\\text{Sixth differentiation, } &amp;&amp; &amp;&amp;= 0. \\end{alignat*}"
+  },
+  {
+   "id": "b3",
+   "kind": "p",
+   "html": "There is a certain notation, with which we are already acquainted (see here), used by some writers, that is very convenient. This is to employ the general symbol $f(x)$ for any function of $x$. Here the symbol $f( )$ is read as “function of,” without saying what particular function is meant. So the statement $y=f(x)$ merely tells us that $y$ is a function of $x$, it may be $x^2$ or $ax^n$, or $\\cos x$ or any other complicated function of $x$."
+  },
+  {
+   "id": "b4",
+   "kind": "p",
+   "html": "The corresponding symbol for the differential coefficient is $f'(x)$, which is simpler to write than $\\dfrac{dy}{dx}$. This is called the “derived function” of $x$."
+  },
+  {
+   "id": "b5",
+   "kind": "p",
+   "html": "Suppose we differentiate over again, we shall get the “second derived function” or second differential coefficient, which is denoted by $f''(x)$; and so on."
+  },
+  {
+   "id": "b6",
+   "kind": "p",
+   "html": "Now let us generalize."
+  },
+  {
+   "id": "b7",
+   "kind": "p",
+   "html": "Let $y = f(x) = x^n$. \\begin{align*} \\text{First differentiation,}\\; f'(x) &amp;= nx^{n-1}. \\\\ \\text{Second differentiation,}\\; f''(x) &amp;= n(n-1)x^{n-2}. \\\\ \\text{Third differentiation,}\\; f'''(x) &amp;= n(n-1)(n-2)x^{n-3}. \\\\ \\text{Fourth differentiation,}\\; f''''(x) &amp;= n(n-1)(n-2)(n-3)x^{n-4}. \\\\ &amp;\\llap{\\text{etc.,}} \\text{ etc.} \\end{align*}"
+  },
+  {
+   "id": "b8",
+   "kind": "p",
+   "html": "But this is not the only way of indicating successive differentiations. For, \\begin{align*} \\text{if the original function be}\\; y &amp;= f(x); \\\\ \\text{once differentiating gives}\\; \\frac{dy}{dx} &amp;= f'(x); \\\\ \\text{twice differentiating gives}\\; \\frac{d\\left(\\dfrac{dy}{dx}\\right)}{dx} &amp;= f''(x); \\end{align*} and this is more conveniently written as $\\dfrac{d^2y}{(dx)^2}$, or more usually $\\dfrac{d^2y}{dx^2}$. Similarly, we may write as the result of thrice differentiating, $\\dfrac{d^3y}{dx^3} = f'''(x)$."
+  },
+  {
+   "id": "b9",
+   "kind": "p",
+   "html": "<i>Examples</i> Now let us try $y = f(x) = 7x^4 + 3.5x^3 - \\frac{1}{2}x^2 + x - 2$. \\begin{align*} \\frac{dy}{dx} &amp;= f'(x) = 28x^3 + 10.5x^2 - x + 1, \\\\ \\frac{d^2y}{dx^2} &amp;= f''(x) = 84x^2 + 21x - 1, \\\\ \\frac{d^3y}{dx^3} &amp;= f'''(x) = 168x + 21, \\\\ \\frac{d^4y}{dx^4} &amp;= f''''(x) = 168, \\\\ \\frac{d^5y}{dx^5} &amp;= f'''''(x) = 0. \\end{align*} In a similar manner if $y = \\phi(x) = 3x(x^2 - 4)$, \\begin{align*} \\phi'(x) &amp;= \\frac{dy}{dx} = 3\\bigl[x × 2x + (x^2 - 4) × 1\\bigr] = 3(3x^2 - 4), \\\\ \\phi''(x) &amp;= \\frac{d^2y}{dx^2} = 3 × 6x = 18x, \\\\ \\phi'''(x) &amp;= \\frac{d^3y}{dx^3} = 18, \\\\ \\phi''''(x) &amp;= \\frac{d^4y}{dx^4} = 0. \\end{align*}"
+  },
+  {
+   "id": "b10",
+   "kind": "h",
+   "level": 3,
+   "html": "Exercises IV",
+   "set": "IV"
+  },
+  {
+   "id": "b11",
+   "kind": "p",
+   "html": "Find $\\dfrac{dy}{dx}$ and $\\dfrac{d^2y}{dx^2}$ for the following expressions:",
+   "mode": "ex",
+   "set": "IV"
+  },
+  {
+   "id": "b12",
+   "kind": "p",
+   "html": "(1) $y = 17x + 12x^2$.",
+   "mode": "ex",
+   "set": "IV",
+   "n": 1
+  },
+  {
+   "id": "b13",
+   "kind": "p",
+   "html": "(2) $y = \\dfrac{x^2 + a}{x + a}$.",
+   "mode": "ex",
+   "set": "IV",
+   "n": 2
+  },
+  {
+   "id": "b14",
+   "kind": "p",
+   "html": "(3) $y = 1 + \\dfrac{x}{1} + \\dfrac{x^2}{1×2} + \\dfrac{x^3}{1×2×3} + \\dfrac{x^4}{1×2×3×4}$.",
+   "mode": "ex",
+   "set": "IV",
+   "n": 3
+  },
+  {
+   "id": "b15",
+   "kind": "p",
+   "html": "(4) Find the 2nd and 3rd derived functions in the Exercises III. (here), No. 1 to No. 7, and in the Examples given (here), No. 1 to No. 7.",
+   "mode": "ex",
+   "set": "IV",
+   "n": 4
+  },
+  {
+   "id": "b16",
+   "kind": "h",
+   "level": 3,
+   "html": "Answers",
+   "set": "IV",
+   "answers": true
+  },
+  {
+   "id": "b17",
+   "kind": "p",
+   "html": "(1) $17 + 24x$; $24$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 1
+  },
+  {
+   "id": "b18",
+   "kind": "p",
+   "html": "(2) $\\dfrac{x^2 + 2ax - a}{(x + a)^2}$; $\\dfrac{2a(a + 1)}{(x + a)^3}$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 2
+  },
+  {
+   "id": "b19",
+   "kind": "p",
+   "html": "(3) $1 + x + \\dfrac{x^2}{1 × 2} + \\dfrac{x^3}{1 × 2 × 3}$; $1 + x + \\dfrac{x^2}{1 × 2}$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 3
+  },
+  {
+   "id": "b20",
+   "kind": "p",
+   "html": "<i>Exercises III</i>",
+   "mode": "ans",
+   "set": "IV"
+  },
+  {
+   "id": "b21",
+   "kind": "p",
+   "html": "(4) (<i>Exercises III.</i> ):",
+   "mode": "ans",
+   "set": "IV",
+   "n": 4
+  },
+  {
+   "id": "b22",
+   "kind": "p",
+   "html": "(1) (<i>a</i> ) $\\dfrac{d^2 y}{dx^2} = \\dfrac{d^3 y}{dx^3} = 1 + x + \\frac{1}{2}x^2 + \\frac{1}{6} x^3 + \\ldots$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 1
+  },
+  {
+   "id": "b23",
+   "kind": "p",
+   "html": "(<i>b</i> ) $2a$, $0$.",
+   "mode": "ans",
+   "set": "IV"
+  },
+  {
+   "id": "b24",
+   "kind": "p",
+   "html": "(<i>c</i> ) $2$, $0$.",
+   "mode": "ans",
+   "set": "IV"
+  },
+  {
+   "id": "b25",
+   "kind": "p",
+   "html": "(<i>d</i> ) $6x + 6a$, $6$.",
+   "mode": "ans",
+   "set": "IV"
+  },
+  {
+   "id": "b26",
+   "kind": "p",
+   "html": "(2) $-b$, $0$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 2
+  },
+  {
+   "id": "b27",
+   "kind": "p",
+   "html": "(3) $2$, $0$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 3
+  },
+  {
+   "id": "b28",
+   "kind": "p",
+   "html": "(4) $\\begin{gathered}[t] 56440x^3 - 196212x^2 - 4488x + 8192. \\\\ 169320x^2 - 392424x - 4488. \\end{gathered}$",
+   "mode": "ans",
+   "set": "IV",
+   "n": 4
+  },
+  {
+   "id": "b29",
+   "kind": "p",
+   "html": "(5) $2$, $0$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 5
+  },
+  {
+   "id": "b30",
+   "kind": "p",
+   "html": "(6) $371.80453x$, $371.80453$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 6
+  },
+  {
+   "id": "b31",
+   "kind": "p",
+   "html": "(7) $\\dfrac{30}{(3x + 2)^3}$, $-\\dfrac{270}{(3x + 2)^4}$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 7
+  },
+  {
+   "id": "b32",
+   "kind": "p",
+   "html": "<i>Examples</i> ):",
+   "mode": "ans",
+   "set": "IV"
+  },
+  {
+   "id": "b33",
+   "kind": "p",
+   "html": "(1) $\\dfrac{6a}{b^2} x$, $\\dfrac{6a}{b^2}$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 1
+  },
+  {
+   "id": "b34",
+   "kind": "p",
+   "html": "(2) $\\dfrac{3a \\sqrt{b}} {2 \\sqrt{x}} - \\dfrac{6b \\sqrt[3]{a}}{x^3}$, $\\dfrac{18b \\sqrt[3]{a}}{x^4} - \\dfrac{3a \\sqrt{b}}{4 \\sqrt{x^3}}$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 2
+  },
+  {
+   "id": "b35",
+   "kind": "p",
+   "html": "(3) $\\dfrac{2}{\\sqrt[3]{\\theta^8}} - \\dfrac{1.056}{\\sqrt[5]{\\theta^{11}}}$, $\\dfrac{2.3232}{\\sqrt[5]{\\theta^{16}}} - \\dfrac{16}{3 \\sqrt[3]{\\theta^{11}}}$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 3
+  },
+  {
+   "id": "b36",
+   "kind": "p",
+   "html": "(4) $\\begin{gathered}[t] 810t^4 - 648t^3 + 479.52t^2 - 139.968t + 26.64. \\\\ 3240t^3 - 1944t^2 + 959.04t - 139.968. \\end{gathered}$",
+   "mode": "ans",
+   "set": "IV",
+   "n": 4
+  },
+  {
+   "id": "b37",
+   "kind": "p",
+   "html": "(5) $12x + 2$, $12$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 5
+  },
+  {
+   "id": "b38",
+   "kind": "p",
+   "html": "(6) $6x^2 - 9x$, $12x - 9$.",
+   "mode": "ans",
+   "set": "IV",
+   "n": 6
+  },
+  {
+   "id": "b39",
+   "kind": "p",
+   "html": "(7) $\\begin{aligned}[t] &amp;\\dfrac{3}{4} \\left(\\dfrac{1}{\\sqrt{\\theta}} + \\dfrac{1}{\\sqrt{\\theta^5}}\\right) +\\dfrac{1}{4} \\left(\\dfrac{15}{\\sqrt{\\theta^7}} - \\dfrac{1}{\\sqrt{\\theta^3}}\\right). \\\\ &amp;\\dfrac{3}{8} \\left(\\dfrac{1}{\\sqrt{\\theta^5}} - \\dfrac{1}{\\sqrt{\\theta^3}}\\right) -\\dfrac{15}{8}\\left(\\dfrac{7}{\\sqrt{\\theta^9}} + \\dfrac{1}{\\sqrt{\\theta^7}}\\right). \\end{aligned}$",
+   "mode": "ans",
+   "set": "IV",
+   "n": 7
+  }
+ ]
+}

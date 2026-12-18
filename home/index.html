@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive books by Alexander Baronets</title>
+<meta name="description" content="Interactive books: metalworking, calculus, 3D rendering, writing your own operating system.">
+<link rel="canonical" href="https://baronets-turk.github.io/books/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Interactive books">
+<meta property="og:description" content="Interactive books: metalworking, calculus, 3D rendering, writing your own operating system.">
+<meta property="og:url" content="https://baronets-turk.github.io/books/">
+<meta property="og:image" content="https://baronets-turk.github.io/calculus-made-easy/assets/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1b1d'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-style='italic' font-size='22' fill='%23fff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111214);--ink:light-dark(#1b1b1d,#e9e8e4);--mute:light-dark(#6b6b70,#9b9a96);--line:light-dark(#e2e2e4,#2a2b30);
+--panel:light-dark(#f4f5f6,#191a1e);--card:light-dark(#ffffff,#16171a);--paper:light-dark(#ffffff,#131417);
+--accent:light-dark(#0f7cc0,#5bb4ec);--hot:light-dark(#d01c5c,#ff6f9e);
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+h1,h2{letter-spacing:-.02em;line-height:1.15;margin:0}
+.btn{display:inline-flex;align-items:center;gap:6px;font:500 14px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;min-height:36px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .2s}
+.btn:hover{border-color:var(--ink)}
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px max(4vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;margin-right:auto}
+.mark{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--ink);color:var(--bg);font:italic 600 19px var(--serif)}
+.hero{padding:clamp(36px,6vw,80px) max(4vw,16px) 36px;border-bottom:1px solid var(--line);background:var(--paper)}
+.wrap{max-width:1180px;margin:0 auto}
+.kicker{font:italic 17px var(--serif);color:var(--mute);margin-bottom:6px}
+.hero h1{font:600 clamp(42px,6.5vw,76px)/1.02 var(--serif);letter-spacing:-.025em}
+.sub{font:clamp(16px,1.6vw,19px)/1.55 var(--serif);color:var(--mute);max-width:60ch;margin:16px 0 0}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:24px;max-width:calc(1180px + 2*max(4vw,16px));padding:clamp(28px,4vw,48px) max(4vw,16px) 56px}
+.book{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);transition:border-color .2s,transform .24s ease-out,box-shadow .24s ease-out}
+.book:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.book img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;background:var(--panel);border-bottom:1px solid var(--line)}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.book small{color:var(--mute);font-size:12.5px}
+.book b{display:block;font:600 22px/1.2 var(--serif);margin:4px 0 8px}
+.book p{margin:0 0 14px;color:var(--mute);font-size:14.5px;line-height:1.5;flex:1}
+.go{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.go span{color:var(--accent)}
+.go .tag{color:var(--hot);letter-spacing:.04em;font-variant:small-caps}
+footer{border-top:1px solid var(--line);padding:22px max(4vw,16px);color:var(--mute);font-size:14px}
+footer a{color:var(--mute)}
+[data-l]{display:none}
+html[lang=en] [data-l=en],html[lang=ru] [data-l=ru]{display:revert}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><span class="mark">B</span><span data-l="en">Books</span><span data-l="ru">Книги</span></a>
+  <button class="btn" id="lang" type="button">RU</button>
+  <button class="btn" id="theme" type="button" aria-label="Theme">◐</button>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1><span data-l="en">Books</span><span data-l="ru">Книги</span></h1>
+  </div>
+</section>
+
+<main class="wrap shelf">
+  <a class="book" href="https://baronets-turk.github.io/metal-book/" data-ru="https://baronets-turk.github.io/metal-book/ru/">
+    <img src="https://baronets-turk.github.io/metal-book/assets/img/native-copper.jpg" alt="" loading="lazy">
+    <div class="body">
+      <small><span data-l="en">Textbook · history and materials</span><span data-l="ru">Учебник · история и материаловедение</span></small>
+      <b><span data-l="en">Metal: from nugget to single crystal</span><span data-l="ru">Металл: от самородка до монокристалла</span></b>
+      <p><span data-l="en">How people spent ten thousand years learning to master metal, and what was happening inside the metal all along.</span><span data-l="ru">Как человек за десять тысяч лет научился подчинять металл и что всё это время происходило у металла внутри.</span></p>
+      <div class="go"><span data-l="en">Read →</span><span data-l="ru">Читать →</span><span class="tag">en · ru</span></div>
+    </div>
+  </a>
+
+  <a class="book" href="https://baronets-turk.github.io/calculus-made-easy/" data-ru="https://baronets-turk.github.io/calculus-made-easy/ru/">
+    <img src="https://baronets-turk.github.io/calculus-made-easy/assets/og.png" alt="" loading="lazy">
+    <div class="body">
+      <small><span data-l="en">Classic · mathematics</span><span data-l="ru">Классика · математика</span></small>
+      <b><span data-l="en">Calculus Made Easy</span><span data-l="ru">Математический анализ — это просто</span></b>
+      <p><span data-l="en">The classic that makes calculus stop being scary. "What one fool can do, another can."</span><span data-l="ru">Классика, после которой матанализ перестаёт пугать. «То, что может один дурак, может и другой».</span></p>
+      <div class="go"><span data-l="en">Read →</span><span data-l="ru">Читать →</span><span class="tag">en · ru</span></div>
+    </div>
+  </a>
+
+  <a class="book" href="https://baronets-turk.github.io/light-by-hand/">
+    <img src="https://baronets-turk.github.io/light-by-hand/assets/og.png" alt="" loading="lazy">
+    <div class="body">
+      <small><span data-l="en">Course · 3D rendering</span><span data-l="ru">Курс · 3D-рендеринг</span></small>
+      <b>Light by Hand</b>
+      <p><span data-l="en">Write your own renderer from scratch and see how a computer draws light.</span><span data-l="ru">Напиши свой рендер с нуля и пойми, как компьютер рисует свет.</span></p>
+      <div class="go"><span data-l="en">Start →</span><span data-l="ru">Начать →</span><span class="tag">en</span></div>
+    </div>
+  </a>
+
+  <a class="book" href="https://baronets-turk.github.io/tiny-os/" data-ru="https://baronets-turk.github.io/tiny-os/ru/">
+    <img src="https://baronets-turk.github.io/tiny-os/assets/og.png" alt="" loading="lazy">
+    <div class="body">
+      <small><span data-l="en">Book · systems programming</span><span data-l="ru">Книга · системное программирование</span></small>
+      <b><span data-l="en">How to write your own OS</span><span data-l="ru">Как написать свою ОС</span></b>
+      <p><span data-l="en">Your own operating system from scratch, built on an old phone: from the first pixel on the screen to a real kernel.</span><span data-l="ru">Своя операционная система с нуля на примере старого телефона: от первого пикселя на экране до настоящего ядра.</span></p>
+      <div class="go"><span data-l="en">Read →</span><span data-l="ru">Читать →</span><span class="tag">en · ru</span></div>
+    </div>
+  </a>
+</main>
+
+<footer>
+  <div class="wrap"><a href="https://github.com/baronets-turk">github.com/baronets-turk</a></div>
+</footer>
+
+<script>
+const root = document.documentElement
+const saved = k => { try { return localStorage.getItem(k) } catch { return null } }
+const save = (k, v) => { try { localStorage.setItem(k, v) } catch {} }
+const setLang = l => {
+  root.lang = l
+  document.getElementById('lang').textContent = l === 'en' ? 'RU' : 'EN'
+  document.querySelectorAll('.book').forEach(a => {
+    a.dataset.en ??= a.getAttribute('href')
+    a.href = l === 'ru' && a.dataset.ru ? a.dataset.ru : a.dataset.en
+  })
+}
+setLang(saved('books.lang') || ((navigator.language || '').startsWith('ru') ? 'ru' : 'en'))
+document.getElementById('lang').onclick = () => { const l = root.lang === 'en' ? 'ru' : 'en'; save('books.lang', l); setLang(l) }
+const th = saved('books.theme')
+if (th) root.dataset.theme = th
+document.getElementById('theme').onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+  root.dataset.theme = dark ? 'light' : 'dark'
+  save('books.theme', root.dataset.theme)
+}
+</script>
+</body>
+</html>

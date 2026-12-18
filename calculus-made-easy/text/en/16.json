@@ -1,0 +1,350 @@
+{
+ "key": "16",
+ "title": "Partial Differentiation",
+ "blocks": [
+  {
+   "id": "b1",
+   "kind": "p",
+   "html": "We sometimes come across quantities that are functions of more than one independent variable. Thus, we may find a case where $y$ depends on two other variable quantities, one of which we will call $u$ and the other $v$. In symbols \\[ dy = \\frac{\\partial y}{\\partial u}\\, du + \\dfrac{\\partial y}{\\partial v}\\, dv; \\] \\[ y = f(u, v). \\] Take the simplest concrete case. Let \\[ y = u×v. \\] What are we to do? If we were to treat $v$ as a constant, and differentiate with respect to $u$, we should get \\[ dy_v = v\\, du; \\] or if we treat $u$ as a constant, and differentiate with respect to $v$, we should have: \\[ dy_u = u\\, dv. \\]",
+   "anchors": [
+    "partialdiff"
+   ]
+  },
+  {
+   "id": "b2",
+   "kind": "p",
+   "html": "The little letters here put as subscripts are to show which quantity has been taken as constant in the operation."
+  },
+  {
+   "id": "b3",
+   "kind": "p",
+   "html": "Another way of indicating that the differentiation has been performed only <i>partially</i>, that is, has been performed only with respect to <i>one</i> of the independent variables, is to write the differential coefficients with Greek deltas, like $\\partial$, instead of little $d$. In this way \\begin{align*} \\frac{\\partial y}{\\partial u} &amp;= v, \\\\ \\frac{\\partial y}{\\partial v} &amp;= u. \\end{align*}"
+  },
+  {
+   "id": "b4",
+   "kind": "p",
+   "html": "If we put in these values for $v$ and $u$ respectively, we shall have \\[ dy_v = \\frac{\\partial y}{\\partial u}\\, du, \\\\ dy_u = \\frac{\\partial y}{\\partial v}\\, dv, \\]"
+  },
+  {
+   "id": "b5",
+   "kind": "p",
+   "html": "which are <i>partial differentials</i>."
+  },
+  {
+   "id": "b6",
+   "kind": "p",
+   "html": "But, if you think of it, you will observe that the total variation of $y$ depends on <i>both</i> these things at the same time. That is to say, if both are varying, the real $dy$ ought to be written \\[ dy = \\frac{\\partial y}{\\partial u}\\, du + \\dfrac{\\partial y}{\\partial v}\\, dv; \\] and this is called a <i>total differential</i>. In some books it is written $dy = \\left(\\dfrac{dy}{du}\\right)\\, du + \\left(\\dfrac{dy}{dv}\\right)\\, dv$."
+  },
+  {
+   "id": "b7",
+   "kind": "p",
+   "html": "<i> Example (1)</i> Find the partial differential coefficients of the expression $w = 2ax^2 + 3bxy + 4cy^3$. The answers are: \\[ \\left. \\begin{aligned} \\frac{\\partial w}{\\partial x} &amp;= 4ax + 3by. \\\\ \\frac{\\partial w}{\\partial y} &amp;= 3bx + 12cy^2. \\end{aligned} \\right\\} \\]",
+   "anchors": [
+    "example1"
+   ]
+  },
+  {
+   "id": "b8",
+   "kind": "p",
+   "html": "The first is obtained by supposing $y$ constant, the second is obtained by supposing $x$ constant; then \\[ dw = (4ax+3by)\\, dx + (3bx+12cy^2)\\, dy. \\]"
+  },
+  {
+   "id": "b9",
+   "kind": "p",
+   "html": "<i> Example (2)</i> Let $z = x^y$. Then, treating first $y$ and then $x$ as constant, we get in the usual way \\[ \\left. \\begin{aligned} \\dfrac{\\partial z}{\\partial x} &amp;= yx^{y-1}, \\\\ \\dfrac{\\partial z}{\\partial y} &amp;= x^y × \\log_\\epsilon x, \\end{aligned}\\right\\} \\] so that $dz = yx^{y-1}\\, dx + x^y \\log_\\epsilon x \\, dy$.",
+   "anchors": [
+    "example2"
+   ]
+  },
+  {
+   "id": "b10",
+   "kind": "p",
+   "html": "<i> Example (3)</i> A cone having height $h$ and radius of base $r$ has volume $V=\\frac{1}{3} \\pi r^2 h$. If its height remains constant, while $r$ changes, the ratio of change of volume, with respect to radius, is different from ratio of change of volume with respect to height which would occur if the height were varied and the radius kept constant, for \\[ \\left. \\begin{aligned} \\frac{\\partial V}{\\partial r} &amp;= \\dfrac{2\\pi}{3} rh, \\\\ \\frac{\\partial V}{\\partial h} &amp;= \\dfrac{\\pi}{3} r^2. \\end{aligned}\\right\\} \\]",
+   "anchors": [
+    "example3"
+   ]
+  },
+  {
+   "id": "b11",
+   "kind": "p",
+   "html": "The variation when both the radius and the height change is given by $dV = \\dfrac{2\\pi}{3} rh\\, dr + \\dfrac{\\pi}{3} r^2\\, dh$."
+  },
+  {
+   "id": "b12",
+   "kind": "p",
+   "html": "<i> Example (4)</i> In the following example $F$ and $f$ denote two arbitrary functions of any form whatsoever. For example, they may be sine-functions, or exponentials, or mere algebraic functions of the two independent variables, $t$ and $x$. This being understood, let us take the expression \\begin{align*} y &amp;= F(x+at) + f(x-at), \\\\ \\text{or,}\\;\\quad y &amp;= F(w) + f(v); \\\\ \\text{where}\\;\\quad w &amp;= x+at,\\quad \\text{and}\\quad v = x-at. \\\\ \\text{Then}\\;\\quad \\frac{\\partial y}{\\partial x} &amp;= \\frac{\\partial F(w)}{\\partial w} · \\frac{\\partial w}{\\partial x} + \\frac{\\partial f(v)}{\\partial v} · \\frac{\\partial v}{\\partial x} \\\\ &amp;= F'(w) · 1 + f'(v) · 1 \\end{align*} (where the figure $1$ is simply the coefficient of $x$ in $w$ and $v$) \\begin{align*} \\text{and}\\; \\ \\frac{\\partial^2 y}{\\partial x^2} &amp;= F''(w) + f''(v). &amp;&amp; \\\\ \\text{Also}\\; \\ \\frac{\\partial y}{\\partial t} &amp;= \\frac{\\partial F(w)}{\\partial w} · \\frac{\\partial w}{\\partial t} + \\frac{\\partial f(v)}{\\partial v} · \\frac{\\partial v}{\\partial t} \\\\ &amp;= F'(w) · a - f'(v) a; \\\\ \\text{and}\\; \\ \\frac{\\partial^2 y}{\\partial t^2} &amp;= F''(w)a^2 + f''(v)a^2; \\\\ \\text{whence}\\; \\ \\frac{\\partial^2 y}{\\partial t^2} &amp;= a^2\\, \\frac{\\partial^2 y}{\\partial x^2}. \\end{align*}",
+   "anchors": [
+    "example4",
+    "Example4"
+   ]
+  },
+  {
+   "id": "b13",
+   "kind": "p",
+   "html": "This differential equation is of immense importance in mathematical physics."
+  },
+  {
+   "id": "b14",
+   "kind": "h",
+   "level": 2,
+   "html": "Maxima and Minima of Functions of two\nIndependent Variables."
+  },
+  {
+   "id": "b15",
+   "kind": "p",
+   "html": "<i> Example (5)</i> Let us take up again Exercise IX. No. 4.",
+   "anchors": [
+    "example5"
+   ]
+  },
+  {
+   "id": "b16",
+   "kind": "p",
+   "html": "Let $x$ and $y$ be the length of two of the portions of the string. The third is $30-(x+y)$, and the area of the triangle is $A = \\sqrt{s(s-x)(s-y)(s-30+x+y)}$, where $s$ is the half perimeter, $15$, so that $A = \\sqrt{15P}$, where \\begin{align*} P &amp;= (15-x)(15-y)(x+y-15) \\\\ &amp;= xy^2 + x^2y - 15x^2 - 15y^2 - 45xy + 450x + 450y - 3375. \\end{align*}"
+  },
+  {
+   "id": "b17",
+   "kind": "p",
+   "html": "Clearly $A$ is maximum when $P$ is maximum. \\[ dP = \\dfrac{\\partial P}{\\partial x}\\, dx + \\dfrac{\\partial P}{\\partial y}\\, dy. \\] For a maximum (clearly it will not be a minimum in this case), one must have simultaneously \\[ \\dfrac{\\partial P}{\\partial x} = 0 \\quad\\text{and}\\quad \\dfrac{\\partial P}{\\partial y} = 0; \\] that is, \\begin{aligned} 2xy - 30x + y^2 - 45y + 450 &amp;= 0, \\\\ 2xy - 30y + x^2 - 45x + 450 &amp;= 0. \\end{aligned}"
+  },
+  {
+   "id": "b18",
+   "kind": "p",
+   "html": "An immediate solution is $x=y$."
+  },
+  {
+   "id": "b19",
+   "kind": "p",
+   "html": "If we now introduce this condition in the value of $P$, we find \\[ P = (15-x)^2 (2x-15) = 2x^3 - 75x^2 + 900x - 3375. \\] For maximum or minimum, $\\dfrac{dP}{dx} = 6x^2 - 150x + 900 = 0$, which gives $x=15$ or $x=10$."
+  },
+  {
+   "id": "b20",
+   "kind": "p",
+   "html": "Clearly $x=15$ gives minimum area; $x=10$ gives the maximum, for $\\dfrac{d^2 P}{dx^2} = 12x - 150$, which is $+30$ for $x=15$ and $-30$ for $x=10$."
+  },
+  {
+   "id": "b21",
+   "kind": "p",
+   "html": "<i> Example (6)</i> Find the dimensions of an ordinary railway coal truck with rectangular ends, so that, for a given volume $V$ the area of sides and floor together is as small as possible.",
+   "anchors": [
+    "example6"
+   ]
+  },
+  {
+   "id": "b22",
+   "kind": "p",
+   "html": "The truck is a rectangular box open at the top. Let $x$ be the length and $y$ be the width; then the depth is $\\dfrac{V}{xy}$. The surface area is $S=xy + \\dfrac{2V}{x} + \\dfrac{2V}{y}$. \\[ dS = \\frac{\\partial S}{\\partial x}\\, dx + \\frac{\\partial S}{\\partial y}\\, dy = \\left(y - \\frac{2V}{x^2}\\right) dx + \\left(x - \\frac{2V}{y^2}\\right) dy. \\] For minimum (clearly it won't be a maximum here), \\[ y - \\frac{2V}{x^2} = 0,\\quad x - \\frac{2V}{y^2} = 0. \\]"
+  },
+  {
+   "id": "b23",
+   "kind": "p",
+   "html": "Here also, an immediate solution is $x = y$, so that $S = x^2 + \\dfrac{4V}{x}\\quad$, $\\dfrac{dS}{dx}= 2x - \\dfrac{4V}{x^2} =0$ for minimum, and \\[ x = \\sqrt[3]{2V}. \\]"
+  },
+  {
+   "id": "b24",
+   "kind": "h",
+   "level": 3,
+   "html": "Exercises XV",
+   "set": "XV"
+  },
+  {
+   "id": "b25",
+   "kind": "p",
+   "html": "(1) Differentiate the expression $\\dfrac{x^3}{3} - 2x^3y - 2y^2x + \\dfrac{y}{3}$ with respect to $x$ alone, and with respect to $y$ alone.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 1
+  },
+  {
+   "id": "b26",
+   "kind": "p",
+   "html": "(2) Find the partial differential coefficients with respect to $x$, $y$ and $z$, of the expression \\[ x^2yz + xy^2z + xyz^2 + x^2y^2z^2. \\]",
+   "mode": "ex",
+   "set": "XV",
+   "n": 2
+  },
+  {
+   "id": "b27",
+   "kind": "p",
+   "html": "(3) Let $r^2 = (x-a)^2 + (y-b)^2 + (z-c)^2$.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 3
+  },
+  {
+   "id": "b28",
+   "kind": "p",
+   "html": "Find the value of $\\dfrac{\\partial r}{\\partial x} + \\dfrac{\\partial r}{\\partial y} + \\dfrac{\\partial r}{\\partial z}$. Also find the value of $\\dfrac{\\partial^2r}{\\partial x^2} + \\dfrac{\\partial^2r}{\\partial y^2} + \\dfrac{\\partial^2r}{\\partial z^2}$.",
+   "mode": "ex",
+   "set": "XV"
+  },
+  {
+   "id": "b29",
+   "kind": "p",
+   "html": "(4) Find the total differential of $y=u^v$.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 4
+  },
+  {
+   "id": "b30",
+   "kind": "p",
+   "html": "(5) Find the total differential of $y=u^3 \\sin v$; of $y = (\\sin x)^u$; and of $y = \\dfrac{\\log_\\epsilon u}{v}$.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 5
+  },
+  {
+   "id": "b31",
+   "kind": "p",
+   "html": "(6) Verify that the sum of three quantities $x$, $y$, $z$, whose product is a constant $k$, is maximum when these three quantities are equal.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 6
+  },
+  {
+   "id": "b32",
+   "kind": "p",
+   "html": "(7) Find the maximum or minimum of the function \\[ u = x + 2xy + y. \\]",
+   "mode": "ex",
+   "set": "XV",
+   "n": 7
+  },
+  {
+   "id": "b33",
+   "kind": "p",
+   "html": "(8) The post-office regulations state that no parcel is to be of such a size that its length plus its girth exceeds $6$ feet. What is the greatest volume that can be sent by post (<i>a</i> ) in the case of a package of rectangular cross section; (<i>b</i> ) in the case of a package of circular cross section.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 8
+  },
+  {
+   "id": "b34",
+   "kind": "p",
+   "html": "(9) Divide $\\pi$ into $3$ parts such that the continued product of their sines may be a maximum or minimum.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 9
+  },
+  {
+   "id": "b35",
+   "kind": "p",
+   "html": "(10) Find the maximum or minimum of $u = \\dfrac{\\epsilon^{x+y}}{xy}$.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 10
+  },
+  {
+   "id": "b36",
+   "kind": "p",
+   "html": "(11) Find maximum and minimum of \\[ u = y + 2x - 2 \\log_\\epsilon y - \\log_\\epsilon x. \\]",
+   "mode": "ex",
+   "set": "XV",
+   "n": 11
+  },
+  {
+   "id": "b37",
+   "kind": "p",
+   "html": "(12) A telpherage bucket of given capacity has the shape of a horizontal isosceles triangular prism with the apex underneath, and the opposite face open. Find its dimensions in order that the least amount of iron sheet may be used in its construction.",
+   "mode": "ex",
+   "set": "XV",
+   "n": 12
+  },
+  {
+   "id": "b38",
+   "kind": "h",
+   "level": 3,
+   "html": "Answers",
+   "set": "XV",
+   "answers": true
+  },
+  {
+   "id": "b39",
+   "kind": "p",
+   "html": "(1) $x^3 - 6x^2 y - 2y^2;\\quad \\frac{1}{3} - 2x^3 - 4xy$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 1
+  },
+  {
+   "id": "b40",
+   "kind": "p",
+   "html": "(2) $2xyz + y^2 z + z^2 y + 2xy^2 z^2$;<br> $2xyz + x^2 z + xz^2 + 2x^2 yz^2$;<br> $2xyz + x^2 y + xy^2 + 2x^2 y^2 z$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 2
+  },
+  {
+   "id": "b41",
+   "kind": "p",
+   "html": "(3) $\\dfrac{1}{r} \\{ \\left(x - a\\right) + \\left( y - b \\right) + \\left( z - c \\right) \\} = \\dfrac{ \\left( x + y + z \\right) - \\left( a + b + c \\right) }{r}$; $\\dfrac{3}{r}$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 3
+  },
+  {
+   "id": "b42",
+   "kind": "p",
+   "html": "(4) $dy = vu^{v-1}\\, du + u^v \\log_\\epsilon u\\, dv$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 4
+  },
+  {
+   "id": "b43",
+   "kind": "p",
+   "html": "(5) $dy = 3\\sin v u^2\\, du + u^3 \\cos v\\, dv$,<br> $dy = u \\sin x^{u-1} \\cos x\\, dx + (\\sin x)^u \\log_\\epsilon \\sin x du$,<br> $dy = \\dfrac{1}{v}\\, \\dfrac{1}{u}\\, du - \\log_\\epsilon u \\dfrac{1}{v^2}\\, dv$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 5
+  },
+  {
+   "id": "b44",
+   "kind": "p",
+   "html": "(7) Minimum for $x = y = -\\frac{1}{2}$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 7
+  },
+  {
+   "id": "b45",
+   "kind": "p",
+   "html": "(8) (<i>a</i> ) Length $2$ feet, width = depth = $1$ foot, vol. = $2$ cubic feet. (<i>b</i> ) Radius = $\\dfrac{2}{\\pi}$ feet = $7.46$ in., length = $2$ feet, vol. = $2.54$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 8
+  },
+  {
+   "id": "b46",
+   "kind": "p",
+   "html": "(9) All three parts equal; the product is maximum.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 9
+  },
+  {
+   "id": "b47",
+   "kind": "p",
+   "html": "(10) Minimum for $x = y = 1$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 10
+  },
+  {
+   "id": "b48",
+   "kind": "p",
+   "html": "(11) Min.: $x = \\frac{1}{2}$ and $y = 2$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 11
+  },
+  {
+   "id": "b49",
+   "kind": "p",
+   "html": "(12) Angle at apex $= 90°$; equal sides = length = $\\sqrt[3]{2V}$.",
+   "mode": "ans",
+   "set": "XV",
+   "n": 12
+  }
+ ]
+}

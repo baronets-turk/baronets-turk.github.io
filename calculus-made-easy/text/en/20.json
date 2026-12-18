@@ -1,0 +1,422 @@
+{
+ "key": "20",
+ "title": "Dodges, Pitfalls, and Triumphs",
+ "blocks": [
+  {
+   "id": "b1",
+   "kind": "p",
+   "html": "<i>Dodges.</i> A great part of the labour of integrating things consists in licking them into some shape that can be integrated. The books–and by this is meant the serious books–on the Integral Calculus are full of plans and methods and dodges and artifices for this kind of work. The following are a few of them."
+  },
+  {
+   "id": "b2",
+   "kind": "p",
+   "html": "<i>Integration by Parts.</i> This name is given to a dodge, the formula for which is \\[ \\int u\\, dx = ux - \\int x\\, du + C. \\] It is useful in some cases that you can't tackle directly, for it shows that if in any case $\\int x\\, du$ can be found, then $\\int u\\, dx$ can also be found. The formula can be deduced as follows. From here, we have, \\[ d(ux) = u\\, dx + x\\, du, \\] which may be written \\[ u(dx) = d(ux) - x\\, du, \\] which by direct integration gives the above expression.",
+   "anchors": [
+    "intparts"
+   ]
+  },
+  {
+   "id": "b3",
+   "kind": "p",
+   "html": "<i>Examples</i> (1) Find $\\int w · \\sin w\\, dw$."
+  },
+  {
+   "id": "b4",
+   "kind": "p",
+   "html": "Write $u = w$, and for $\\sin w · dw$ write $dx$. We shall then have $du = dw$, while $\\int \\sin w · dw = -\\cos w = x$."
+  },
+  {
+   "id": "b5",
+   "kind": "p",
+   "html": "Putting these into the formula, we get \\begin{align*} \\int w · \\sin w\\, dw &amp;= w(-\\cos w) - \\int -\\cos w\\, dw \\\\ &amp;=-w \\cos w + \\sin w + C. \\end{align*}"
+  },
+  {
+   "id": "b6",
+   "kind": "p",
+   "html": "(2) Find $\\int x \\epsilon^x\\, dx$. \\begin{align*} \\text{Write}\\; u &amp;= x, &amp; \\epsilon^x\\, dx&amp;=dv; \\\\ \\text{then }\\; du &amp;= dx, &amp; v &amp;=\\epsilon^x, \\end{align*} and \\[ \\int x\\epsilon^x\\, dx = x\\epsilon^x - \\int \\epsilon^x\\, dx \\quad \\text{(by the formula)} \\\\ = x \\epsilon^x - \\epsilon^x = \\epsilon^x(x-1) + C. \\]"
+  },
+  {
+   "id": "b7",
+   "kind": "p",
+   "html": "(3) Try $\\int \\cos^2 \\theta\\, d\\theta$. \\begin{align*} u &amp;= \\cos \\theta, &amp;\\cos \\theta\\, d\\theta &amp;= dv. \\\\ \\text{Hence }\\; du&amp;= -\\sin \\theta\\, d\\theta, &amp; v &amp;=\\sin \\theta, \\end{align*} \\begin{align*} \\int \\cos^2 \\theta\\, d\\theta &amp;= \\cos \\theta \\sin \\theta+ \\int \\sin^2 \\theta\\, d\\theta \\\\ &amp;= \\frac{2 \\cos\\theta \\sin\\theta}{2} +\\int(1-\\cos^2 \\theta)\\, d\\theta \\\\ &amp;= \\frac{\\sin 2\\theta}{2} + \\int d\\theta - \\int \\cos^2 \\theta\\, d\\theta. \\end{align*} \\begin{align*} \\text{Hence}\\; 2 \\int \\cos^2 \\theta\\, d\\theta &amp;= \\frac{\\sin 2\\theta}{2} + \\theta \\\\ \\text{and } \\int \\cos^2 \\theta\\, d\\theta &amp;= \\frac{\\sin 2\\theta}{4} + \\frac{\\theta}{2} + C. \\end{align*}",
+   "anchors": [
+    "moreexamples"
+   ]
+  },
+  {
+   "id": "b8",
+   "kind": "p",
+   "html": "(4) Find $\\int x^2 \\sin x\\, dx$. \\begin{align*} \\text{Write }\\; x^2 &amp;= u, &amp; \\sin x\\, dx &amp;= dv; \\\\ \\text{then }\\; du &amp;= 2x\\, dx, &amp; v &amp;= -\\cos x, \\end{align*} \\[ \\int x^2 \\sin x\\, dx = -x^2 \\cos x + 2 \\int x \\cos x\\, dx. \\]"
+  },
+  {
+   "id": "b9",
+   "kind": "p",
+   "html": "Now find $\\int x \\cos x\\, dx$, integrating by parts (as in Example 1 above): \\[ \\int x \\cos x\\, dx = x \\sin x + \\cos x+C. \\]"
+  },
+  {
+   "id": "b10",
+   "kind": "p",
+   "html": "Hence \\begin{align*} \\int x^2 \\sin x\\, dx &amp;= -x^2 \\cos x + 2x \\sin x + 2 \\cos x + C' \\\\ &amp;= 2 \\left[ x \\sin x + \\cos x \\left(1 - \\frac{x^2}{2}\\right) \\right] +C'. \\end{align*}"
+  },
+  {
+   "id": "b11",
+   "kind": "p",
+   "html": "(5) Find $\\int \\sqrt{1-x^2}\\, dx$. \\begin{align*} \\text{Write}\\; u &amp;= \\sqrt{1-x^2},\\quad dx=dv; \\\\ \\text{then }\\; du &amp;= -\\frac{x\\, dx}{\\sqrt{1-x^2}}\\quad \\text{(see } \\text{Chap. IX}) \\end{align*} and $x=v$; so that \\[ \\int \\sqrt{1-x^2}\\, dx=x \\sqrt{1-x^2} + \\int \\frac{x^2\\, dx}{\\sqrt{1-x^2}}. \\]"
+  },
+  {
+   "id": "b12",
+   "kind": "p",
+   "html": "Here we may use a little dodge, for we can write \\[ \\int \\sqrt{1-x^2}\\, dx = \\int \\frac{(1-x^2)\\, dx}{\\sqrt{1-x^2}} = \\int \\frac{dx}{\\sqrt{1-x^2}} - \\int \\frac{x^2\\, dx}{\\sqrt{1-x^2}}. \\]"
+  },
+  {
+   "id": "b13",
+   "kind": "p",
+   "html": "Adding these two last equations, we get rid of $\\int \\dfrac{x^2\\, dx}{\\sqrt{1-x^2}}$, and we have \\[ 2 \\int \\sqrt{1-x^2}\\, dx = x\\sqrt{1-x^2} + \\int \\frac{dx}{\\sqrt{1-x^2}}. \\]"
+  },
+  {
+   "id": "b14",
+   "kind": "p",
+   "html": "Do you remember meeting $\\dfrac {dx}{\\sqrt{1-x^2}}$? it is got by differentiating $y=\\arcsin x$ (see here); hence its integral is $\\arcsin x$, and so \\[ \\int \\sqrt{1-x^2}\\, dx = \\frac{x \\sqrt{1-x^2}}{2} + \\tfrac{1}{2} \\arcsin x +C. \\]"
+  },
+  {
+   "id": "b15",
+   "kind": "p",
+   "html": "You can try now some exercises by yourself; you will find some at the end of this chapter."
+  },
+  {
+   "id": "b16",
+   "kind": "p",
+   "html": "<i>Substitution.</i> This is the same dodge as explained in Chap. IX. Let us illustrate its application to integration by a few examples."
+  },
+  {
+   "id": "b17",
+   "kind": "p",
+   "html": "(1) $\\int \\sqrt{3+x}\\, dx$. \\begin{align*} \\text{Let } 3+x &amp;= u,\\quad dx = du; \\\\ replace \\int u^{\\frac{1}{2}}\\, du &amp;= \\tfrac{2}{3} u^{\\frac{3}{2}} = \\tfrac{2}{3}(3+x)^{\\frac{3}{2}}. \\end{align*}"
+  },
+  {
+   "id": "b18",
+   "kind": "p",
+   "html": "(2) $\\int \\dfrac{dx}{\\epsilon^x+\\epsilon^{-x}}$. Let \\[ \\epsilon^x = u,\\quad \\frac{du}{dx} = \\epsilon^x,\\quad\\text{and}\\quad dx = \\frac{du}{\\epsilon^x}; \\\\ \\] so that \\[ \\int \\frac{dx}{\\epsilon^x+\\epsilon^{-x}} = \\int \\frac{du}{\\epsilon^x(\\epsilon^x+\\epsilon^{-x})} = \\int \\frac{du}{u\\left(u + \\dfrac{1}{u}\\right)} = \\int \\frac{du}{u^2+1}. \\]"
+  },
+  {
+   "id": "b19",
+   "kind": "p",
+   "html": "$\\dfrac{du}{1+u^2}$ is the result of differentiating $\\arctan x$."
+  },
+  {
+   "id": "b20",
+   "kind": "p",
+   "html": "Hence the integral is $\\arctan \\epsilon^x$."
+  },
+  {
+   "id": "b21",
+   "kind": "p",
+   "html": "(3) $\\int \\dfrac{dx}{x^2+2x+3} = \\int \\dfrac{dx}{x^2+2x+1+2} = \\int \\dfrac{dx}{(x+1)^2+(\\sqrt 2)^2}$."
+  },
+  {
+   "id": "b22",
+   "kind": "p",
+   "html": "Let $x+1=u,\\quad dx=du$; then the integral becomes $\\int \\dfrac{du}{u^2+(\\sqrt2)^2}$; but $\\dfrac{du}{u^2+a^2}$ is the result of differentiating $u=\\dfrac{1}{a} \\arctan \\dfrac{u}{a}$."
+  },
+  {
+   "id": "b23",
+   "kind": "p",
+   "html": "Hence one has finally $\\dfrac{1}{\\sqrt2} \\arctan \\dfrac{x+1}{\\sqrt 2}$ for the value of the given integral."
+  },
+  {
+   "id": "b24",
+   "kind": "p",
+   "html": "<i>Formulæ of Reduction</i> are special forms applicable chiefly to binomial and trigonometrical expressions that have to be integrated, and have to be reduced into some form of which the integral is known."
+  },
+  {
+   "id": "b25",
+   "kind": "p",
+   "html": "<i>Rationalization</i> , and <i>Factorization of Denominator</i> are dodges applicable in special cases, but they do not admit of any short or general explanation. Much practice is needed to become familiar with these preparatory processes."
+  },
+  {
+   "id": "b26",
+   "kind": "p",
+   "html": "The following example shows how the process of splitting into partial fractions, which we learned in Chap. XIII., here, can be made use of in integration.",
+   "anchors": [
+    "partfracs"
+   ]
+  },
+  {
+   "id": "b27",
+   "kind": "p",
+   "html": "Take again $\\int \\dfrac{dx}{x^2+2x+3}$; if we split $\\dfrac{1}{x^2+2x+3}$ into partial fractions, this becomes (see here): \\[ \\dfrac{1}{2\\sqrt{-2}} \\left[\\int \\dfrac{dx}{x+1-\\sqrt{-2}} - \\int \\dfrac{dx}{x+1+\\sqrt{-2}} \\right] \\] \\[ =\\dfrac{1}{2\\sqrt{-2}} \\log_\\epsilon \\dfrac{x+1-\\sqrt{-2}}{x+1+\\sqrt{-2}}. \\] Notice that the same integral can be expressed sometimes in more than one way (which are equivalent to one another)."
+  },
+  {
+   "id": "b28",
+   "kind": "p",
+   "html": "<i>Pitfalls.</i> A beginner is liable to overlook certain points that a practised hand would avoid; such as the use of factors that are equivalent to either zero or infinity, and the occurrence of indeterminate quantities such as $\\tfrac{0}{0}$. There is no golden rule that will meet every possible case. Nothing but practice and intelligent care will avail. An example of a pitfall which had to be circumvented arose in Chap. XVIII, when we came to the problem of integrating $x^{-1}\\, dx$."
+  },
+  {
+   "id": "b29",
+   "kind": "p",
+   "html": "<i>Triumphs.</i> By triumphs must be understood the successes with which the calculus has been applied to the solution of problems otherwise intractable. Often in the consideration of physical relations one is able to build up an expression for the law governing the interaction of the parts or of the forces that govern them, such expression being naturally in the form of a <i>differential equation</i>, that is an equation containing differential coefficients with or without other algebraic quantities. And when such a differential equation has been found, one can get no further until it has been integrated. Generally it is much easier to state the appropriate differential equation than to solve it:–the real trouble begins then only when one wants to integrate, unless indeed the equation is seen to possess some standard form of which the integral is known, and then the triumph is easy. The equation which results from integrating a differential equation is called* its “solution”; and it is quite astonishing how in many cases the solution looks as if it had no relation to the differential equation of which it is the integrated form. The solution often seems as different from the original expression as a butterfly does from the caterpillar that it was. Who would have supposed that such an innocent thing as \\[ \\dfrac{dy}{dx} = \\dfrac{1}{a^2-x^2} \\] could blossom out into \\[ y = \\dfrac{1}{2a} \\log_\\epsilon \\dfrac{a+x}{a-x} + C? \\] yet the latter is the <i>solution</i> of the former."
+  },
+  {
+   "id": "b30",
+   "kind": "fn",
+   "html": "*This means that the actual result of solving it is called its “solution.” But many mathematicians would say, with Professor Forsyth, “every differential equation <i>is considered as solved</i> when the value of the dependent variable is expressed as a function of the independent variable by means either of known functions, or of integrals, whether the integrations in the latter can or cannot be expressed in terms of functions already known.”"
+  },
+  {
+   "id": "b31",
+   "kind": "p",
+   "html": "As a last example, let us work out the above together."
+  },
+  {
+   "id": "b32",
+   "kind": "p",
+   "html": "By partial fractions, \\begin{align*} \\frac{1}{a^2-x^2} &amp;= \\frac{1}{2a(a+x)} + \\frac{1}{2a(a-x)}, \\\\ dy &amp;= \\frac {dx}{2a(a+x)}+ \\frac{dx}{2a(a-x)}, \\\\ y &amp;= \\frac{1}{2a} \\left( \\int \\frac{dx}{a+x} + \\int \\frac{dx}{a-x} \\right) \\\\ &amp;= \\frac{1}{2a} \\left(\\log_\\epsilon (a+x) - \\log_\\epsilon (a-x) \\right) \\\\ &amp;= \\frac{1}{2a} \\log_\\epsilon \\frac{a+x}{a-x} + C. \\end{align*} Not a very difficult metamorphosis!",
+   "anchors": [
+    "partfracs3"
+   ]
+  },
+  {
+   "id": "b33",
+   "kind": "p",
+   "html": "There are whole treatises, such as Boole's <i>Differential Equations</i> , devoted to the subject of thus finding the “solutions” for different original forms."
+  },
+  {
+   "id": "b34",
+   "kind": "h",
+   "level": 3,
+   "html": "Exercises XIX",
+   "set": "XIX"
+  },
+  {
+   "id": "b35",
+   "kind": "p",
+   "html": "(1) Find $\\int \\sqrt {a^2 - x^2}\\, dx$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 1
+  },
+  {
+   "id": "b36",
+   "kind": "p",
+   "html": "(2) Find $\\int x \\log_\\epsilon x\\, dx$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 2
+  },
+  {
+   "id": "b37",
+   "kind": "p",
+   "html": "(3) Find $\\int x^a \\log_\\epsilon x\\, dx$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 3
+  },
+  {
+   "id": "b38",
+   "kind": "p",
+   "html": "(4) Find $\\int \\epsilon^x \\cos \\epsilon^x\\, dx$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 4
+  },
+  {
+   "id": "b39",
+   "kind": "p",
+   "html": "(5) Find $\\int \\dfrac{1}{x} \\cos (\\log_\\epsilon x)\\, dx$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 5
+  },
+  {
+   "id": "b40",
+   "kind": "p",
+   "html": "(6) Find $\\int x^2 \\epsilon^x\\, dx$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 6
+  },
+  {
+   "id": "b41",
+   "kind": "p",
+   "html": "(7) Find $\\int \\dfrac{(\\log_\\epsilon x)^a}{x}\\, dx$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 7
+  },
+  {
+   "id": "b42",
+   "kind": "p",
+   "html": "(8) Find $\\int \\dfrac{dx}{x \\log_\\epsilon x}$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 8
+  },
+  {
+   "id": "b43",
+   "kind": "p",
+   "html": "(9) Find $\\int \\dfrac{5x+1}{x^2 +x-2}\\, dx$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 9
+  },
+  {
+   "id": "b44",
+   "kind": "p",
+   "html": "(10) Find $\\int \\dfrac{(x^2 -3)\\, dx}{x^3 - 7x+6}$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 10
+  },
+  {
+   "id": "b45",
+   "kind": "p",
+   "html": "(11) Find $\\int \\dfrac{b\\, dx}{x^2 -a^2}$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 11
+  },
+  {
+   "id": "b46",
+   "kind": "p",
+   "html": "(12) Find $\\int \\dfrac{4x\\, dx}{x^4 -1}$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 12
+  },
+  {
+   "id": "b47",
+   "kind": "p",
+   "html": "(13) Find $\\int \\dfrac{dx}{1-x^4}$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 13
+  },
+  {
+   "id": "b48",
+   "kind": "p",
+   "html": "(14) Find $\\int \\dfrac{dx}{x \\sqrt {a-bx^2}}$.",
+   "mode": "ex",
+   "set": "XIX",
+   "n": 14
+  },
+  {
+   "id": "b49",
+   "kind": "h",
+   "level": 3,
+   "html": "Answers",
+   "set": "XIX",
+   "answers": true
+  },
+  {
+   "id": "b50",
+   "kind": "p",
+   "html": "(1) $\\dfrac{x\\sqrt{a^2 - x^2}}{2} + \\dfrac{a^2}{2} \\sin^{-1} \\dfrac{x}{a} + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 1
+  },
+  {
+   "id": "b51",
+   "kind": "p",
+   "html": "(2) $\\dfrac{x^2}{2}(\\log_\\epsilon x - \\tfrac{1}{2}) + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 2
+  },
+  {
+   "id": "b52",
+   "kind": "p",
+   "html": "(3) $\\dfrac{x^{a+1}}{a + 1} \\left(\\log_\\epsilon x - \\dfrac{1}{a + 1}\\right) + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 3
+  },
+  {
+   "id": "b53",
+   "kind": "p",
+   "html": "(4) $\\sin \\epsilon^x + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 4
+  },
+  {
+   "id": "b54",
+   "kind": "p",
+   "html": "(5) $\\sin(\\log_\\epsilon x) + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 5
+  },
+  {
+   "id": "b55",
+   "kind": "p",
+   "html": "(6) $\\epsilon^x (x^2 - 2x + 2) + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 6
+  },
+  {
+   "id": "b56",
+   "kind": "p",
+   "html": "(7) $\\dfrac{1}{a + 1} (\\log_\\epsilon x)^{a+1} + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 7
+  },
+  {
+   "id": "b57",
+   "kind": "p",
+   "html": "(8) $\\log_\\epsilon(\\log_\\epsilon x) + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 8
+  },
+  {
+   "id": "b58",
+   "kind": "p",
+   "html": "(9) $2\\log_\\epsilon(x - 1) + 3\\log_\\epsilon(x + 2) + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 9
+  },
+  {
+   "id": "b59",
+   "kind": "p",
+   "html": "(10) $\\frac{1}{2} \\log_\\epsilon(x - 1) + \\frac{1}{5} \\log_\\epsilon(x - 2) + \\frac{3}{10} \\log_\\epsilon(x + 3) + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 10
+  },
+  {
+   "id": "b60",
+   "kind": "p",
+   "html": "(11) $\\dfrac{b}{2a} \\log_\\epsilon \\dfrac{x - a}{x + a} + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 11
+  },
+  {
+   "id": "b61",
+   "kind": "p",
+   "html": "(12) $\\log_\\epsilon \\dfrac{x^2 - 1}{x^2 + 1} + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 12
+  },
+  {
+   "id": "b62",
+   "kind": "p",
+   "html": "(13) $\\frac{1}{4} \\log_\\epsilon \\dfrac{1 + x}{1 - x} + \\frac{1}{2} \\arctan x + C$.",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 13
+  },
+  {
+   "id": "b63",
+   "kind": "p",
+   "html": "(14) $\\dfrac{1}{\\sqrt{a}} \\log_\\epsilon \\dfrac{\\sqrt{a} - \\sqrt{a - bx^2}}{x\\sqrt{a}}$. (Let $\\dfrac{1}{x} = v$; then, in the result, let $\\sqrt{v^2 - \\dfrac{b}{a}} = v - u$.)",
+   "mode": "ans",
+   "set": "XIX",
+   "n": 14
+  }
+ ]
+}

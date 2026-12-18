@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://baronets-turk.github.io/calculus-made-easy/sitemap.xml

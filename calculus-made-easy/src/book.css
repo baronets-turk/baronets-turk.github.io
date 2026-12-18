@@ -1,0 +1,112 @@
+/* VOICE a modern calculus textbook: white page, black text, figures drawn on the page, a wide margin for notes
+   COLOUR one blue for structure (headings, figure labels, curves, the quantities x and y in figures), one magenta for what to look at (dx, dy, examples); x and y in formulas stay black
+   TYPE serif for reading, small bold sans for labels, KaTeX for formulas (all inlined, offline)
+   MOTION gentle: hovered parts ease ~240 ms, a few pixels, nothing moves by itself */
+.o-text{font:18.5px/1.68 var(--serif);max-width:66ch;position:relative;hanging-punctuation:first}
+.o-text::after{content:"";display:table;clear:both}
+.o-text .katex-display{margin:.95em 0 1.1em}
+.o-key .katex-display{margin:.35em 0 .1em;font-size:1.15em}
+.o-p{margin:0 0 .75em}
+.o-num{position:relative}
+.o-n{font:700 .8em/1 var(--sans);font-variant-numeric:lining-nums;color:var(--hot);margin-right:.5em}
+@media(min-width:900px){.o-n{position:absolute;right:100%;top:.5em;margin-right:1.1em;font-size:.95em}}
+.o-h{font:600 18px/1.3 var(--sans);color:var(--accent);margin:1.8em 0 .55em;letter-spacing:-.005em}
+.o-fn{font-size:15px;line-height:1.55;color:var(--mute);border-top:1px solid var(--line);padding-top:6px;margin:.4em 0 1em;max-width:58ch}
+.o-verse{font:italic 17.5px/1.6 var(--serif);white-space:pre;margin:.6em 0 1em 2em;overflow-x:auto}
+.o-table{margin:.6em 0 1em;overflow-x:auto}
+.o-table table{border-collapse:collapse;margin:0 auto}
+.o-table td,.o-table th{padding:6px 22px;border-bottom:1px solid var(--line);text-align:center;font-weight:400}
+.o-table th{border-bottom:1.5px solid var(--ink)}
+.o-list ul{margin:0 0 .8em;padding-left:1.4em}
+.o-fig{margin:1em auto 1.2em;text-align:center}
+.o-fig img{max-width:min(100%,420px);height:auto}
+:root[data-theme=dark] .o-fig img{filter:invert(.9)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .o-fig img{filter:invert(.9)}}
+.o-fig figcaption{font:italic 14.5px var(--serif);color:var(--mute);margin-top:6px}
+.o-fig.svg svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.o-fig{position:relative;isolation:isolate}
+.flash::before{content:"";position:absolute;inset:-14px;left:calc(var(--fl,0px) - 14px);z-index:-1;border-radius:10px;pointer-events:none;animation:mark 2.4s ease-in .3s both}
+.o-fig.flash::before{left:-14px}
+@keyframes mark{0%,40%{background:color-mix(in srgb,var(--hot) 8%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.flash::before{animation:none}}
+.figref{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.term.tip-d{display:block;border-bottom:0}
+.term.tip-d:hover{color:inherit}
+.term.tip-d .katex-display>.katex{position:relative;padding:8px 24px 8px 14px;border-radius:10px;transition:background .24s}
+.term.tip-d .katex-display>.katex::after{content:"?";position:absolute;right:8px;top:6px;font:italic 600 15px/1 var(--serif);color:var(--accent);opacity:.75;transition:opacity .24s}
+.term.tip-d:hover .katex-display>.katex,.term.tip-d:focus-visible .katex-display>.katex{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.term.tip-d:hover .katex-display>.katex::after,.term.tip-d:focus-visible .katex-display>.katex::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.term.tip-d .katex-display>.katex,.term.tip-d .katex-display>.katex::after{transition:none}}
+
+.b-ex{margin-top:20px}
+.ex-intro,.ex-outro{font:18px/1.6 var(--serif)}
+.ex-list{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.ex-item{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:4px 10px;align-items:baseline;border-bottom:1px solid var(--line);padding:14px 0;transition:border-color .3s}
+.ex-item:has(.ans.ok){border-bottom-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.ex-n{font:700 14px var(--sans);color:var(--accent)}
+.ex-q{font:18.5px var(--serif);margin:0}
+.ex-work{grid-column:2}
+
+.num-table{overflow-x:auto;padding:4px 0}
+.num-table table{border-collapse:collapse;width:100%;font-size:15px}
+.num-table th{text-align:right;font-weight:400;padding:4px 10px;border-bottom:1px solid var(--line)}
+.num-table td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);transition:background .2s}
+.num-table tr:hover td{background:color-mix(in srgb,var(--dx) 8%,transparent)}
+.num-table td:first-child,.num-table th:first-child{text-align:left}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tiny{color:var(--dx);font-weight:600}
+.num-foot{text-align:right;color:var(--mute);padding:6px 10px 0}
+
+@media(max-width:600px){.o-text{font-size:17.5px}.ex-item{grid-template-columns:minmax(0,1fr)}.ex-work{grid-column:1}}
+@media(max-width:1319px){body:not(.print) .o-text{display:flex;flex-direction:column}}
+body.nav-compact .topbar{display:flex;background:var(--bg);backdrop-filter:none;transition:transform .25s ease}
+body.nav-compact .topbar.away{transform:translateY(-100%)}
+body.nav-compact .topbar .btn{flex:none}
+body.nav-compact .topbar .brand{min-width:0;font-size:15px;line-height:1.2;text-wrap:balance;padding:2px 0}
+body.nav-compact .side{transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.25)}
+body.nav-compact.nav-open .side{transform:none}
+body.nav-compact .scrim{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+body.nav-compact.nav-open .scrim{opacity:1;pointer-events:auto}
+body.nav-compact .main{margin-left:0}
+body:not(.print) .lesson:not(.side-on)>.b-widget:not([data-fig]){border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0 20px;margin:44px 0 48px}
+body:not(.print) .lesson:not(.side-on)>.b-widget:not([data-fig]):has(+.b-check,+.b-quiz,+.b-ex,+.b-widget:not([data-fig])){border-bottom:0;padding-bottom:0;margin-bottom:36px}
+body:not(.print) .lesson:not(.side-on)>.b-widget:not([data-fig]) .w-cap{font:14.5px/1.55 var(--sans);color:var(--mute)}
+.lesson.side-on .b-widget.w-side .w-cap{font:14.5px/1.55 var(--sans);color:var(--mute)}
+.lesson.side-on{position:relative;--m:0px;--gap:0px;max-width:calc(650px + 48px + var(--fw) + 2 * max(4vw,16px))}
+.lesson.side-on.side-on>*{margin-left:0;margin-right:0}
+.lesson.side-on>.b-widget[data-fig],.lesson.side-on>.b-image.wide,.lesson.side-on>.b-h,.lesson.side-on>.l-nav,.lesson.side-on>.b-lead{max-width:650px}
+.lesson.side-on>.l-head,.lesson.side-on>.passport{display:block;max-width:650px}
+.lesson.side-on>.l-head .l-num{text-align:left}
+.lesson.side-on .w-side{position:absolute;margin:0;float:none;--fl:0px}
+.lesson.side-on .b-widget.w-side .w-cap,.lesson.side-on .b-widget.w-side .w-body>:not(.fig){margin-left:0}
+.lesson.side-on .mnote.w-side,.lesson.side-on .o-fn.w-side{text-align:left;font-size:13.5px;line-height:1.5;color:var(--mute);border:0;padding:0;max-width:none}
+@media(min-width:1320px){
+  .lesson.lesson>.b-widget{--fl:calc(var(--m) + var(--gap))}
+  .o-fn{float:left;clear:left;width:var(--m);margin:.45em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13.5px;line-height:1.5;text-align:right;hyphens:auto;-webkit-hyphens:auto}
+  .mnote{float:left;clear:left;width:var(--m);margin:.35em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13px;text-align:right;hyphens:auto;-webkit-hyphens:auto}
+}
+
+.print .pchap>.b-widget:not([data-fig]){border-top:.5pt solid #bbb;border-bottom:.5pt solid #bbb;padding:9pt 0;margin:14pt 0}
+.print .pchap>.b-widget:not([data-fig]):has(+.b-check,+.b-ex,+.b-widget:not([data-fig])){border-bottom:0;padding-bottom:0}
+.print .o-text{font:11pt/1.5 var(--serif);max-width:none;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.print .o-p{margin:0;text-indent:1.3em;orphans:2;widows:2}
+.print .o-h+.o-p,.print .o-p.first,.print .o-text>.o-p:first-child,.print .mnote+.o-p{text-indent:0}
+.print .o-h{font:600 10.5pt var(--sans);color:#0f7cc0;margin:14pt 0 5pt;break-after:avoid}
+.print .o-n{position:static;font-size:.85em;margin-right:.45em;color:#c8195a}
+.print .o-n::after{display:none}
+.print .o-num{text-indent:0}
+.print .o-text .katex-display{margin:6pt 0 7pt;break-inside:avoid}
+.print .o-key .katex-display{margin:2pt 0 0}
+.print .o-fn{float:left;clear:left;width:var(--side);margin:.2em 0 8pt calc(-1 * (var(--side) + var(--sgap)));padding:0;border:0;font:8pt/1.4 var(--sans);color:#333;text-align:left;text-indent:0;hyphens:auto;-webkit-hyphens:auto;max-width:none;break-inside:avoid}
+.print .o-verse{font-size:10.5pt}
+.print .term.tip-d .katex-display{padding:0}
+.print .term.tip-d .katex-display>.katex{background:none;padding:0;margin:0 auto}
+.print .term.tip-d .katex-display>.katex::after{content:none}
+.print .figref{color:inherit;text-decoration:none}
+.print .o-fig{position:relative;margin:12pt 0;break-inside:avoid;max-width:none}
+.print .o-fig figcaption{display:block;position:absolute;bottom:0;left:calc(-1 * (var(--side) + var(--sgap)));width:var(--side);margin:0;font:8pt/1.4 var(--sans);color:#222;text-align:left;max-width:none}
+.print .o-fig figcaption b{display:block;font:700 8pt var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#0f7cc0;margin-bottom:2pt}
+.print .ex-list{display:block;max-width:none}
+.print .ex-item{display:flex;gap:6pt;border:0;padding:0;margin:0 0 4pt;background:none;break-inside:avoid}
+.print .ex-n{font-size:10pt;min-width:2em}
+.print .ex-q,.print .ex-intro,.print .ex-outro{font-size:10.5pt;text-indent:0}

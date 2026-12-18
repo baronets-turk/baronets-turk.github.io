@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<title>Lesson 18. A path tracer on the GPU — Light by Hand</title>
+<script>if(/\.github\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-M6NPD649';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());}</script>
+<meta name="google-site-verification" content="D7VQWYTaBgmdngYfN_KKd0q25vsst70jBnUuf95q4PQ">
+<meta name="description" content="Random numbers from bit-twiddling, a running average kept in floating-point textures, recursion unrolled into a loop, and your whole path tracer (glass, gold, the sun with NEE and MIS) converging in seconds.">
+<link rel="canonical" href="https://baronets-turk.github.io/light-by-hand/lessons/gpu-path-tracer/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Light by Hand">
+<meta property="og:title" content="Lesson 18. A path tracer on the GPU — Light by Hand">
+<meta property="og:description" content="Random numbers from bit-twiddling, a running average kept in floating-point textures, recursion unrolled into a loop, and your whole path tracer (glass, gold, the sun with NEE and MIS) converging in seconds.">
+<meta property="og:url" content="https://baronets-turk.github.io/light-by-hand/lessons/gpu-path-tracer/">
+<meta property="og:image" content="https://baronets-turk.github.io/light-by-hand/assets/og.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23ffd2a8'/%3E%3Cstop offset='.45' stop-color='%23f26b21'/%3E%3Cstop offset='1' stop-color='%23a33a08'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('lightbyhand.v1.theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/book.css?v=e2ac6abcab">
+</head>
+<body>
+<header class="topbar"><button class="btn ghost" id="navBtn">☰ Lessons</button><a href="./" class="brand"><span class="dot"></span>Light by Hand</a></header><nav class="side">
+    <a class="brand" href="./"><span class="dot"></span>Light by Hand</a>
+    <div class="overall"><div class="bar"><i style="width:0.0%"></i></div><span>0 / 140 exercises and quizzes</span><div id="syncState" class="sync s-local">Progress saved in this browser</div></div>
+    <div class="part"><div class="pn">Start here</div><a class="li" href="lessons/welcome/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">0</span><span class="t">What rendering really is</span></a></div><div class="part"><div class="pn">Foundations</div><a class="li" href="lessons/pixels/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">1</span><span class="t">Pixels, colour and light</span></a><a class="li" href="lessons/vectors/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">2</span><span class="t">Vectors: arrows that do math</span></a><a class="li" href="lessons/dot-cross/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">3</span><span class="t">Dot and cross: angles, light and frames</span></a></div><div class="part"><div class="pn">Ray tracing</div><a class="li" href="lessons/camera/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">4</span><span class="t">Rays and a camera made of them</span></a><a class="li" href="lessons/sphere/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">5</span><span class="t">Hitting a sphere</span></a><a class="li" href="lessons/shapes/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">6</span><span class="t">Planes, boxes and a whole scene</span></a><a class="li" href="lessons/shading/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">7</span><span class="t">Light and shadow</span></a><a class="li" href="lessons/mirrors-glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">8</span><span class="t">Mirrors and recursion</span></a><a class="li" href="lessons/glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">9</span><span class="t">Glass</span></a></div><div class="part"><div class="pn">The physics of light</div><a class="li" href="lessons/radiometry/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">10</span><span class="t">Measuring light: watts, steradians and radiance</span></a><a class="li" href="lessons/monte-carlo/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">11</span><span class="t">Monte Carlo: integrals by rolling dice</span></a><a class="li" href="lessons/path-tracing/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">12</span><span class="t">Path tracing: the rendering equation, solved by dice</span></a><a class="li" href="lessons/sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">13</span><span class="t">Smarter samples: cosine weighting, Russian roulette, strata</span></a><a class="li" href="lessons/microfacets/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">14</span><span class="t">Microfacets: metals, plastic and everything glossy</span></a><a class="li" href="lessons/ggx-sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">15</span><span class="t">Sampling glossy surfaces</span></a><a class="li" href="lessons/nee-mis/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">16</span><span class="t">Less noise: aim at the light, then mix strategies</span></a></div><div class="part"><div class="pn">The GPU</div><a class="li" href="lessons/gpu/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">17</span><span class="t">The GPU: a million tiny painters</span></a><a class="li on" href="lessons/gpu-path-tracer/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">18</span><span class="t">A path tracer on the GPU</span></a><a class="li" href="lessons/camera-effects/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">19</span><span class="t">A real camera: edges, focus and film</span></a><a class="li" href="lessons/spectral/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">20</span><span class="t">Rainbows: spectral rendering, and reading your own demo</span></a></div><div class="part"><div class="pn">Going pro</div><a class="li" href="lessons/going-pro/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">21</span><span class="t">Going pro: triangles, BVHs, textures and denoising</span></a><a class="li" href="lessons/playground/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">22</span><span class="t">The playground</span></a><a class="li" href="lessons/cheatsheet/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">23</span><span class="t">Cheat sheet: every formula on one page</span></a></div>
+    <div class="part"><div class="pn">Extras</div><a class="li" href="glossary/"><span class="n">Aa</span><span class="t">Glossary (190 terms)</span></a></div>
+    <div class="side-foot"><button class="btn ghost" id="themeBtn">Theme: auto</button></div></nav><div class="scrim"></div><main class="main"><article class="lesson"><header class="l-head"><div class="l-num"><span>Lesson · The GPU · about 70 min</span>18</div><h1>A path tracer on the GPU</h1></header><p class="l-sum">Random numbers from bit-twiddling, a running average kept in floating-point textures, recursion unrolled into a loop, and your whole path tracer (glass, gold, the sun with NEE and MIS) converging in seconds.</p><div class="l-goals"><div class="co-k">By the end you will</div><ul><li>make good random numbers inside a shader with a <button type="button" class="term" data-k="hash function">hash function</button> such as <button type="button" class="term" data-k="pcg">PCG</button></li><li>explain <button type="button" class="term" data-k="progressive rendering">progressive rendering</button> with two float textures (<button type="button" class="term" data-k="ping-pong buffers">ping-pong buffers</button>)</li><li>turn the recursive <code>radiance</code> into a loop with a <button type="button" class="term" data-k="throughput">throughput</button> variable</li><li>write a GPU path tracer with diffuse, metal and glass materials, an orbit camera, and the sun via <button type="button" class="term" data-k="next event estimation">next event estimation</button> and <button type="button" class="term" data-k="multiple importance sampling">multiple importance sampling</button></li></ul></div><nav class="l-toc"><span>On this page</span><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-0">Three things the GPU does not give you</a><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-2">Random numbers from a hash</a><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-9">Remembering: two float textures</a><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-15">Bounces as a loop: throughput</a><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-27">Porting the scene</a><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-33">Materials: gold and glass</a><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-45">Steering the camera with iMouse</a><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-51">The sun: next event estimation and MIS</a><a href="lessons/gpu-path-tracer/" data-to="s-gpu-path-tracer-59">What you have built</a></nav><h2 class="b-h" id="s-gpu-path-tracer-0">Three things the GPU does not give you</h2><div class="b-text prose"><p>Your CPU path tracer leaned on three conveniences. A <button type="button" class="term" data-k="shader">shader</button> has none of them:</p>
+<ol><li><b><code>Math.random()</code>.</b> There is no random generator on the GPU. Two million pixels run at once, and a single shared generator would be a traffic jam. Each pixel needs its own stream of random numbers, and they must not look alike.</li>
+<li><b>Memory between runs.</b> <code>progressive()</code> kept a big array of sums. A fragment shader writes one colour and forgets everything. To average thousands of samples we must store the sum somewhere the next frame can read.</li>
+<li><b>Recursion.</b> <code>radiance()</code> called itself for each bounce. <button type="button" class="term" data-k="glsl">GLSL</button> forbids recursion outright, because GPU lanes have no call stack to grow.</li></ol>
+<p>Each problem has a neat solution, and together they are the skeleton of every GPU path tracer, including the demo you built. Let us take them one at a time.</p></div><h2 class="b-h" id="s-gpu-path-tracer-2">Random numbers from a hash</h2><div class="b-text prose"><p>The trick: we do not need a <i>sequence</i> of random numbers so much as a function that turns <b>(pixel x, pixel y, frame number)</b> into a number that <i>looks</i> random. That is a <button type="button" class="term" data-k="hash function">hash function</button>. Feed it neighbouring pixels and it must give unrelated outputs; feed it the next frame and it must give a fresh value.</p>
+<p>Before any code, look at what “good” means. Below are four ways to give each pixel its random numbers. Two of them use the oldest recipe there is, a <b>linear congruential generator</b> (LCG): next = a · previous + c, keeping only the lowest bits of the result. A good generator shows no pattern in the image, a flat histogram, and a square filled evenly with dots.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Good and bad random numbers</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 260px;"><canvas></canvas></div><div class="readout">mean 0.505 (ideal 0.500) · variance 0.0830 (ideal 1/12 = 0.0833)<br>PCG hash of (x, y, frame), what the engine uses: no visible structure, flat histogram, the square fills evenly.</div><div class="ctl"><label class="ctl-c"><span>Generator</span><select><option value="pcg">PCG hash of (x, y, frame)</option><option value="lcg">LCG seeded with x + W·y</option><option value="tiny">tiny LCG, 256 states</option><option value="same">same seed for all pixels</option></select></label><label class="ctl-s"><span class="ctl-top"><span>iFrame</span><b>0</b></span><input type="range" min="0" max="100" step="1"></label><label class="ctl-c"><input type="checkbox"><span>animate frames</span></label></div></div><figcaption>Left: the first random() value of each pixel, as grey. Middle: histogram of all values (a good generator is flat). Right: each pixel’s first value against its second (a good generator fills the square evenly). Change the generator and the frame.</figcaption></figure><div class="b-text prose"><p>The winner, PCG, is used like this: each call to <code>random()</code> hashes the previous output again. That gives every pixel its own private sequence, starting from a seed made of its coordinates and the frame number. The course engine does exactly this before calling your <code>mainImage</code>:</p>
+<pre style="background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0">uint _seed;
+uint _pcg(uint v) {
+  uint s = v * 747796405u + 2891336453u;              // one step of a linear congruential generator
+  uint w = ((s &gt;&gt; ((s &gt;&gt; 28u) + 4u)) ^ s) * 277803737u;  // shuffle: shift by an amount read from the top bits
+  return (w &gt;&gt; 22u) ^ w;
+}
+float random() { _seed = _pcg(_seed); return float(_seed &gt;&gt; 8u) * (1.0 / 16777216.0); }
+
+// in main(), once per pixel per frame:
+_seed = _pcg(uint(gl_FragCoord.x) * 1973u + _pcg(uint(gl_FragCoord.y) * 9277u + _pcg(uint(iFrame) * 26699u)));</pre>
+<p>This is the <button type="button" class="term" data-k="pcg">PCG</button> hash. You never have to write it, but you should be able to read it. It uses three things everyday JavaScript rarely needs. Here they are on 8-bit numbers (0 to 255); the real code does the same with 32 bits:</p>
+<ul><li><b><code>uint</code>, an unsigned integer that wraps around.</b> A whole number stored in exactly 32 bits, so it holds 0 to 4,294,967,295 (2³² − 1). The <code>u</code> in <code>1973u</code> marks such a number. A result that is too big loses the bits that do not fit. With 8 bits: 200 × 3 = 600; two full rounds of 256 are dropped and 88 remains. This “overflow” is on purpose: it is where most of the scrambling happens.</li>
+<li><b><code>&gt;&gt;</code>, shift right.</b> Slide all bits to the right and drop the ones that fall off the end: <code>11010110 &gt;&gt; 3</code> is <code>00011010</code>. It carries the high bits down to the low end.</li>
+<li><b><code>^</code>, XOR.</b> Compare two numbers bit by bit and write a 1 wherever they differ: <code>11010110 ^ 00011010</code> is <code>11001100</code>. It mixes one bit pattern into another.</li></ul>
+<p>So one call to <code>_pcg</code> is: multiply and add with overflow, mix the high bits into the low ones with a shift and an XOR, multiply again, mix again.</p></div><aside class="b-callout k-nerd"><div class="co-k">Nerd corner</div><div class="co-t">The PCG hash, line by line</div><div class="prose"><ul><li><b>Line 1</b> is one step of the LCG recipe from the widget (multiply, add, keep the lowest 32 bits), with constants chosen so that it visits all 2³² values. On its own it has the weakness you saw: its low bits follow a pattern.</li><li><b>Line 2</b> repairs that. <code>(s &gt;&gt; 28u) + 4u</code> reads the top 4 bits of s (a number from 0 to 15) and makes a shift amount from 4 to 19 out of them, so the number itself decides how far it is shifted. This shuffle is the “permuted” in Permuted Congruential Generator. The XOR folds the shifted copy back into s, and a second overflowing multiplication mixes again.</li><li><b>Line 3</b> is one more shift and XOR, so that the low bits of the result depend on the high ones too.</li><li><b><code>random()</code></b> keeps the top 24 bits (<code>&gt;&gt; 8u</code>) and divides by 2²⁴ = 16,777,216 to get a float from 0 up to, but never reaching, 1. Why not divide all 32 bits by 2³²? A 32-bit float holds only 24 bits exactly, so the very largest results would round up to exactly 1.0, about once in 30 million calls.</li></ul><p>PCG is Melissa O’Neill’s family of generators (2014). Jarzynski and Olano (“Hash Functions for GPU Rendering”, 2020) compared dozens of GPU hashes; this one-step PCG was the best trade-off between speed and quality.</p></div></aside><aside class="b-callout k-history"><div class="co-k">History</div><div class="co-t">The famous sine hash</div><div class="prose"><p>Many shaders online use <code>fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453)</code>. It looks random at first, but it relies on how precisely the GPU computes <code>sin</code> of large numbers, which differs between vendors, and its quality collapses for large inputs in 32-bit floats. Integer hashes like PCG give identical bits on every GPU and need no transcendental functions. Your demo still uses a cheap float hash (Dave Hoskins’ “hash without sine”) for the floor’s texture pattern, where quality hardly matters, and PCG for everything Monte Carlo.</p></div></aside><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">You forget the frame number and seed each pixel with its coordinates only. You accumulate 1,000 frames. What do you see?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>A clean image, just slower to converge</span></button><button class="opt"><span class="mk">B</span><span>The same noisy image as after one frame: each pixel repeats the same path every frame</span></button><button class="opt"><span class="mk">C</span><span>A black image</span></button></div><div class="explain prose"></div></div><h2 class="b-h" id="s-gpu-path-tracer-9">Remembering: two float textures</h2><div class="b-text prose"><p>A Monte Carlo pixel value is the average of many samples. The GPU computes one sample per pixel per frame, so we keep a running <b>sum</b> in a texture: a 2D array of RGBA values in GPU memory. Each frame, the shader reads the old sum for its pixel, adds the new sample, and writes the new sum. To display, divide the sum by the number of samples. That is <button type="button" class="term" data-k="progressive rendering">progressive rendering</button>.</p>
+<p>One catch: a GPU pass (one run of the shader over all pixels) may not read from the texture it is writing to. Thousands of pixels run in an unpredictable order and caches would serve stale data, so WebGL forbids that “feedback loop”. The fix is <button type="button" class="term" data-k="ping-pong buffers">ping-pong buffers</button>: two textures A and B. Frame 0 reads A, writes B. Frame 1 reads B, writes A. And so on, swapping each time.</p>
+<p>The textures must hold <b>32-bit floats</b> (<code>RGBA32F</code>), not the usual 8 bits per channel. An 8-bit channel has only 256 steps between 0 and 1: it cannot hold a sum of 3,000, nor a single sample of 800 from a path that found the sun. A float holds both, and still notices when one more small sample is added.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Ping-pong accumulation, frame by frame</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 240px;"><canvas></canvas></div><div class="readout">samples so far: n = 1 · average error 0.3533 · σ/√n = 0.3458 · the sum is now in <b>B</b>; the next frame reads it and writes <b>A</b></div><div class="ctl"><button class="btn pri">+1 frame</button><button class="btn">+10 frames</button><label class="ctl-c"><input type="checkbox"><span>play</span></label><button class="btn">Reset</button></div></div><figcaption>Each frame, every pixel adds one random sample (here: 1 if the path found the light, 0 if not) to its sum. Left: the shown average. Middle: which texture is read and which is written this frame. Right: the average error against the number of samples, on log–log axes; the dashed line is σ/√n.</figcaption></figure><div class="b-text prose"><p>What you just clicked through, written down: one sum per pixel that grows by one sample per frame, and a display that divides by the count. The error line on the right followed σ/√n, the rule from lesson 11.</p></div><div class="b-math"><div class="formula">S₀ = 0,     S<span class="hb">ₙ</span> = S<span class="hb">ₙ₋₁</span> + x<span class="hb">ₙ</span>          (stored in the texture, frame by frame)
+shown = S<span class="hb">ₙ</span> / n          error ≈ <span class="hl">σ / √n</span></div><dl class="legend"><dt>xₙ</dt><dd>the colour of sample number n for this pixel (one random light path)</dd><dt>Sₙ</dt><dd>running sum of the first n samples; the alpha channel counts n by adding 1 each frame</dd><dt>shown</dt><dd>what reaches the screen: the average</dd><dt>σ</dt><dd>the spread (standard deviation) of single samples: large for paths that rarely find light</dd><dt>σ / √n</dt><dd>typical error of the average: 4× the samples halve the noise (lesson 11)</dd></dl></div><aside class="b-callout k-nerd"><div class="co-k">Nerd corner</div><div class="co-t">How the course engine does it</div><div class="prose"><p>When an exercise has <code>accumulate</code> on, the engine wraps your <code>mainImage</code> like this, and a second tiny shader divides by the count and applies the display curve:</p><pre style="background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0">vec4 prev = iFrame == 0 ? vec4(0.0) : texelFetch(_prev, ivec2(gl_FragCoord.xy), 0);
+_out = prev + vec4(col, 1.0);       // rgb = running sum, a = number of samples</pre><p>Your demo has the same two lines at the end of its <code>main()</code>, and also resets <code>frame</code> to 0 whenever you move the camera, because samples from the old view must not be mixed into the new one.</p></div></aside><h2 class="b-h" id="s-gpu-path-tracer-15">Bounces as a loop: throughput</h2><div class="b-text prose"><p>The recursive CPU version said: radiance along a ray = light emitted where it lands + (surface weight) × radiance of the next ray. GLSL cannot do that, so we need another way to get the same number. Follow one path by hand first.</p>
+<p>A camera ray hits a blue ball, then snow, then flies off into the sky. For diffuse surfaces sampled with <code>sampleCosine</code>, the surface weight is simply the albedo (lesson 13). Step along the path and watch two running values: the light collected so far, and how much of any light found later will still reach the camera.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">One path, bounce by bounce</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 250px;"><canvas></canvas></div><div class="readout">start: L = (0, 0, 0), T = (1, 1, 1)<br>hit 1, blue ball: L += T·Le = (1, 1, 1)·(0, 0, 0) → L = <b>(0, 0, 0)</b>; T ×= albedo (0.1, 0.2, 0.7) → T = <b>(0.1, 0.2, 0.7)</b><br>hit 2, snow: L += T·Le = (0.1, 0.2, 0.7)·(0, 0, 0) → L = <b>(0, 0, 0)</b>; T ×= albedo (0.9, 0.9, 0.9) → T = <b>(0.09, 0.18, 0.63)</b><br>escaped to the sky: L += T·sky = (0.09, 0.18, 0.63)·1.5 → L = <b>(0.135, 0.27, 0.945)</b>. Done: this path adds L to the pixel.<br>Recursive form, same path: (0, 0, 0) + (0.1, 0.2, 0.7)·((0, 0, 0) + (0.9, 0.9, 0.9)·(1.5)) = <b>(0.135, 0.27, 0.945)</b></div><div class="ctl"><button class="btn pri">Step</button><button class="btn">Restart</button><label class="ctl-c"><span>hit 1</span><select><option value="red">red wall</option><option value="white">grey floor</option><option value="blue">blue ball</option><option value="snow">snow</option><option value="soot">soot</option></select></label><label class="ctl-c"><span>hit 2</span><select><option value="red">red wall</option><option value="white">grey floor</option><option value="blue">blue ball</option><option value="snow">snow</option><option value="soot">soot</option></select></label><label class="ctl-c"><span>hit 3</span><select><option value="red">red wall</option><option value="white">grey floor</option><option value="blue">blue ball</option><option value="snow">snow</option><option value="soot">soot</option></select></label><label class="ctl-s"><span class="ctl-top"><span>hits before the sky</span><b>2</b></span><input type="range" min="1" max="3" step="1"></label><label class="ctl-c"><span>glowing surface (Le = 1)</span><select><option value="-1">none</option><option value="0">hit 1</option><option value="1">hit 2</option><option value="2">hit 3</option></select></label><label class="ctl-s"><span class="ctl-top"><span>sky radiance</span><b>1.5</b></span><input type="range" min="0" max="4" step="0.1"></label></div></div><figcaption>Press Step to walk the path one hit at a time. Under each hit: T, the share of later light that still reaches the camera. Change the surfaces, the number of hits, the sky brightness, or make one surface glow.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>Press Restart, then Step three times and read each line. The last two lines give the same number: the loop and the recursion agree. Set hit 1 to soot: almost nothing gets through, whatever comes later. Make hit 2 glow: its light is added with the T that arrived <i>before</i> it, not after.</p></div></aside><div class="b-text prose"><p>That walk is the whole trick. Every bit of light found at hit k is multiplied by <b>all</b> the weights picked up before it. So we can walk the path forwards with two variables: <code>L</code>, the light collected so far, and <code>T</code>, the <button type="button" class="term" data-k="throughput">throughput</button>, the product of the weights so far. Here is why it gives exactly the recursive answer.</p></div><div class="b-steps"><div class="st-title">From recursion to a loop</div><div class="st-nav"><button class="st-pill on"><span>1</span>The recursive form</button><button class="st-pill"><span>2</span>Expand it</button><button class="st-pill"><span>3</span>Two running variables</button><button class="st-pill"><span>4</span>Why it is exact</button></div><div class="st-body prose"><h4>The recursive form</h4><p>Lesson 12’s estimator, written for one sample path:</p><pre style="background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0">radiance(x) = Le(x) + w₁ · radiance(next ray)     with w = f · cos θ / pdf</pre><p>Each call needs the result of the deeper call before it can finish: that is what a call stack stores.</p></div><div class="st-foot"><button class="btn" disabled="">← Back</button><button class="btn pri">Next →</button></div></div><div class="b-math"><div class="formula">L = Le₀ + T₁·Le₁ + T₂·Le₂ + …,     T<span class="hb">ₖ</span> = T<span class="hb">ₖ₋₁</span> · <span class="hl">f · cos θ / pdf</span>,   T₀ = 1</div><dl class="legend"><dt>L</dt><dd>radiance arriving at the camera along this path (the sample value)</dd><dt>Leₖ</dt><dd>light found at bounce k (the sky, the sun, a lamp)</dd><dt>Tₖ</dt><dd><button type="button" class="term" data-k="throughput">throughput</button> after k bounces: what fraction of light found later still reaches the eye</dd><dt>f</dt><dd>the surface’s BRDF for the chosen pair of directions</dd><dt>cos θ</dt><dd>cosine between the normal and the new direction</dd><dt>pdf</dt><dd>probability density of having chosen that direction</dd></dl><div class="cap">For a diffuse surface sampled with sampleCosine: f = albedo/π and pdf = cos θ/π, so the weight is simply the albedo.</div></div><aside class="b-callout k-tip"><div class="co-k">Tip</div><div class="co-t">Russian roulette</div><div class="prose"><p>A path whose throughput has dropped to 0.01 can only add a little light, yet costs as much per bounce as any other. <button type="button" class="term" data-k="russian roulette">Russian roulette</button> (lesson 13) ends such paths at random: after a few bounces, continue with probability q (e.g. the largest component of T, at most 0.95), and divide T by q if the path survives. On average the result is unchanged, because the survivors make up for the paths that were killed. Your demo does exactly this from bounce 3 on. The exercises below keep it simpler: they stop after a fixed 8 or 10 bounces.</p></div></aside><div class="b-text prose"><p>Paths end after different numbers of bounces, and on the GPU that has a price. Its lanes run in <button type="button" class="term" data-k="warp">warps</button> of pixels that move in lockstep (lesson 17), so a lane whose path ended early has to wait for its neighbours. Deal a few warps and watch.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Divergence: a warp waits for its longest path</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 250px;"><canvas></canvas></div><div class="readout">this warp: 39 useful bounce-steps out of 8 × 11 = 88 → <b>44%</b> of the lanes busy · average over 4,000 warps: <b>41%</b></div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>survival chance per bounce</span><b>0.70</b></span><input type="range" min="0.1" max="0.95" step="0.05"></label><button class="btn pri">Deal a new warp</button></div></div><figcaption>One warp of 8 lanes (real ones have 32). Each lane traces one path; it ends when the path escapes or is absorbed. Lanes that finish early sit idle (grey) until the longest path in the warp is done. Change the survival chance per bounce and deal new warps.</figcaption></figure><div class="b-text prose"><p>That idle grey is <button type="button" class="term" data-k="divergence">divergence</button>: a warp’s time is set by its slowest lane. Neighbouring pixels usually see similar things (sky next to sky, floor next to floor), so their paths have similar lengths and the waste is moderate. Production GPU renderers go further and regroup paths between bounces (“wavefront path tracing”) to keep lanes busy.</p></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">A path leaves the camera, hits a red wall (albedo 0.8, 0.1, 0.1, sampled with sampleCosine), then a grey floor (albedo 0.5), then escapes to a sky of radiance (2, 2, 2). What does it add to the pixel sum?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>(2, 2, 2)</span></button><button class="opt"><span class="mk">B</span><span>(0.8, 0.1, 0.1)</span></button><button class="opt"><span class="mk">C</span><span>(1.3, 0.6, 0.6)</span></button><button class="opt"><span class="mk">D</span><span>(0.4, 0.05, 0.05)</span></button></div><div class="explain prose"></div></div><h2 class="b-h" id="s-gpu-path-tracer-27">Porting the scene</h2><div class="b-text prose"><p>The CPU scene was a list of objects in an array. GLSL has no dynamic lists, so the scene becomes a constant array of spheres plus the floor, and materials become a function from material id to a <code>Material</code> struct. Here is how the pieces map:</p></div><div class="b-table"><table><thead><tr><th>CPU (lessons 4–16)</th><th>GPU (this lesson)</th></tr></thead><tbody><tr><td><code>scene = { objects: [...] }</code></td><td><code>const vec4 SPHERES[4]</code> (centre, radius) + the floor y = 0, hard-coded</td></tr><tr><td><code>intersect(scene, o, d)</code> → <code>{ t, p, n, obj }</code> or <code>null</code></td><td><code>Hit intersect(vec3 o, vec3 d)</code> → <code>{ t, p, n, mat }</code>, <code>mat = -1</code> on a miss</td></tr><tr><td><code>n</code> faces against <code>d</code></td><td><code>n</code> is the <b>outward</b> normal; you flip it: <code>front = dot(d, h.n) &lt; 0.0</code>. Glass needs to know whether it is entering or leaving</td></tr><tr><td><code>obj.material</code> objects</td><td><code>Material getMaterial(int id, vec3 p)</code>: colour, type, roughness, index of refraction</td></tr><tr><td><code>onb(n)</code> → <code>[t, b]</code></td><td><code>void onb(vec3 n, out vec3 t, out vec3 b)</code>: two <code>out</code> parameters instead of a returned array, and a shorter formula (Duff et al., 2017) that gives the same kind of frame</td></tr><tr><td><code>random()</code></td><td><code>random()</code> (the PCG stream of this pixel and frame)</td></tr><tr><td><code>radiance(scene, o, d, depth)</code> recursive</td><td><code>vec3 radiance(vec3 o, vec3 d)</code> with a <code>for</code> loop</td></tr><tr><td><code>progressive(fn)</code></td><td><code>accumulate: true</code>: the engine keeps the sum in float textures</td></tr></tbody></table><div class="cap">New GLSL you will see in the code: <code>for (int bounce = 0; bounce &lt; 8; bounce++)</code> and <code>break</code> work as in JavaScript, except that the counter is declared as an <code>int</code>; <code>bool</code> is the type of true/false values.</div></div><aside class="b-callout k-warn"><div class="co-k">Watch out</div><div class="co-t">Ray offsets on the GPU</div><div class="prose"><p>GPU floats are 32-bit, so they carry about 7 significant digits instead of JavaScript’s 16. An offset of <code>1e-4</code> that was plenty on the CPU can be too small here, and shadow acne returns. We use <code>EPS = 1e-3</code> for every new ray origin, and offset <i>against</i> the normal when a ray refracts into glass.</p></div></aside><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">Your first GPU path tracer</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>The scene, <code>intersect</code>, <code>sampleCosine</code> and the camera are written for you (open the read-only code above). The only light is the sky. Complete <code>radiance(o, d)</code> as a loop:</p>
+<ol><li>If the ray escaped (<code>h.mat &lt; 0</code>), add <code>T * sky(d)</code> to <code>L</code> and stop.</li>
+<li>Otherwise multiply <code>T</code> by the albedo <code>m.color</code>, choose the new direction <code>d = sampleCosine(n)</code>, and move the origin to <code>h.p + EPS * n</code>. Delete the placeholder <code>break;</code> under that TODO, so the loop goes on to the next bounce.</li></ol>
+<p>Run it and watch the samples add up. You should see soft contact shadows under every sphere and colour bleeding from the red ball onto the floor. The checks look at the sky and at open floor.</p></div><details class="cb-prelude"><summary>Shader code already written for you (80 lines)</summary><pre class="hl"><span class="t-k">const</span> <span class="t-t">float</span> INF = <span class="t-n">1e30</span>;
+<span class="t-k">const</span> <span class="t-t">float</span> EPS = <span class="t-n">1e-3</span>;
+
+<span class="t-k">struct</span> Hit { <span class="t-t">float</span> t; <span class="t-t">vec3</span> p; <span class="t-t">vec3</span> n; <span class="t-t">int</span> mat; };   <span class="t-c">// n = OUTWARD normal; mat = -1 on a miss</span>
+<span class="t-k">struct</span> Material { <span class="t-t">vec3</span> color; <span class="t-t">int</span> type; <span class="t-t">float</span> rough; <span class="t-t">float</span> ior; };   <span class="t-c">// type: 0 diffuse, 1 metal, 2 glass</span>
+
+<span class="t-t">float</span> <span class="t-f">hitSphere</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d, <span class="t-t">vec3</span> center, <span class="t-t">float</span> radius) {
+  <span class="t-t">vec3</span> oc = o - center;
+  <span class="t-t">float</span> b = <span class="t-f">dot</span>(oc, d);
+  <span class="t-t">float</span> c = <span class="t-f">dot</span>(oc, oc) - radius * radius;
+  <span class="t-t">float</span> h = b * b - c;
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0.0</span>) <span class="t-k">return</span> INF;
+  h = <span class="t-f">sqrt</span>(h);
+  <span class="t-t">float</span> t = -b - h;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : INF;
+}
+
+<span class="t-k">const</span> <span class="t-t">int</span> NSPH = <span class="t-n">4</span>;
+<span class="t-k">const</span> <span class="t-t">vec4</span> SPHERES[NSPH] = <span class="t-t">vec4</span>[NSPH](      <span class="t-c">// xyz = centre, w = radius</span>
+  <span class="t-t">vec4</span>( <span class="t-n">0.0</span>, <span class="t-n">1.0</span>,  <span class="t-n">0.0</span>, <span class="t-n">1.0</span>),
+  <span class="t-t">vec4</span>(-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>,  <span class="t-n">0.6</span>, <span class="t-n">0.7</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">2.1</span>, <span class="t-n">0.6</span>,  <span class="t-n">0.8</span>, <span class="t-n">0.6</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.0</span>, <span class="t-n">0.35</span>));
+
+<span class="t-c">// The floor y = 0 is material 0, sphere i is material i + 1.</span>
+Hit <span class="t-f">intersect</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  Hit h;
+  h.t = INF; h.n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>); h.mat = -<span class="t-n">1</span>;
+  <span class="t-k">if</span> (d.y &lt; <span class="t-n">0.0</span>) { <span class="t-t">float</span> t = -o.y / d.y; <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) { h.t = t; h.mat = <span class="t-n">0</span>; } }
+  <span class="t-k">for</span> (<span class="t-t">int</span> i = <span class="t-n">0</span>; i &lt; NSPH; i++) {
+    <span class="t-t">float</span> t = <span class="t-f">hitSphere</span>(o, d, SPHERES[i].xyz, SPHERES[i].w);
+    <span class="t-k">if</span> (t &lt; h.t) { h.t = t; h.mat = i + <span class="t-n">1</span>; h.n = (o + t * d - SPHERES[i].xyz) / SPHERES[i].w; }
+  }
+  h.p = o + h.t * d;
+  <span class="t-k">return</span> h;
+}
+
+<span class="t-c">// Orthonormal basis around n (Duff et al. 2017): t, b, n are perpendicular unit vectors.</span>
+<span class="t-t">void</span> <span class="t-f">onb</span>(<span class="t-t">vec3</span> n, <span class="t-k">out</span> <span class="t-t">vec3</span> t, <span class="t-k">out</span> <span class="t-t">vec3</span> b) {
+  <span class="t-t">float</span> s = n.z &gt;= <span class="t-n">0.0</span> ? <span class="t-n">1.0</span> : -<span class="t-n">1.0</span>;
+  <span class="t-t">float</span> a = -<span class="t-n">1.0</span> / (s + n.z);
+  <span class="t-t">float</span> c = n.x * n.y * a;
+  t = <span class="t-t">vec3</span>(<span class="t-n">1.0</span> + s * n.x * n.x * a, s * c, -s * n.x);
+  b = <span class="t-t">vec3</span>(c, s + n.y * n.y * a, -n.y);
+}
+
+<span class="t-c">// Cosine-weighted direction around n: pdf = cos(theta) / PI.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleCosine</span>(<span class="t-t">vec3</span> n) {
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> r = <span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2.0</span> * PI * u2;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(r * <span class="t-f">cos</span>(phi) * t + r * <span class="t-f">sin</span>(phi) * b + <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - u1)) * n);
+}
+
+<span class="t-t">vec3</span> <span class="t-f">cameraRay</span>(<span class="t-t">vec2</span> fragCoord, <span class="t-t">vec3</span> pos, <span class="t-t">vec3</span> lookAt, <span class="t-t">float</span> fovDeg) {
+  <span class="t-t">vec3</span> forward = <span class="t-f">normalize</span>(lookAt - pos);
+  <span class="t-t">vec3</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>)));
+  <span class="t-t">vec3</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-t">float</span> tanHalf = <span class="t-f">tan</span>(<span class="t-f">radians</span>(fovDeg) * <span class="t-n">0.5</span>);
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * fragCoord - iResolution.xy) / iResolution.y;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(forward + tanHalf * (p.x * right + p.y * up));
+}
+<span class="t-c">// A bright overcast-ish sky: the only light source for now.</span>
+<span class="t-t">vec3</span> <span class="t-f">sky</span>(<span class="t-t">vec3</span> d) {
+  <span class="t-t">float</span> y = <span class="t-f">max</span>(d.y, <span class="t-n">0.0</span>);
+  <span class="t-k">return</span> <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.62</span>, <span class="t-n">0.58</span>, <span class="t-n">0.52</span>), <span class="t-t">vec3</span>(<span class="t-n">0.16</span>, <span class="t-n">0.28</span>, <span class="t-n">0.6</span>), <span class="t-f">sqrt</span>(y));
+}
+Material <span class="t-f">getMaterial</span>(<span class="t-t">int</span> id, <span class="t-t">vec3</span> p) {
+  Material m;
+  m.type = <span class="t-n">0</span>; m.rough = <span class="t-n">1.0</span>; m.ior = <span class="t-n">1.5</span>;
+  <span class="t-k">if</span> (id == <span class="t-n">0</span>) { <span class="t-t">float</span> k = <span class="t-f">mod</span>(<span class="t-f">floor</span>(p.x) + <span class="t-f">floor</span>(p.z), <span class="t-n">2.0</span>); m.color = <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.75</span>), <span class="t-t">vec3</span>(<span class="t-n">0.55</span>), k); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">1</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.8</span>);
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">2</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.9</span>, <span class="t-n">0.7</span>, <span class="t-n">0.3</span>);
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">3</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.75</span>, <span class="t-n">0.1</span>, <span class="t-n">0.08</span>);
+  <span class="t-k">else</span> m.color = <span class="t-t">vec3</span>(<span class="t-n">0.1</span>, <span class="t-n">0.2</span>, <span class="t-n">0.7</span>);
+  <span class="t-k">return</span> m;
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 486px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 486px; width: max(100%, 666px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>);   <span class="t-c">// light collected so far</span>
+  <span class="t-t">vec3</span> T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);   <span class="t-c">// throughput</span>
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">8</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) {
+      <span class="t-c">// TODO: the ray escaped to the sky: add the sky light (weighted by T)</span>
+      <span class="t-k">break</span>;
+    }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">vec3</span> n = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span> ? h.n : -h.n;   <span class="t-c">// normal facing the ray</span>
+    <span class="t-c">// TODO: update T, pick the new direction d, move the origin o</span>
+    <span class="t-k">break</span>;
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec3</span> o = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.5</span>, <span class="t-n">6.5</span>);
+  <span class="t-t">vec3</span> d = <span class="t-f">cameraRay</span>(fragCoord, o, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>), <span class="t-n">40.0</span>);
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">radiance</span>(o, d), <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>);   <span class="t-c">// light collected so far</span>
+  <span class="t-t">vec3</span> T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);   <span class="t-c">// throughput</span>
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">8</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) {
+      <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+      <span class="t-k">break</span>;
+    }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">vec3</span> n = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span> ? h.n : -h.n;   <span class="t-c">// normal facing the ray</span>
+    <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec3</span> o = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.5</span>, <span class="t-n">6.5</span>);
+  <span class="t-t">vec3</span> d = <span class="t-f">cameraRay</span>(fragCoord, o, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>), <span class="t-n">40.0</span>);
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">radiance</span>(o, d), <span class="t-n">1.0</span>);
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 480 × 270 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div><label class="cb-expo">Exposure <input type="range" min="-3" max="3" step="0.1"></label></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="co-t">Experiments</div><div class="prose"><p>Set the loop to <code>bounce &lt; 2</code>: only paths that reach the sky after one bounce count, and the space between the spheres goes darker. (With <code>bounce &lt; 1</code> the bounced ray is never traced, so every surface is black.) Replace <code>m.color</code> by <code>vec3(0.95)</code> and watch everything brighten, because light now survives many bounces. Replace <code>sky(d)</code> by <code>vec3(1.0)</code>: each point is now lit in proportion to how much open sky it can reach, a look artists call “ambient occlusion”.</p></div></aside><h2 class="b-h" id="s-gpu-path-tracer-33">Materials: gold and glass</h2><div class="b-text prose"><p>Now give the spheres real materials. The big sphere becomes clear glass, the left one gold (roughness 0.25), the small one a polished silver mirror. Metal and glass use tools from lessons 14, 15 and 9, already translated to GLSL in the read-only code. One material at a time: metal first.</p>
+<p><b>Metal</b> uses the GGX <button type="button" class="term" data-k="microfacet">microfacet</button> model: a rough metal is made of tiny tilted mirrors. <code>sampleGGX(n, alpha)</code> picks the tilt of one tiny mirror, its normal <code>h</code>, and the ray reflects about it: <code>wi = reflect(d, h)</code>. Play with one such reflection and watch the numbers the weight is made of.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">One microfacet, one reflection</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 280px;"><canvas></canvas></div><div class="readout">n·v = 0.819 · n·l = 0.515 · n·h = 0.978 · v·h = 0.682<br>D(h) = <b>0.564</b> (how common this tilt is) · G₁(n·l) = 0.997 · G₁(n·v) = 1.000 · F = (1.000, 0.781, 0.342)<br>f = F·D·G₁·G₁ / (4 (n·l)(n·v)) = (0.333, 0.260, 0.114)<br>pdf = D·(n·h) / (4 (v·h)) = 0.202<br>weight = f·(n·l) / pdf = <b>(0.848, 0.662, 0.290)</b><br>short form F·G₁·G₁·(v·h) / ((n·v)(n·h)) = <b>(0.848, 0.662, 0.290)</b>, the same, with no D in it</div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>roughness</span><b>0.25</b></span><input type="range" min="0.05" max="1" step="0.01"></label><label class="ctl-s"><span class="ctl-top"><span>camera angle (°)</span><b>35°</b></span><input type="range" min="0" max="85" step="1"></label><label class="ctl-s"><span class="ctl-top"><span>microfacet tilt (°)</span><b>12°</b></span><input type="range" min="-80" max="80" step="1"></label><button class="btn pri">Sample h like sampleGGX</button></div></div><figcaption>Side view of a rough gold surface. The violet lobe shows how likely each microfacet tilt is (wider for rougher metal). Tilt the microfacet h by hand or sample one. The readout computes f, the pdf and their ratio separately: D appears in both and cancels.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>Set roughness to 0.05 and tilt h by a few degrees: D jumps by orders of magnitude, yet the weight stays near the colour of gold. That is why we sample h from D: the huge and tiny D values cancel instead of turning into noise. Press “Sample h” many times at roughness 0.25 and 0.8 and see how far the samples spread.</p></div></aside><div class="b-text prose"><p>The same thing as a formula. The weight is the BRDF f times the cosine, divided by the pdf of the direction we picked; D sits in both f and the pdf, so it cancels:</p></div><div class="b-math"><div class="formula">weight = f · cos θᵢ / pdf = <span class="hl">F(v·h) · G₁(n·l) · G₁(n·v) · (v·h) / ((n·v)(n·h))</span>
+
+with  f = F·D·G / (4 (n·l)(n·v)),   pdf(l) = D · (n·h) / (4 (v·h))</div><dl class="legend"><dt>n, v, l, h</dt><dd>normal, direction back to the viewer (wo), new direction (wi), microfacet normal</dd><dt>cos θᵢ</dt><dd>cosine between the normal and the new direction: n·l</dd><dt>F</dt><dd><button type="button" class="term" data-k="fresnel effect">Fresnel</button> (Schlick): the metal’s colour seen head-on, rising to white at grazing angles</dd><dt>D</dt><dd>GGX distribution of microfacet normals; cancels between f and pdf</dd><dt>G₁, G</dt><dd>Smith masking: the share of microfacets not hidden by their neighbours, one factor per direction; G = G₁(n·l) · G₁(n·v)</dd><dt>4 (v·h)</dt><dd>turns the density of h into the density of l = reflect(−v, h): a mirror’s reflection turns twice as far as the mirror tilts (lesson 15)</dd></dl><div class="cap">The same weight you derived and coded in lesson 15 as ggxWeight; only the language changes.</div></div><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">Rough gold and a silver mirror</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>The loop already samples a microfacet normal <code>hv</code> for metal and reflects about it. What is missing is the weight. Write <code>ggxWeight(n, wo, hv, alpha, f0)</code>, the number the widget above called “short form”. It is the GLSL twin of the <code>ggxWeight</code> you wrote in lesson 15:</p>
+<ol><li>The new direction is <code>l = reflect(-wo, hv)</code>. Compute <code>n·l</code>, <code>n·v</code>, <code>n·h</code> and <code>v·h</code> (v is <code>wo</code>, h is <code>hv</code>).</li>
+<li>If <code>n·l &lt;= 0</code> or <code>v·h &lt;= 0</code>, return <code>vec3(0.0)</code>: the light is lost and the loop stops.</li>
+<li>Otherwise return <code>F_schlick(f0, v·h) · G1(n·l, alpha) · G1(n·v, alpha) · (v·h) / ((n·v)(n·h))</code>.</li></ol>
+<p>The starter returns the plain metal colour for every microfacet: no Fresnel, no masking, and it does not notice reflections that point into the surface. The small strip in the bottom-left corner of the image is not part of the scene: it shows the value of your function for one fixed case (camera 60° from the normal, microfacet tilted 10° the other way, gold). The checks read that strip, the gold sphere and the sky.</p></div><details class="cb-prelude"><summary>Shader code already written for you (117 lines)</summary><pre class="hl"><span class="t-k">const</span> <span class="t-t">float</span> INF = <span class="t-n">1e30</span>;
+<span class="t-k">const</span> <span class="t-t">float</span> EPS = <span class="t-n">1e-3</span>;
+
+<span class="t-k">struct</span> Hit { <span class="t-t">float</span> t; <span class="t-t">vec3</span> p; <span class="t-t">vec3</span> n; <span class="t-t">int</span> mat; };   <span class="t-c">// n = OUTWARD normal; mat = -1 on a miss</span>
+<span class="t-k">struct</span> Material { <span class="t-t">vec3</span> color; <span class="t-t">int</span> type; <span class="t-t">float</span> rough; <span class="t-t">float</span> ior; };   <span class="t-c">// type: 0 diffuse, 1 metal, 2 glass</span>
+
+<span class="t-t">float</span> <span class="t-f">hitSphere</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d, <span class="t-t">vec3</span> center, <span class="t-t">float</span> radius) {
+  <span class="t-t">vec3</span> oc = o - center;
+  <span class="t-t">float</span> b = <span class="t-f">dot</span>(oc, d);
+  <span class="t-t">float</span> c = <span class="t-f">dot</span>(oc, oc) - radius * radius;
+  <span class="t-t">float</span> h = b * b - c;
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0.0</span>) <span class="t-k">return</span> INF;
+  h = <span class="t-f">sqrt</span>(h);
+  <span class="t-t">float</span> t = -b - h;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : INF;
+}
+
+<span class="t-k">const</span> <span class="t-t">int</span> NSPH = <span class="t-n">4</span>;
+<span class="t-k">const</span> <span class="t-t">vec4</span> SPHERES[NSPH] = <span class="t-t">vec4</span>[NSPH](      <span class="t-c">// xyz = centre, w = radius</span>
+  <span class="t-t">vec4</span>( <span class="t-n">0.0</span>, <span class="t-n">1.0</span>,  <span class="t-n">0.0</span>, <span class="t-n">1.0</span>),
+  <span class="t-t">vec4</span>(-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>,  <span class="t-n">0.6</span>, <span class="t-n">0.7</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">2.1</span>, <span class="t-n">0.6</span>,  <span class="t-n">0.8</span>, <span class="t-n">0.6</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.0</span>, <span class="t-n">0.35</span>));
+
+<span class="t-c">// The floor y = 0 is material 0, sphere i is material i + 1.</span>
+Hit <span class="t-f">intersect</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  Hit h;
+  h.t = INF; h.n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>); h.mat = -<span class="t-n">1</span>;
+  <span class="t-k">if</span> (d.y &lt; <span class="t-n">0.0</span>) { <span class="t-t">float</span> t = -o.y / d.y; <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) { h.t = t; h.mat = <span class="t-n">0</span>; } }
+  <span class="t-k">for</span> (<span class="t-t">int</span> i = <span class="t-n">0</span>; i &lt; NSPH; i++) {
+    <span class="t-t">float</span> t = <span class="t-f">hitSphere</span>(o, d, SPHERES[i].xyz, SPHERES[i].w);
+    <span class="t-k">if</span> (t &lt; h.t) { h.t = t; h.mat = i + <span class="t-n">1</span>; h.n = (o + t * d - SPHERES[i].xyz) / SPHERES[i].w; }
+  }
+  h.p = o + h.t * d;
+  <span class="t-k">return</span> h;
+}
+
+<span class="t-c">// Orthonormal basis around n (Duff et al. 2017): t, b, n are perpendicular unit vectors.</span>
+<span class="t-t">void</span> <span class="t-f">onb</span>(<span class="t-t">vec3</span> n, <span class="t-k">out</span> <span class="t-t">vec3</span> t, <span class="t-k">out</span> <span class="t-t">vec3</span> b) {
+  <span class="t-t">float</span> s = n.z &gt;= <span class="t-n">0.0</span> ? <span class="t-n">1.0</span> : -<span class="t-n">1.0</span>;
+  <span class="t-t">float</span> a = -<span class="t-n">1.0</span> / (s + n.z);
+  <span class="t-t">float</span> c = n.x * n.y * a;
+  t = <span class="t-t">vec3</span>(<span class="t-n">1.0</span> + s * n.x * n.x * a, s * c, -s * n.x);
+  b = <span class="t-t">vec3</span>(c, s + n.y * n.y * a, -n.y);
+}
+
+<span class="t-c">// Cosine-weighted direction around n: pdf = cos(theta) / PI.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleCosine</span>(<span class="t-t">vec3</span> n) {
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> r = <span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2.0</span> * PI * u2;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(r * <span class="t-f">cos</span>(phi) * t + r * <span class="t-f">sin</span>(phi) * b + <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - u1)) * n);
+}
+
+<span class="t-t">vec3</span> <span class="t-f">cameraRay</span>(<span class="t-t">vec2</span> fragCoord, <span class="t-t">vec3</span> pos, <span class="t-t">vec3</span> lookAt, <span class="t-t">float</span> fovDeg) {
+  <span class="t-t">vec3</span> forward = <span class="t-f">normalize</span>(lookAt - pos);
+  <span class="t-t">vec3</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>)));
+  <span class="t-t">vec3</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-t">float</span> tanHalf = <span class="t-f">tan</span>(<span class="t-f">radians</span>(fovDeg) * <span class="t-n">0.5</span>);
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * fragCoord - iResolution.xy) / iResolution.y;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(forward + tanHalf * (p.x * right + p.y * up));
+}
+<span class="t-c">// A bright overcast-ish sky: the only light source for now.</span>
+<span class="t-t">vec3</span> <span class="t-f">sky</span>(<span class="t-t">vec3</span> d) {
+  <span class="t-t">float</span> y = <span class="t-f">max</span>(d.y, <span class="t-n">0.0</span>);
+  <span class="t-k">return</span> <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.62</span>, <span class="t-n">0.58</span>, <span class="t-n">0.52</span>), <span class="t-t">vec3</span>(<span class="t-n">0.16</span>, <span class="t-n">0.28</span>, <span class="t-n">0.6</span>), <span class="t-f">sqrt</span>(y));
+}
+Material <span class="t-f">getMaterial</span>(<span class="t-t">int</span> id, <span class="t-t">vec3</span> p) {
+  Material m;
+  m.type = <span class="t-n">0</span>; m.rough = <span class="t-n">1.0</span>; m.ior = <span class="t-n">1.5</span>;
+  <span class="t-k">if</span> (id == <span class="t-n">0</span>) { <span class="t-t">float</span> k = <span class="t-f">mod</span>(<span class="t-f">floor</span>(p.x) + <span class="t-f">floor</span>(p.z), <span class="t-n">2.0</span>); m.color = <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.6</span>), <span class="t-t">vec3</span>(<span class="t-n">0.38</span>), k); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">1</span>) { m.type = <span class="t-n">2</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>); m.ior = <span class="t-n">1.5</span>; }                 <span class="t-c">// clear glass</span>
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">2</span>) { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>); m.rough = <span class="t-n">0.25</span>; }   <span class="t-c">// gold</span>
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">3</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.75</span>, <span class="t-n">0.1</span>, <span class="t-n">0.08</span>);                                  <span class="t-c">// red matte</span>
+  <span class="t-k">else</span> { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.93</span>); m.rough = <span class="t-n">0.02</span>; }              <span class="t-c">// silver mirror</span>
+  <span class="t-k">return</span> m;
+}
+
+<span class="t-c">// GGX microfacet helpers (lessons 14 and 15). alpha = roughness^2.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleGGX</span>(<span class="t-t">vec3</span> n, <span class="t-t">float</span> alpha) {           <span class="t-c">// a microfacet normal h, pdf(h) = D(h) * (n.h)</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>((<span class="t-n">1.0</span> - u2) / (<span class="t-n">1.0</span> + (a2 - <span class="t-n">1.0</span>) * u2));
+  <span class="t-t">float</span> st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct));
+  <span class="t-t">float</span> phi = <span class="t-n">2.0</span> * PI * u1;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(st * <span class="t-f">cos</span>(phi) * t + st * <span class="t-f">sin</span>(phi) * b + ct * n);
+}
+<span class="t-t">float</span> <span class="t-f">G1</span>(<span class="t-t">float</span> NoX, <span class="t-t">float</span> alpha) {               <span class="t-c">// Smith masking for one direction</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-k">return</span> <span class="t-n">2.0</span> * NoX / (NoX + <span class="t-f">sqrt</span>(a2 + (<span class="t-n">1.0</span> - a2) * NoX * NoX));
+}
+<span class="t-t">vec3</span> <span class="t-f">F_schlick</span>(<span class="t-t">vec3</span> f0, <span class="t-t">float</span> c) { <span class="t-k">return</span> f0 + (<span class="t-n">1.0</span> - f0) * <span class="t-f">pow</span>(<span class="t-f">clamp</span>(<span class="t-n">1.0</span> - c, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-n">5.0</span>); }
+
+<span class="t-c">// Exact Fresnel reflectance of a dielectric. ci = cos of the incoming angle, eta = n_from / n_to.</span>
+<span class="t-t">float</span> <span class="t-f">fresnelDielectric</span>(<span class="t-t">float</span> ci, <span class="t-t">float</span> eta) {
+  <span class="t-t">float</span> s2 = eta * eta * (<span class="t-n">1.0</span> - ci * ci);
+  <span class="t-k">if</span> (s2 &gt;= <span class="t-n">1.0</span>) <span class="t-k">return</span> <span class="t-n">1.0</span>;                    <span class="t-c">// total internal reflection</span>
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>(<span class="t-n">1.0</span> - s2);
+  <span class="t-t">float</span> rs = (eta * ci - ct) / (eta * ci + ct);
+  <span class="t-t">float</span> rp = (ci - eta * ct) / (ci + eta * ct);
+  <span class="t-k">return</span> <span class="t-n">0.5</span> * (rs * rs + rp * rp);
+}
+
+<span class="t-c">// A fixed test case for your ggxWeight, drawn in the strip in the bottom-left corner:</span>
+<span class="t-c">// camera 60 degrees from the normal, microfacet tilted 10 degrees the other way, alpha 0.3, gold.</span>
+<span class="t-t">vec3</span> <span class="t-f">ggxWeight</span>(<span class="t-t">vec3</span> n, <span class="t-t">vec3</span> wo, <span class="t-t">vec3</span> hv, <span class="t-t">float</span> alpha, <span class="t-t">vec3</span> f0);
+<span class="t-t">vec3</span> <span class="t-f">ggxTest</span>() {
+  <span class="t-t">vec3</span> n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>);
+  <span class="t-t">vec3</span> wo = <span class="t-t">vec3</span>(<span class="t-f">sin</span>(<span class="t-f">radians</span>(<span class="t-n">60.0</span>)), <span class="t-f">cos</span>(<span class="t-f">radians</span>(<span class="t-n">60.0</span>)), <span class="t-n">0.0</span>);
+  <span class="t-t">vec3</span> hv = <span class="t-t">vec3</span>(-<span class="t-f">sin</span>(<span class="t-f">radians</span>(<span class="t-n">10.0</span>)), <span class="t-f">cos</span>(<span class="t-f">radians</span>(<span class="t-n">10.0</span>)), <span class="t-n">0.0</span>);
+  <span class="t-k">return</span> <span class="t-f">ggxWeight</span>(n, wo, hv, <span class="t-n">0.3</span>, <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>));
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 990px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div><div>32</div><div>33</div><div>34</div><div>35</div><div>36</div><div>37</div><div>38</div><div>39</div><div>40</div><div>41</div><div>42</div><div>43</div><div>44</div><div>45</div><div>46</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 990px; width: max(100%, 886px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-c">// TODO: the GGX weight for reflecting the direction wo about the microfacet normal hv:</span>
+<span class="t-c">//   l = reflect(-wo, hv); if n·l &lt;= 0 or v·h &lt;= 0 return vec3(0.0) (the light is lost);</span>
+<span class="t-c">//   otherwise return F_schlick(f0, v·h) * G1(n·l, alpha) * G1(n·v, alpha) * (v·h) / ((n·v)(n·h))</span>
+<span class="t-t">vec3</span> <span class="t-f">ggxWeight</span>(<span class="t-t">vec3</span> n, <span class="t-t">vec3</span> wo, <span class="t-t">vec3</span> hv, <span class="t-t">float</span> alpha, <span class="t-t">vec3</span> f0) {
+  <span class="t-k">return</span> f0;                               <span class="t-c">// a plain tinted mirror for now</span>
+}
+
+<span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) { L += T * <span class="t-f">sky</span>(d); <span class="t-k">break</span>; }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;        <span class="t-c">// did we hit the outside?</span>
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n;           <span class="t-c">// normal facing the incoming ray</span>
+    <span class="t-t">vec3</span> wo = -d;                          <span class="t-c">// direction back towards where we came from</span>
+    <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {                     <span class="t-c">// metal: sample a microfacet, weight it with YOUR ggxWeight</span>
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha);
+      <span class="t-t">vec3</span> w = <span class="t-f">ggxWeight</span>(n, wo, hv, alpha, m.color);
+      <span class="t-k">if</span> (w == <span class="t-t">vec3</span>(<span class="t-n">0.0</span>)) <span class="t-k">break</span>;           <span class="t-c">// reflected into the surface: the light is lost</span>
+      T *= w;
+      d = <span class="t-f">reflect</span>(d, hv);
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">2</span>) {              <span class="t-c">// glass: the next exercise (a tinted mirror for now)</span>
+      T *= m.color;
+      d = <span class="t-f">reflect</span>(d, n);
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> {                               <span class="t-c">// diffuse (done)</span>
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      o = h.p + EPS * n;
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-k">if</span> (fragCoord.x &lt; <span class="t-n">48.0</span> &amp;&amp; fragCoord.y &lt; <span class="t-n">16.0</span>) {   <span class="t-c">// the test strip: ggxWeight for one fixed case</span>
+    fragColor = <span class="t-t">vec4</span>(<span class="t-f">ggxTest</span>(), <span class="t-n">1.0</span>);
+    <span class="t-k">return</span>;
+  }
+  <span class="t-t">vec3</span> o = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.5</span>, <span class="t-n">6.5</span>);
+  <span class="t-t">vec3</span> d = <span class="t-f">cameraRay</span>(fragCoord, o, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>), <span class="t-n">40.0</span>);
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">radiance</span>(o, d), <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) { L += T * <span class="t-f">sky</span>(d); <span class="t-k">break</span>; }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;        <span class="t-c">// did we hit the outside?</span>
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n;           <span class="t-c">// normal facing the incoming ray</span>
+    <span class="t-t">vec3</span> wo = -d;                          <span class="t-c">// direction back towards where we came from</span>
+    <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {                     <span class="t-c">// metal: sample a microfacet, weight it with YOUR ggxWeight</span>
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha);
+      <span class="t-t">vec3</span> w = <span class="t-f">ggxWeight</span>(n, wo, hv, alpha, m.color);
+      <span class="t-k">if</span> (w == <span class="t-t">vec3</span>(<span class="t-n">0.0</span>)) <span class="t-k">break</span>;           <span class="t-c">// reflected into the surface: the light is lost</span>
+      T *= w;
+      d = <span class="t-f">reflect</span>(d, hv);
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">2</span>) {              <span class="t-c">// glass: the next exercise (a tinted mirror for now)</span>
+      T *= m.color;
+      d = <span class="t-f">reflect</span>(d, n);
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> {                               <span class="t-c">// diffuse (done)</span>
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      o = h.p + EPS * n;
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-k">if</span> (fragCoord.x &lt; <span class="t-n">48.0</span> &amp;&amp; fragCoord.y &lt; <span class="t-n">16.0</span>) {   <span class="t-c">// the test strip: ggxWeight for one fixed case</span>
+    fragColor = <span class="t-t">vec4</span>(<span class="t-f">ggxTest</span>(), <span class="t-n">1.0</span>);
+    <span class="t-k">return</span>;
+  }
+  <span class="t-t">vec3</span> o = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.5</span>, <span class="t-n">6.5</span>);
+  <span class="t-t">vec3</span> d = <span class="t-f">cameraRay</span>(fragCoord, o, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>), <span class="t-n">40.0</span>);
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">radiance</span>(o, d), <span class="t-n">1.0</span>);
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 480 × 270 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div><label class="cb-expo">Exposure <input type="range" min="-3" max="3" step="0.1"></label></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><div class="b-text prose"><p><b>Glass</b> splits light into a reflected part and a refracted part. The reflected share F comes from the exact Fresnel equations (lesson 9). A loop cannot follow both rays, so it flips a weighted coin. Try it before reading the rule.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Reflect or refract: a weighted coin</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 280px;"><canvas></canvas></div><div class="readout">eta = 0.667 · cos θ = 0.766 · F = fresnelDielectric(0.766, 0.667) = <b>0.046</b><br>Press “Fire 100 paths”.<br>Each path that reflects carries share F of the light and was chosen with probability F: weight F / F = 1. Same for refraction. So T does not change.</div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>angle to the normal (°)</span><b>40°</b></span><input type="range" min="0" max="89" step="1"></label><label class="ctl-c"><span>the ray</span><select><option value="enter">enters the glass (eta = 1/1.5)</option><option value="leave">leaves the glass (eta = 1.5)</option></select></label><button class="btn pri">Fire 100 paths</button><button class="btn">Reset</button></div></div><figcaption>A ray hits a flat piece of glass. The thickness of each outgoing ray shows its share of the light. Fire paths: each one picks one side at random, with the Fresnel share as its probability. Change the angle and whether the ray enters or leaves the glass.</figcaption></figure><div class="b-text prose"><p>So the rule is: reflect with probability F, refract with probability 1 − F. Since the probability of each choice equals its share of the light, the weight is 1 and <code>T</code> does not change. The index ratio <code>eta</code> is 1/1.5 entering the glass and 1.5 leaving it. When a ray inside the glass meets the surface more than about 42° away from the normal (the <button type="button" class="term" data-k="critical angle">critical angle</button> of lesson 9), nothing refracts at all (you saw F = 1): GLSL’s built-in <code>refract</code> then returns <code>vec3(0.0)</code>, and you treat that as a reflection.</p></div><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">A glass ball</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Your metal is in place. Replace the glass branch (the last <code>else</code>), which is still a tinted mirror:</p>
+<ol><li><code>eta = front ? 1.0 / m.ior : m.ior</code> and <code>F = fresnelDielectric(dot(wo, n), eta)</code>.</li>
+<li>Compute <code>wt = refract(d, n, eta)</code>.</li>
+<li>With probability F, or when <code>wt</code> has zero length, reflect: <code>d = reflect(d, n)</code>, origin <code>h.p + EPS * n</code>. Otherwise <code>d = wt</code> and origin <code>h.p - EPS * n</code>, on the other side of the surface.</li></ol>
+<p>The checks look at the lower half of the glass ball, the gold sphere and the sky.</p></div><details class="cb-prelude"><summary>Shader code already written for you (107 lines)</summary><pre class="hl"><span class="t-k">const</span> <span class="t-t">float</span> INF = <span class="t-n">1e30</span>;
+<span class="t-k">const</span> <span class="t-t">float</span> EPS = <span class="t-n">1e-3</span>;
+
+<span class="t-k">struct</span> Hit { <span class="t-t">float</span> t; <span class="t-t">vec3</span> p; <span class="t-t">vec3</span> n; <span class="t-t">int</span> mat; };   <span class="t-c">// n = OUTWARD normal; mat = -1 on a miss</span>
+<span class="t-k">struct</span> Material { <span class="t-t">vec3</span> color; <span class="t-t">int</span> type; <span class="t-t">float</span> rough; <span class="t-t">float</span> ior; };   <span class="t-c">// type: 0 diffuse, 1 metal, 2 glass</span>
+
+<span class="t-t">float</span> <span class="t-f">hitSphere</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d, <span class="t-t">vec3</span> center, <span class="t-t">float</span> radius) {
+  <span class="t-t">vec3</span> oc = o - center;
+  <span class="t-t">float</span> b = <span class="t-f">dot</span>(oc, d);
+  <span class="t-t">float</span> c = <span class="t-f">dot</span>(oc, oc) - radius * radius;
+  <span class="t-t">float</span> h = b * b - c;
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0.0</span>) <span class="t-k">return</span> INF;
+  h = <span class="t-f">sqrt</span>(h);
+  <span class="t-t">float</span> t = -b - h;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : INF;
+}
+
+<span class="t-k">const</span> <span class="t-t">int</span> NSPH = <span class="t-n">4</span>;
+<span class="t-k">const</span> <span class="t-t">vec4</span> SPHERES[NSPH] = <span class="t-t">vec4</span>[NSPH](      <span class="t-c">// xyz = centre, w = radius</span>
+  <span class="t-t">vec4</span>( <span class="t-n">0.0</span>, <span class="t-n">1.0</span>,  <span class="t-n">0.0</span>, <span class="t-n">1.0</span>),
+  <span class="t-t">vec4</span>(-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>,  <span class="t-n">0.6</span>, <span class="t-n">0.7</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">2.1</span>, <span class="t-n">0.6</span>,  <span class="t-n">0.8</span>, <span class="t-n">0.6</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.0</span>, <span class="t-n">0.35</span>));
+
+<span class="t-c">// The floor y = 0 is material 0, sphere i is material i + 1.</span>
+Hit <span class="t-f">intersect</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  Hit h;
+  h.t = INF; h.n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>); h.mat = -<span class="t-n">1</span>;
+  <span class="t-k">if</span> (d.y &lt; <span class="t-n">0.0</span>) { <span class="t-t">float</span> t = -o.y / d.y; <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) { h.t = t; h.mat = <span class="t-n">0</span>; } }
+  <span class="t-k">for</span> (<span class="t-t">int</span> i = <span class="t-n">0</span>; i &lt; NSPH; i++) {
+    <span class="t-t">float</span> t = <span class="t-f">hitSphere</span>(o, d, SPHERES[i].xyz, SPHERES[i].w);
+    <span class="t-k">if</span> (t &lt; h.t) { h.t = t; h.mat = i + <span class="t-n">1</span>; h.n = (o + t * d - SPHERES[i].xyz) / SPHERES[i].w; }
+  }
+  h.p = o + h.t * d;
+  <span class="t-k">return</span> h;
+}
+
+<span class="t-c">// Orthonormal basis around n (Duff et al. 2017): t, b, n are perpendicular unit vectors.</span>
+<span class="t-t">void</span> <span class="t-f">onb</span>(<span class="t-t">vec3</span> n, <span class="t-k">out</span> <span class="t-t">vec3</span> t, <span class="t-k">out</span> <span class="t-t">vec3</span> b) {
+  <span class="t-t">float</span> s = n.z &gt;= <span class="t-n">0.0</span> ? <span class="t-n">1.0</span> : -<span class="t-n">1.0</span>;
+  <span class="t-t">float</span> a = -<span class="t-n">1.0</span> / (s + n.z);
+  <span class="t-t">float</span> c = n.x * n.y * a;
+  t = <span class="t-t">vec3</span>(<span class="t-n">1.0</span> + s * n.x * n.x * a, s * c, -s * n.x);
+  b = <span class="t-t">vec3</span>(c, s + n.y * n.y * a, -n.y);
+}
+
+<span class="t-c">// Cosine-weighted direction around n: pdf = cos(theta) / PI.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleCosine</span>(<span class="t-t">vec3</span> n) {
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> r = <span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2.0</span> * PI * u2;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(r * <span class="t-f">cos</span>(phi) * t + r * <span class="t-f">sin</span>(phi) * b + <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - u1)) * n);
+}
+
+<span class="t-t">vec3</span> <span class="t-f">cameraRay</span>(<span class="t-t">vec2</span> fragCoord, <span class="t-t">vec3</span> pos, <span class="t-t">vec3</span> lookAt, <span class="t-t">float</span> fovDeg) {
+  <span class="t-t">vec3</span> forward = <span class="t-f">normalize</span>(lookAt - pos);
+  <span class="t-t">vec3</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>)));
+  <span class="t-t">vec3</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-t">float</span> tanHalf = <span class="t-f">tan</span>(<span class="t-f">radians</span>(fovDeg) * <span class="t-n">0.5</span>);
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * fragCoord - iResolution.xy) / iResolution.y;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(forward + tanHalf * (p.x * right + p.y * up));
+}
+<span class="t-c">// A bright overcast-ish sky: the only light source for now.</span>
+<span class="t-t">vec3</span> <span class="t-f">sky</span>(<span class="t-t">vec3</span> d) {
+  <span class="t-t">float</span> y = <span class="t-f">max</span>(d.y, <span class="t-n">0.0</span>);
+  <span class="t-k">return</span> <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.62</span>, <span class="t-n">0.58</span>, <span class="t-n">0.52</span>), <span class="t-t">vec3</span>(<span class="t-n">0.16</span>, <span class="t-n">0.28</span>, <span class="t-n">0.6</span>), <span class="t-f">sqrt</span>(y));
+}
+Material <span class="t-f">getMaterial</span>(<span class="t-t">int</span> id, <span class="t-t">vec3</span> p) {
+  Material m;
+  m.type = <span class="t-n">0</span>; m.rough = <span class="t-n">1.0</span>; m.ior = <span class="t-n">1.5</span>;
+  <span class="t-k">if</span> (id == <span class="t-n">0</span>) { <span class="t-t">float</span> k = <span class="t-f">mod</span>(<span class="t-f">floor</span>(p.x) + <span class="t-f">floor</span>(p.z), <span class="t-n">2.0</span>); m.color = <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.6</span>), <span class="t-t">vec3</span>(<span class="t-n">0.38</span>), k); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">1</span>) { m.type = <span class="t-n">2</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>); m.ior = <span class="t-n">1.5</span>; }                 <span class="t-c">// clear glass</span>
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">2</span>) { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>); m.rough = <span class="t-n">0.25</span>; }   <span class="t-c">// gold</span>
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">3</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.75</span>, <span class="t-n">0.1</span>, <span class="t-n">0.08</span>);                                  <span class="t-c">// red matte</span>
+  <span class="t-k">else</span> { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.93</span>); m.rough = <span class="t-n">0.02</span>; }              <span class="t-c">// silver mirror</span>
+  <span class="t-k">return</span> m;
+}
+
+<span class="t-c">// GGX microfacet helpers (lessons 14 and 15). alpha = roughness^2.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleGGX</span>(<span class="t-t">vec3</span> n, <span class="t-t">float</span> alpha) {           <span class="t-c">// a microfacet normal h, pdf(h) = D(h) * (n.h)</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>((<span class="t-n">1.0</span> - u2) / (<span class="t-n">1.0</span> + (a2 - <span class="t-n">1.0</span>) * u2));
+  <span class="t-t">float</span> st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct));
+  <span class="t-t">float</span> phi = <span class="t-n">2.0</span> * PI * u1;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(st * <span class="t-f">cos</span>(phi) * t + st * <span class="t-f">sin</span>(phi) * b + ct * n);
+}
+<span class="t-t">float</span> <span class="t-f">G1</span>(<span class="t-t">float</span> NoX, <span class="t-t">float</span> alpha) {               <span class="t-c">// Smith masking for one direction</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-k">return</span> <span class="t-n">2.0</span> * NoX / (NoX + <span class="t-f">sqrt</span>(a2 + (<span class="t-n">1.0</span> - a2) * NoX * NoX));
+}
+<span class="t-t">vec3</span> <span class="t-f">F_schlick</span>(<span class="t-t">vec3</span> f0, <span class="t-t">float</span> c) { <span class="t-k">return</span> f0 + (<span class="t-n">1.0</span> - f0) * <span class="t-f">pow</span>(<span class="t-f">clamp</span>(<span class="t-n">1.0</span> - c, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-n">5.0</span>); }
+
+<span class="t-c">// Exact Fresnel reflectance of a dielectric. ci = cos of the incoming angle, eta = n_from / n_to.</span>
+<span class="t-t">float</span> <span class="t-f">fresnelDielectric</span>(<span class="t-t">float</span> ci, <span class="t-t">float</span> eta) {
+  <span class="t-t">float</span> s2 = eta * eta * (<span class="t-n">1.0</span> - ci * ci);
+  <span class="t-k">if</span> (s2 &gt;= <span class="t-n">1.0</span>) <span class="t-k">return</span> <span class="t-n">1.0</span>;                    <span class="t-c">// total internal reflection</span>
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>(<span class="t-n">1.0</span> - s2);
+  <span class="t-t">float</span> rs = (eta * ci - ct) / (eta * ci + ct);
+  <span class="t-t">float</span> rp = (ci - eta * ct) / (ci + eta * ct);
+  <span class="t-k">return</span> <span class="t-n">0.5</span> * (rs * rs + rp * rp);
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 822px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div><div>32</div><div>33</div><div>34</div><div>35</div><div>36</div><div>37</div><div>38</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 822px; width: max(100%, 829px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) { L += T * <span class="t-f">sky</span>(d); <span class="t-k">break</span>; }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;        <span class="t-c">// did we hit the outside?</span>
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n;           <span class="t-c">// normal facing the incoming ray</span>
+    <span class="t-t">vec3</span> wo = -d;                          <span class="t-c">// direction back towards where we came from</span>
+    <span class="t-k">if</span> (m.type == <span class="t-n">0</span>) {                     <span class="t-c">// diffuse (done)</span>
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {              <span class="t-c">// metal (done)</span>
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha);
+      <span class="t-t">vec3</span> wi = <span class="t-f">reflect</span>(d, hv);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo), NoH = <span class="t-f">dot</span>(n, hv), VoH = <span class="t-f">dot</span>(wo, hv);
+      <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0.0</span> || VoH &lt;= <span class="t-n">0.0</span>) <span class="t-k">break</span>;
+      T *= <span class="t-f">F_schlick</span>(m.color, VoH) * <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) * VoH / (NoV * NoH);
+      d = wi;
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> {                               <span class="t-c">// glass</span>
+      <span class="t-c">// TODO: eta = front ? 1/ior : ior; F = fresnelDielectric(dot(wo, n), eta)</span>
+      <span class="t-c">//   with probability F reflect, otherwise refract(d, n, eta) and step THROUGH the surface</span>
+      T *= m.color;
+      d = <span class="t-f">reflect</span>(d, n);
+      o = h.p + EPS * n;
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec3</span> o = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.5</span>, <span class="t-n">6.5</span>);
+  <span class="t-t">vec3</span> d = <span class="t-f">cameraRay</span>(fragCoord, o, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>), <span class="t-n">40.0</span>);
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">radiance</span>(o, d), <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) { L += T * <span class="t-f">sky</span>(d); <span class="t-k">break</span>; }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;        <span class="t-c">// did we hit the outside?</span>
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n;           <span class="t-c">// normal facing the incoming ray</span>
+    <span class="t-t">vec3</span> wo = -d;                          <span class="t-c">// direction back towards where we came from</span>
+    <span class="t-k">if</span> (m.type == <span class="t-n">0</span>) {                     <span class="t-c">// diffuse (done)</span>
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {              <span class="t-c">// metal (done)</span>
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha);
+      <span class="t-t">vec3</span> wi = <span class="t-f">reflect</span>(d, hv);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo), NoH = <span class="t-f">dot</span>(n, hv), VoH = <span class="t-f">dot</span>(wo, hv);
+      <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0.0</span> || VoH &lt;= <span class="t-n">0.0</span>) <span class="t-k">break</span>;
+      T *= <span class="t-f">F_schlick</span>(m.color, VoH) * <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) * VoH / (NoV * NoH);
+      d = wi;
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> {                               <span class="t-c">// glass</span>
+      <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec3</span> o = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.5</span>, <span class="t-n">6.5</span>);
+  <span class="t-t">vec3</span> d = <span class="t-f">cameraRay</span>(fragCoord, o, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>), <span class="t-n">40.0</span>);
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">radiance</span>(o, d), <span class="t-n">1.0</span>);
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 480 × 270 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div><label class="cb-expo">Exposure <input type="range" min="-3" max="3" step="0.1"></label></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-intuition"><div class="co-k">Intuition</div><div class="co-t">What to look for</div><div class="prose"><p>The glass ball turns the world upside down (it is a strong lens) and casts almost no shadow: the sky’s light passes through it and lands on the floor behind. Under this soft sky that light is spread out; once the sun arrives in the last exercise, the ball will focus it into a small bright <button type="button" class="term" data-k="caustic">caustic</button>. The silver ball is a crisp mirror; the gold one blurs, because roughness 0.25 spreads the microfacets. Notice the Fresnel effect on the glass: its edges reflect much more than its centre.</p></div></aside><h2 class="b-h" id="s-gpu-path-tracer-45">Steering the camera with iMouse</h2><div class="b-text prose"><p>A still image is nice; flying around it is better. <code>iMouse.xy</code> holds the position of the pointer while you drag on the image (in pixels, origin bottom-left), and it stays (0, 0) until the first drag. We map it to two angles of an <b>orbit camera</b>: yaw (around the vertical axis) and pitch (up and down), always looking at the same target point. Drag on the small image below as if it were the render, and watch where the camera goes.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Where a drag puts the camera</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 300px;"><canvas style="touch-action: none;"></canvas></div><div class="readout">no drag yet: default yaw = <b>0.50</b> rad, pitch = <b>0.25</b> rad<br>pos = target + 7·(sin(yaw)·cos(pitch), sin(pitch), cos(yaw)·cos(pitch)) = (0, 0.7, 0.5) + 7·(0.46, 0.25, 0.85) = <b>(3.25, 2.43, 6.45)</b></div><div class="ctl"><button class="btn">Forget the drag (iMouse = 0, 0)</button></div></div><figcaption>Left: the 480 × 270 image; drag the dot as you would drag the render. Middle: the scene from above, so you see yaw. Right: the scene from the side, so you see pitch. The camera always stays 7 units from the target and looks at it.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>Drag the dot from the left edge to the right edge: yaw runs from −180° to +180°, a full circle around the target. Drag it from bottom to top: pitch goes from almost level (0.05 rad) to steep (1.35 rad, about 77°). The middle of the image gives yaw 0: the camera sits on the +z side.</p></div></aside><div class="b-math"><div class="formula">pos = target + dist · ( sin(yaw)·cos(pitch),  sin(pitch),  cos(yaw)·cos(pitch) )
+yaw = 2π · iMouse.x / W − π,     pitch = 0.05 + 1.3 · iMouse.y / H</div><dl class="legend"><dt>target</dt><dd>the point the camera always looks at, (0, 0.7, 0.5)</dd><dt>dist</dt><dd>distance from the target, 7</dd><dt>yaw</dt><dd>angle around the y axis: 0 puts the camera on the +z side</dd><dt>pitch</dt><dd>angle above the floor plane (radians)</dd><dt>W, H</dt><dd>image width and height, iResolution.xy</dd></dl><div class="cap">Read it in two steps. Pitch splits the distance: sin(pitch) of it goes up (y) and cos(pitch) of it stays along the floor. Yaw then turns the floor part around the vertical axis: sin(yaw) of it goes to x, cos(yaw) of it to z. So the camera lives on a sphere of radius dist around the target (“spherical coordinates”). Your demo uses exactly this formula in its camBasis() function, in JavaScript.</div></div><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">An orbit camera</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Your material path tracer is now in the read-only code. Write <code>mainImage</code> with an orbit camera:</p>
+<ol><li>Start with the default view <code>yaw = 0.5</code>, <code>pitch = 0.25</code>.</li>
+<li>If the image has been dragged (<code>iMouse.x &gt; 0.0 || iMouse.y &gt; 0.0</code>), compute yaw and pitch from <code>iMouse</code> with the formulas above.</li>
+<li>Compute the camera position on the sphere around <code>target</code>, then <code>cameraRay(fragCoord, o, target, 40.0)</code>.</li></ol>
+<p>Then drag on the image: every move restarts the average. The checks look at the default view.</p></div><details class="cb-prelude"><summary>Shader code already written for you (145 lines)</summary><pre class="hl"><span class="t-k">const</span> <span class="t-t">float</span> INF = <span class="t-n">1e30</span>;
+<span class="t-k">const</span> <span class="t-t">float</span> EPS = <span class="t-n">1e-3</span>;
+
+<span class="t-k">struct</span> Hit { <span class="t-t">float</span> t; <span class="t-t">vec3</span> p; <span class="t-t">vec3</span> n; <span class="t-t">int</span> mat; };   <span class="t-c">// n = OUTWARD normal; mat = -1 on a miss</span>
+<span class="t-k">struct</span> Material { <span class="t-t">vec3</span> color; <span class="t-t">int</span> type; <span class="t-t">float</span> rough; <span class="t-t">float</span> ior; };   <span class="t-c">// type: 0 diffuse, 1 metal, 2 glass</span>
+
+<span class="t-t">float</span> <span class="t-f">hitSphere</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d, <span class="t-t">vec3</span> center, <span class="t-t">float</span> radius) {
+  <span class="t-t">vec3</span> oc = o - center;
+  <span class="t-t">float</span> b = <span class="t-f">dot</span>(oc, d);
+  <span class="t-t">float</span> c = <span class="t-f">dot</span>(oc, oc) - radius * radius;
+  <span class="t-t">float</span> h = b * b - c;
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0.0</span>) <span class="t-k">return</span> INF;
+  h = <span class="t-f">sqrt</span>(h);
+  <span class="t-t">float</span> t = -b - h;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : INF;
+}
+
+<span class="t-k">const</span> <span class="t-t">int</span> NSPH = <span class="t-n">4</span>;
+<span class="t-k">const</span> <span class="t-t">vec4</span> SPHERES[NSPH] = <span class="t-t">vec4</span>[NSPH](      <span class="t-c">// xyz = centre, w = radius</span>
+  <span class="t-t">vec4</span>( <span class="t-n">0.0</span>, <span class="t-n">1.0</span>,  <span class="t-n">0.0</span>, <span class="t-n">1.0</span>),
+  <span class="t-t">vec4</span>(-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>,  <span class="t-n">0.6</span>, <span class="t-n">0.7</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">2.1</span>, <span class="t-n">0.6</span>,  <span class="t-n">0.8</span>, <span class="t-n">0.6</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.0</span>, <span class="t-n">0.35</span>));
+
+<span class="t-c">// The floor y = 0 is material 0, sphere i is material i + 1.</span>
+Hit <span class="t-f">intersect</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  Hit h;
+  h.t = INF; h.n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>); h.mat = -<span class="t-n">1</span>;
+  <span class="t-k">if</span> (d.y &lt; <span class="t-n">0.0</span>) { <span class="t-t">float</span> t = -o.y / d.y; <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) { h.t = t; h.mat = <span class="t-n">0</span>; } }
+  <span class="t-k">for</span> (<span class="t-t">int</span> i = <span class="t-n">0</span>; i &lt; NSPH; i++) {
+    <span class="t-t">float</span> t = <span class="t-f">hitSphere</span>(o, d, SPHERES[i].xyz, SPHERES[i].w);
+    <span class="t-k">if</span> (t &lt; h.t) { h.t = t; h.mat = i + <span class="t-n">1</span>; h.n = (o + t * d - SPHERES[i].xyz) / SPHERES[i].w; }
+  }
+  h.p = o + h.t * d;
+  <span class="t-k">return</span> h;
+}
+
+<span class="t-c">// Orthonormal basis around n (Duff et al. 2017): t, b, n are perpendicular unit vectors.</span>
+<span class="t-t">void</span> <span class="t-f">onb</span>(<span class="t-t">vec3</span> n, <span class="t-k">out</span> <span class="t-t">vec3</span> t, <span class="t-k">out</span> <span class="t-t">vec3</span> b) {
+  <span class="t-t">float</span> s = n.z &gt;= <span class="t-n">0.0</span> ? <span class="t-n">1.0</span> : -<span class="t-n">1.0</span>;
+  <span class="t-t">float</span> a = -<span class="t-n">1.0</span> / (s + n.z);
+  <span class="t-t">float</span> c = n.x * n.y * a;
+  t = <span class="t-t">vec3</span>(<span class="t-n">1.0</span> + s * n.x * n.x * a, s * c, -s * n.x);
+  b = <span class="t-t">vec3</span>(c, s + n.y * n.y * a, -n.y);
+}
+
+<span class="t-c">// Cosine-weighted direction around n: pdf = cos(theta) / PI.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleCosine</span>(<span class="t-t">vec3</span> n) {
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> r = <span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2.0</span> * PI * u2;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(r * <span class="t-f">cos</span>(phi) * t + r * <span class="t-f">sin</span>(phi) * b + <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - u1)) * n);
+}
+
+<span class="t-t">vec3</span> <span class="t-f">cameraRay</span>(<span class="t-t">vec2</span> fragCoord, <span class="t-t">vec3</span> pos, <span class="t-t">vec3</span> lookAt, <span class="t-t">float</span> fovDeg) {
+  <span class="t-t">vec3</span> forward = <span class="t-f">normalize</span>(lookAt - pos);
+  <span class="t-t">vec3</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>)));
+  <span class="t-t">vec3</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-t">float</span> tanHalf = <span class="t-f">tan</span>(<span class="t-f">radians</span>(fovDeg) * <span class="t-n">0.5</span>);
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * fragCoord - iResolution.xy) / iResolution.y;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(forward + tanHalf * (p.x * right + p.y * up));
+}
+<span class="t-c">// A bright overcast-ish sky: the only light source for now.</span>
+<span class="t-t">vec3</span> <span class="t-f">sky</span>(<span class="t-t">vec3</span> d) {
+  <span class="t-t">float</span> y = <span class="t-f">max</span>(d.y, <span class="t-n">0.0</span>);
+  <span class="t-k">return</span> <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.62</span>, <span class="t-n">0.58</span>, <span class="t-n">0.52</span>), <span class="t-t">vec3</span>(<span class="t-n">0.16</span>, <span class="t-n">0.28</span>, <span class="t-n">0.6</span>), <span class="t-f">sqrt</span>(y));
+}
+Material <span class="t-f">getMaterial</span>(<span class="t-t">int</span> id, <span class="t-t">vec3</span> p) {
+  Material m;
+  m.type = <span class="t-n">0</span>; m.rough = <span class="t-n">1.0</span>; m.ior = <span class="t-n">1.5</span>;
+  <span class="t-k">if</span> (id == <span class="t-n">0</span>) { <span class="t-t">float</span> k = <span class="t-f">mod</span>(<span class="t-f">floor</span>(p.x) + <span class="t-f">floor</span>(p.z), <span class="t-n">2.0</span>); m.color = <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.6</span>), <span class="t-t">vec3</span>(<span class="t-n">0.38</span>), k); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">1</span>) { m.type = <span class="t-n">2</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>); m.ior = <span class="t-n">1.5</span>; }                 <span class="t-c">// clear glass</span>
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">2</span>) { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>); m.rough = <span class="t-n">0.25</span>; }   <span class="t-c">// gold</span>
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">3</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.75</span>, <span class="t-n">0.1</span>, <span class="t-n">0.08</span>);                                  <span class="t-c">// red matte</span>
+  <span class="t-k">else</span> { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.93</span>); m.rough = <span class="t-n">0.02</span>; }              <span class="t-c">// silver mirror</span>
+  <span class="t-k">return</span> m;
+}
+
+<span class="t-c">// GGX microfacet helpers (lessons 14 and 15). alpha = roughness^2.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleGGX</span>(<span class="t-t">vec3</span> n, <span class="t-t">float</span> alpha) {           <span class="t-c">// a microfacet normal h, pdf(h) = D(h) * (n.h)</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>((<span class="t-n">1.0</span> - u2) / (<span class="t-n">1.0</span> + (a2 - <span class="t-n">1.0</span>) * u2));
+  <span class="t-t">float</span> st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct));
+  <span class="t-t">float</span> phi = <span class="t-n">2.0</span> * PI * u1;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(st * <span class="t-f">cos</span>(phi) * t + st * <span class="t-f">sin</span>(phi) * b + ct * n);
+}
+<span class="t-t">float</span> <span class="t-f">G1</span>(<span class="t-t">float</span> NoX, <span class="t-t">float</span> alpha) {               <span class="t-c">// Smith masking for one direction</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-k">return</span> <span class="t-n">2.0</span> * NoX / (NoX + <span class="t-f">sqrt</span>(a2 + (<span class="t-n">1.0</span> - a2) * NoX * NoX));
+}
+<span class="t-t">vec3</span> <span class="t-f">F_schlick</span>(<span class="t-t">vec3</span> f0, <span class="t-t">float</span> c) { <span class="t-k">return</span> f0 + (<span class="t-n">1.0</span> - f0) * <span class="t-f">pow</span>(<span class="t-f">clamp</span>(<span class="t-n">1.0</span> - c, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-n">5.0</span>); }
+
+<span class="t-c">// Exact Fresnel reflectance of a dielectric. ci = cos of the incoming angle, eta = n_from / n_to.</span>
+<span class="t-t">float</span> <span class="t-f">fresnelDielectric</span>(<span class="t-t">float</span> ci, <span class="t-t">float</span> eta) {
+  <span class="t-t">float</span> s2 = eta * eta * (<span class="t-n">1.0</span> - ci * ci);
+  <span class="t-k">if</span> (s2 &gt;= <span class="t-n">1.0</span>) <span class="t-k">return</span> <span class="t-n">1.0</span>;                    <span class="t-c">// total internal reflection</span>
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>(<span class="t-n">1.0</span> - s2);
+  <span class="t-t">float</span> rs = (eta * ci - ct) / (eta * ci + ct);
+  <span class="t-t">float</span> rp = (ci - eta * ct) / (ci + eta * ct);
+  <span class="t-k">return</span> <span class="t-n">0.5</span> * (rs * rs + rp * rp);
+}
+
+<span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) { L += T * <span class="t-f">sky</span>(d); <span class="t-k">break</span>; }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;        <span class="t-c">// did we hit the outside?</span>
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n;           <span class="t-c">// normal facing the incoming ray</span>
+    <span class="t-t">vec3</span> wo = -d;                          <span class="t-c">// direction back towards where we came from</span>
+    <span class="t-k">if</span> (m.type == <span class="t-n">0</span>) {                     <span class="t-c">// diffuse</span>
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {              <span class="t-c">// metal: GGX reflection</span>
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha);
+      <span class="t-t">vec3</span> wi = <span class="t-f">reflect</span>(d, hv);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo), NoH = <span class="t-f">dot</span>(n, hv), VoH = <span class="t-f">dot</span>(wo, hv);
+      <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0.0</span> || VoH &lt;= <span class="t-n">0.0</span>) <span class="t-k">break</span>; <span class="t-c">// reflected into the surface: the light is lost</span>
+      T *= <span class="t-f">F_schlick</span>(m.color, VoH) * <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) * VoH / (NoV * NoH);
+      d = wi;
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> {                               <span class="t-c">// glass: reflect OR refract, chosen by Fresnel</span>
+      <span class="t-t">float</span> eta = front ? <span class="t-n">1.0</span> / m.ior : m.ior;
+      <span class="t-t">float</span> F = <span class="t-f">fresnelDielectric</span>(<span class="t-f">dot</span>(wo, n), eta);
+      <span class="t-t">vec3</span> wt = <span class="t-f">refract</span>(d, n, eta);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &lt; F || <span class="t-f">dot</span>(wt, wt) == <span class="t-n">0.0</span>) {
+        d = <span class="t-f">reflect</span>(d, n);
+        o = h.p + EPS * n;
+      } <span class="t-k">else</span> {
+        d = wt;
+        o = h.p - EPS * n;                 <span class="t-c">// continue on the other side of the surface</span>
+      }
+    }
+  }
+  <span class="t-k">return</span> L;
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 192px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 192px; width: max(100%, 967px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec3</span> target = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>);
+  <span class="t-t">float</span> dist = <span class="t-n">7.0</span>;
+  <span class="t-t">float</span> yaw = <span class="t-n">0.0</span>, pitch = <span class="t-n">0.15</span>;   <span class="t-c">// TODO: default yaw 0.5, pitch 0.25; take them from iMouse after a drag</span>
+  <span class="t-t">vec3</span> o = target + <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">7.0</span>);   <span class="t-c">// TODO: the point on the sphere of radius dist given by yaw and pitch</span>
+  <span class="t-t">vec3</span> d = <span class="t-f">cameraRay</span>(fragCoord, o, target, <span class="t-n">40.0</span>);
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">radiance</span>(o, d), <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec3</span> target = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>);
+  <span class="t-t">float</span> dist = <span class="t-n">7.0</span>;
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+  <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+  <span class="t-t">vec3</span> d = <span class="t-f">cameraRay</span>(fragCoord, o, target, <span class="t-n">40.0</span>);
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">radiance</span>(o, d), <span class="t-n">1.0</span>);
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 480 × 270 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div><label class="cb-expo">Exposure <input type="range" min="-3" max="3" step="0.1"></label></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (2 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><h2 class="b-h" id="s-gpu-path-tracer-51">The sun: next event estimation and MIS</h2><div class="b-text prose"><p>So far the sky was big and gentle, so random bounces found it easily. Now add the sun: a disc of angular radius 0.035 radians (4° across; the real sun is 0.53°), but thousands of times brighter than the sky. From the floor, a cosine-sampled bounce flies into it about once in 1,400 tries (lesson 16’s sin²δ · cos θ, with δ = 0.035 and the sun 35° above the horizon). Most samples of a sunlit floor would miss it entirely and a few would hit it with enormous values: the image would be a field of <button type="button" class="term" data-k="firefly">fireflies</button>.</p>
+<p>Lesson 16’s cure works unchanged on the GPU. At every diffuse hit, <button type="button" class="term" data-k="next event estimation">next event estimation</button> sends one shadow ray towards a random point on the sun disc (<code>sampleCone</code>) and, if nothing blocks it, adds the sun’s contribution directly. When a bounced ray happens to fly into the sun anyway, <button type="button" class="term" data-k="multiple importance sampling">multiple importance sampling</button> decides how much each of the two strategies is trusted, so the sun is never counted twice.</p>
+<p>The trust is decided by comparing two probability densities for the same direction: how likely the shadow-ray sampler (aiming at the sun) is to pick it, and how likely the cosine bounce is to pick it. Change the size of the sun and its height and watch the split.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Who gets credit for the sun?</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 280px;"><canvas></canvas></div><div class="readout">p_sun = 1 / (2π(1 − cos 0.035)) = <b>259.9</b> · p_bsdf = cos 40° / π = <b>0.244</b><br>w_sun = p_sun² / (p_sun² + p_bsdf²) = <b>1.0000</b> · w_bsdf = <b>0.0000</b> · sum = 1.0000<br>A cosine bounce flies into this sun about once in <b>1,066</b> tries.</div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>sun radius (rad)</span><b>0.035</b></span><input type="range" min="0.005" max="1.2" step="0.005"></label><label class="ctl-s"><span class="ctl-top"><span>sun angle from the normal (°)</span><b>40°</b></span><input type="range" min="0" max="85" step="1"></label><label class="ctl-c"><input type="checkbox"><span>previous surface was a mirror</span></label></div></div><figcaption>A diffuse floor point, its cosine bounce lobe (blue) and the sun (orange cone, drawn wider than it is when it is tiny). The bar splits the sun’s light between the two strategies with the power heuristic. The two parts always add up to 1.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>At the real size (0.035) NEE takes almost all the credit. Grow the sun to 1.2 rad, a huge soft lamp that fills much of the sky: now the bounce finds it often, and the two strategies share the credit about equally. MIS moves the trust automatically to whichever strategy is less noisy for that light.</p></div></aside><div class="b-math"><div class="formula">NEE:  L += T · (albedo/π) · L<sub>sun</sub> · cos θ<sub>l</sub> / p<sub>sun</sub> · <span class="hl">w<sub>sun</sub></span>
+hit:  L += T · L<sub>sun</sub> · <span class="hl">w<sub>bsdf</sub></span>        (only if the ray flies into the disc)
+w<sub>sun</sub> = p<sub>sun</sub>² / (p<sub>sun</sub>² + p<sub>bsdf</sub>²),   w<sub>bsdf</sub> = p<sub>bsdf</sub>² / (p<sub>bsdf</sub>² + p<sub>sun</sub>²)</div><dl class="legend"><dt>T</dt><dd>the throughput that arrives at this surface, before its own albedo is multiplied in</dd><dt>albedo/π</dt><dd>the diffuse BRDF of the surface (m.color / PI)</dd><dt>L<sub>sun</sub></dt><dd>radiance of the sun disc (SUN_RAD)</dd><dt>p<sub>sun</sub></dt><dd>pdf of sampleCone: 1 / (2π(1 − cos θ<sub>max</sub>)) ≈ 260 per steradian</dd><dt>p<sub>bsdf</sub></dt><dd>pdf of the diffuse bounce for that direction: cos θ / π ≤ 0.32</dd><dt>w</dt><dd>power-heuristic weights; for one direction they add up to 1</dd><dt>cos θ<sub>l</sub></dt><dd>cosine between the normal and the shadow ray direction</dd></dl><div class="cap">For a diffuse surface p<sub>sun</sub> ≫ p<sub>bsdf</sub>, so NEE gets almost all the weight. For a nearly mirror-like path (metal, glass) there is no NEE at all, and a ray hitting the sun counts fully: lastPdf = 0 means weight 1.</div></div><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">Sunlight with NEE and MIS</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>The scene now has a clear sky and a sun (<code>SUN_DIR</code>, <code>SUN_COS</code>, <code>SUN_RAD</code>, <code>sampleCone</code> in the read-only code). The starter already adds the sun when a ray flies into it, with weight 1. Without NEE the floor stays dark and speckled. Fix it in two places:</p>
+<ol><li><b>NEE</b> in the diffuse branch: <code>l = sampleCone(SUN_DIR, SUN_COS)</code>; if <code>NoL = dot(n, l) &gt; 0</code> and <code>intersect(h.p + EPS * n, l).mat &lt; 0</code> (nothing in the way), add <code>T * (m.color / PI) * SUN_RAD * NoL / sunPdf * w</code> with <code>w = sunPdf² / (sunPdf² + bsdfPdf²)</code> and <code>bsdfPdf = NoL / PI</code>.</li>
+<li><b>MIS</b> when a ray hits the sun: <code>w = lastPdf² / (lastPdf² + sunPdf²)</code>, or 1 when <code>lastPdf == 0.0</code> (camera ray, metal or glass bounce). Without this weight the rare diffuse bounces that fly into the sun are counted a second time, and stay in the image as bright speckles.</li></ol>
+<p>The checks compare a sunlit floor spot with the shadow of the red ball after only 24 samples.</p></div><details class="cb-prelude"><summary>Shader code already written for you (133 lines)</summary><pre class="hl"><span class="t-k">const</span> <span class="t-t">float</span> INF = <span class="t-n">1e30</span>;
+<span class="t-k">const</span> <span class="t-t">float</span> EPS = <span class="t-n">1e-3</span>;
+
+<span class="t-k">struct</span> Hit { <span class="t-t">float</span> t; <span class="t-t">vec3</span> p; <span class="t-t">vec3</span> n; <span class="t-t">int</span> mat; };   <span class="t-c">// n = OUTWARD normal; mat = -1 on a miss</span>
+<span class="t-k">struct</span> Material { <span class="t-t">vec3</span> color; <span class="t-t">int</span> type; <span class="t-t">float</span> rough; <span class="t-t">float</span> ior; };   <span class="t-c">// type: 0 diffuse, 1 metal, 2 glass</span>
+
+<span class="t-t">float</span> <span class="t-f">hitSphere</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d, <span class="t-t">vec3</span> center, <span class="t-t">float</span> radius) {
+  <span class="t-t">vec3</span> oc = o - center;
+  <span class="t-t">float</span> b = <span class="t-f">dot</span>(oc, d);
+  <span class="t-t">float</span> c = <span class="t-f">dot</span>(oc, oc) - radius * radius;
+  <span class="t-t">float</span> h = b * b - c;
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0.0</span>) <span class="t-k">return</span> INF;
+  h = <span class="t-f">sqrt</span>(h);
+  <span class="t-t">float</span> t = -b - h;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : INF;
+}
+
+<span class="t-k">const</span> <span class="t-t">int</span> NSPH = <span class="t-n">4</span>;
+<span class="t-k">const</span> <span class="t-t">vec4</span> SPHERES[NSPH] = <span class="t-t">vec4</span>[NSPH](      <span class="t-c">// xyz = centre, w = radius</span>
+  <span class="t-t">vec4</span>( <span class="t-n">0.0</span>, <span class="t-n">1.0</span>,  <span class="t-n">0.0</span>, <span class="t-n">1.0</span>),
+  <span class="t-t">vec4</span>(-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>,  <span class="t-n">0.6</span>, <span class="t-n">0.7</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">2.1</span>, <span class="t-n">0.6</span>,  <span class="t-n">0.8</span>, <span class="t-n">0.6</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.0</span>, <span class="t-n">0.35</span>));
+
+<span class="t-c">// The floor y = 0 is material 0, sphere i is material i + 1.</span>
+Hit <span class="t-f">intersect</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  Hit h;
+  h.t = INF; h.n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>); h.mat = -<span class="t-n">1</span>;
+  <span class="t-k">if</span> (d.y &lt; <span class="t-n">0.0</span>) { <span class="t-t">float</span> t = -o.y / d.y; <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) { h.t = t; h.mat = <span class="t-n">0</span>; } }
+  <span class="t-k">for</span> (<span class="t-t">int</span> i = <span class="t-n">0</span>; i &lt; NSPH; i++) {
+    <span class="t-t">float</span> t = <span class="t-f">hitSphere</span>(o, d, SPHERES[i].xyz, SPHERES[i].w);
+    <span class="t-k">if</span> (t &lt; h.t) { h.t = t; h.mat = i + <span class="t-n">1</span>; h.n = (o + t * d - SPHERES[i].xyz) / SPHERES[i].w; }
+  }
+  h.p = o + h.t * d;
+  <span class="t-k">return</span> h;
+}
+
+<span class="t-c">// Orthonormal basis around n (Duff et al. 2017): t, b, n are perpendicular unit vectors.</span>
+<span class="t-t">void</span> <span class="t-f">onb</span>(<span class="t-t">vec3</span> n, <span class="t-k">out</span> <span class="t-t">vec3</span> t, <span class="t-k">out</span> <span class="t-t">vec3</span> b) {
+  <span class="t-t">float</span> s = n.z &gt;= <span class="t-n">0.0</span> ? <span class="t-n">1.0</span> : -<span class="t-n">1.0</span>;
+  <span class="t-t">float</span> a = -<span class="t-n">1.0</span> / (s + n.z);
+  <span class="t-t">float</span> c = n.x * n.y * a;
+  t = <span class="t-t">vec3</span>(<span class="t-n">1.0</span> + s * n.x * n.x * a, s * c, -s * n.x);
+  b = <span class="t-t">vec3</span>(c, s + n.y * n.y * a, -n.y);
+}
+
+<span class="t-c">// Cosine-weighted direction around n: pdf = cos(theta) / PI.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleCosine</span>(<span class="t-t">vec3</span> n) {
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> r = <span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2.0</span> * PI * u2;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(r * <span class="t-f">cos</span>(phi) * t + r * <span class="t-f">sin</span>(phi) * b + <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - u1)) * n);
+}
+
+<span class="t-t">vec3</span> <span class="t-f">cameraRay</span>(<span class="t-t">vec2</span> fragCoord, <span class="t-t">vec3</span> pos, <span class="t-t">vec3</span> lookAt, <span class="t-t">float</span> fovDeg) {
+  <span class="t-t">vec3</span> forward = <span class="t-f">normalize</span>(lookAt - pos);
+  <span class="t-t">vec3</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>)));
+  <span class="t-t">vec3</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-t">float</span> tanHalf = <span class="t-f">tan</span>(<span class="t-f">radians</span>(fovDeg) * <span class="t-n">0.5</span>);
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * fragCoord - iResolution.xy) / iResolution.y;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(forward + tanHalf * (p.x * right + p.y * up));
+}
+Material <span class="t-f">getMaterial</span>(<span class="t-t">int</span> id, <span class="t-t">vec3</span> p) {
+  Material m;
+  m.type = <span class="t-n">0</span>; m.rough = <span class="t-n">1.0</span>; m.ior = <span class="t-n">1.5</span>;
+  <span class="t-k">if</span> (id == <span class="t-n">0</span>) { <span class="t-t">float</span> k = <span class="t-f">mod</span>(<span class="t-f">floor</span>(p.x) + <span class="t-f">floor</span>(p.z), <span class="t-n">2.0</span>); m.color = <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.6</span>), <span class="t-t">vec3</span>(<span class="t-n">0.38</span>), k); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">1</span>) { m.type = <span class="t-n">2</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>); m.ior = <span class="t-n">1.5</span>; }                 <span class="t-c">// clear glass</span>
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">2</span>) { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>); m.rough = <span class="t-n">0.25</span>; }   <span class="t-c">// gold</span>
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">3</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.75</span>, <span class="t-n">0.1</span>, <span class="t-n">0.08</span>);                                  <span class="t-c">// red matte</span>
+  <span class="t-k">else</span> { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.93</span>); m.rough = <span class="t-n">0.02</span>; }              <span class="t-c">// silver mirror</span>
+  <span class="t-k">return</span> m;
+}
+
+<span class="t-c">// GGX microfacet helpers (lessons 14 and 15). alpha = roughness^2.</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleGGX</span>(<span class="t-t">vec3</span> n, <span class="t-t">float</span> alpha) {           <span class="t-c">// a microfacet normal h, pdf(h) = D(h) * (n.h)</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>((<span class="t-n">1.0</span> - u2) / (<span class="t-n">1.0</span> + (a2 - <span class="t-n">1.0</span>) * u2));
+  <span class="t-t">float</span> st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct));
+  <span class="t-t">float</span> phi = <span class="t-n">2.0</span> * PI * u1;
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(n, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(st * <span class="t-f">cos</span>(phi) * t + st * <span class="t-f">sin</span>(phi) * b + ct * n);
+}
+<span class="t-t">float</span> <span class="t-f">G1</span>(<span class="t-t">float</span> NoX, <span class="t-t">float</span> alpha) {               <span class="t-c">// Smith masking for one direction</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-k">return</span> <span class="t-n">2.0</span> * NoX / (NoX + <span class="t-f">sqrt</span>(a2 + (<span class="t-n">1.0</span> - a2) * NoX * NoX));
+}
+<span class="t-t">vec3</span> <span class="t-f">F_schlick</span>(<span class="t-t">vec3</span> f0, <span class="t-t">float</span> c) { <span class="t-k">return</span> f0 + (<span class="t-n">1.0</span> - f0) * <span class="t-f">pow</span>(<span class="t-f">clamp</span>(<span class="t-n">1.0</span> - c, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-n">5.0</span>); }
+
+<span class="t-c">// Exact Fresnel reflectance of a dielectric. ci = cos of the incoming angle, eta = n_from / n_to.</span>
+<span class="t-t">float</span> <span class="t-f">fresnelDielectric</span>(<span class="t-t">float</span> ci, <span class="t-t">float</span> eta) {
+  <span class="t-t">float</span> s2 = eta * eta * (<span class="t-n">1.0</span> - ci * ci);
+  <span class="t-k">if</span> (s2 &gt;= <span class="t-n">1.0</span>) <span class="t-k">return</span> <span class="t-n">1.0</span>;                    <span class="t-c">// total internal reflection</span>
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>(<span class="t-n">1.0</span> - s2);
+  <span class="t-t">float</span> rs = (eta * ci - ct) / (eta * ci + ct);
+  <span class="t-t">float</span> rp = (ci - eta * ct) / (ci + eta * ct);
+  <span class="t-k">return</span> <span class="t-n">0.5</span> * (rs * rs + rp * rp);
+}
+
+<span class="t-c">// A clear blue sky (without the sun disc) and a sun: a small bright disc of angular radius 0.035 rad.</span>
+<span class="t-t">vec3</span> <span class="t-f">sky</span>(<span class="t-t">vec3</span> d) {
+  <span class="t-t">float</span> y = <span class="t-f">max</span>(d.y, <span class="t-n">0.0</span>);
+  <span class="t-k">return</span> <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.22</span>, <span class="t-n">0.27</span>, <span class="t-n">0.36</span>), <span class="t-t">vec3</span>(<span class="t-n">0.04</span>, <span class="t-n">0.1</span>, <span class="t-n">0.3</span>), <span class="t-f">sqrt</span>(y));
+}
+<span class="t-k">const</span> <span class="t-t">vec3</span> SUN_DIR = <span class="t-t">vec3</span>(-<span class="t-n">0.5500</span>, <span class="t-n">0.5736</span>, <span class="t-n">0.6070</span>);   <span class="t-c">// unit vector towards the sun (elevation 35 degrees)</span>
+<span class="t-k">const</span> <span class="t-t">float</span> SUN_COS = <span class="t-n">0.99939</span>;                        <span class="t-c">// cos(0.035): the sun is the cone dot(d, SUN_DIR) &gt; SUN_COS</span>
+<span class="t-k">const</span> <span class="t-t">vec3</span> SUN_RAD = <span class="t-t">vec3</span>(<span class="t-n">800.0</span>, <span class="t-n">740.0</span>, <span class="t-n">640.0</span>);       <span class="t-c">// radiance of the sun disc (gives an irradiance of about 3)</span>
+
+<span class="t-c">// Uniform direction inside the cone around dir: pdf = 1 / (2 PI (1 - cosMax)).</span>
+<span class="t-t">vec3</span> <span class="t-f">sampleCone</span>(<span class="t-t">vec3</span> dir, <span class="t-t">float</span> cosMax) {
+  <span class="t-t">float</span> ct = <span class="t-n">1.0</span> - <span class="t-f">random</span>() * (<span class="t-n">1.0</span> - cosMax);
+  <span class="t-t">float</span> st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct));
+  <span class="t-t">float</span> phi = <span class="t-n">2.0</span> * PI * <span class="t-f">random</span>();
+  <span class="t-t">vec3</span> t, b;
+  <span class="t-f">onb</span>(dir, t, b);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(st * <span class="t-f">cos</span>(phi) * t + st * <span class="t-f">sin</span>(phi) * b + ct * dir);
+}
+
+<span class="t-c">// The orbit camera from the previous exercise; returns the ray direction, writes the origin.</span>
+<span class="t-t">vec3</span> <span class="t-f">orbitCamera</span>(<span class="t-t">vec2</span> fragCoord, <span class="t-k">out</span> <span class="t-t">vec3</span> o) {
+  <span class="t-t">float</span> yaw = <span class="t-n">0.5</span>, pitch = <span class="t-n">0.25</span>;
+  <span class="t-k">if</span> (iMouse.x &gt; <span class="t-n">0.0</span> || iMouse.y &gt; <span class="t-n">0.0</span>) {
+    yaw = <span class="t-n">2.0</span> * PI * (iMouse.x / iResolution.x) - PI;
+    pitch = <span class="t-n">0.05</span> + <span class="t-n">1.3</span> * (iMouse.y / iResolution.y);
+  }
+  <span class="t-t">vec3</span> target = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>);
+  o = target + <span class="t-n">7.0</span> * <span class="t-t">vec3</span>(<span class="t-f">sin</span>(yaw) * <span class="t-f">cos</span>(pitch), <span class="t-f">sin</span>(pitch), <span class="t-f">cos</span>(yaw) * <span class="t-f">cos</span>(pitch));
+  <span class="t-k">return</span> <span class="t-f">cameraRay</span>(fragCoord, o, target, <span class="t-n">40.0</span>);
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 1221px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div><div>32</div><div>33</div><div>34</div><div>35</div><div>36</div><div>37</div><div>38</div><div>39</div><div>40</div><div>41</div><div>42</div><div>43</div><div>44</div><div>45</div><div>46</div><div>47</div><div>48</div><div>49</div><div>50</div><div>51</div><div>52</div><div>53</div><div>54</div><div>55</div><div>56</div><div>57</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 1221px; width: max(100%, 967px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-t">float</span> sunPdf = <span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * PI * (<span class="t-n">1.0</span> - SUN_COS));   <span class="t-c">// pdf of sampleCone, per steradian</span>
+  <span class="t-t">float</span> lastPdf = <span class="t-n">0.0</span>;                     <span class="t-c">// pdf of the last diffuse bounce direction; 0 = camera or mirror-like</span>
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) {
+      <span class="t-t">vec3</span> env = <span class="t-f">sky</span>(d);
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) {     <span class="t-c">// the ray flew into the sun disc</span>
+        <span class="t-t">float</span> w = <span class="t-n">1.0</span>;                     <span class="t-c">// TODO: MIS weight (1.0 if lastPdf == 0)</span>
+        env += w * SUN_RAD;
+      }
+      L += T * env;
+      <span class="t-k">break</span>;
+    }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n;
+    <span class="t-t">vec3</span> wo = -d;
+    <span class="t-k">if</span> (m.type == <span class="t-n">0</span>) {
+      <span class="t-c">// TODO next event estimation:</span>
+      <span class="t-c">//   l = sampleCone(SUN_DIR, SUN_COS); if the sun is above the surface and the shadow ray</span>
+      <span class="t-c">//   from h.p + EPS * n towards l escapes, add T * (albedo / PI) * SUN_RAD * NoL / sunPdf * w</span>
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      lastPdf = <span class="t-f">dot</span>(n, d) / PI;
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {              <span class="t-c">// metal (as before)</span>
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha);
+      <span class="t-t">vec3</span> wi = <span class="t-f">reflect</span>(d, hv);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo), NoH = <span class="t-f">dot</span>(n, hv), VoH = <span class="t-f">dot</span>(wo, hv);
+      <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0.0</span> || VoH &lt;= <span class="t-n">0.0</span>) <span class="t-k">break</span>;
+      T *= <span class="t-f">F_schlick</span>(m.color, VoH) * <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) * VoH / (NoV * NoH);
+      d = wi;
+      o = h.p + EPS * n;
+      lastPdf = <span class="t-n">0.0</span>;                       <span class="t-c">// nearly a mirror: no NEE here, so no MIS weight later</span>
+    } <span class="t-k">else</span> {                               <span class="t-c">// glass (as before)</span>
+      <span class="t-t">float</span> eta = front ? <span class="t-n">1.0</span> / m.ior : m.ior;
+      <span class="t-t">float</span> F = <span class="t-f">fresnelDielectric</span>(<span class="t-f">dot</span>(wo, n), eta);
+      <span class="t-t">vec3</span> wt = <span class="t-f">refract</span>(d, n, eta);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &lt; F || <span class="t-f">dot</span>(wt, wt) == <span class="t-n">0.0</span>) { d = <span class="t-f">reflect</span>(d, n); o = h.p + EPS * n; }
+      <span class="t-k">else</span> { d = wt; o = h.p - EPS * n; }
+      lastPdf = <span class="t-n">0.0</span>;
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec3</span> o;
+  <span class="t-t">vec3</span> d = <span class="t-f">orbitCamera</span>(fragCoord, o);
+  <span class="t-t">vec3</span> c = <span class="t-f">radiance</span>(o, d);
+  <span class="t-t">float</span> lum = <span class="t-f">dot</span>(c, <span class="t-t">vec3</span>(<span class="t-n">0.2126</span>, <span class="t-n">0.7152</span>, <span class="t-n">0.0722</span>));
+  <span class="t-k">if</span> (lum &gt; <span class="t-n">50.0</span>) c *= <span class="t-n">50.0</span> / lum;       <span class="t-c">// firefly clamp: tames rare huge samples (slightly biased)</span>
+  fragColor = <span class="t-t">vec4</span>(c, <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-t">float</span> sunPdf = <span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * PI * (<span class="t-n">1.0</span> - SUN_COS));   <span class="t-c">// pdf of sampleCone, per steradian</span>
+  <span class="t-t">float</span> lastPdf = <span class="t-n">0.0</span>;                     <span class="t-c">// pdf of the last diffuse bounce direction; 0 = camera or mirror-like</span>
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) {
+      <span class="t-t">vec3</span> env = <span class="t-f">sky</span>(d);
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) {     <span class="t-c">// the ray flew into the sun disc</span>
+        <span class="asm-given"><span class="t-t">float</span> w = lastPdf &gt; <span class="t-n">0.0</span>
+          ? lastPdf * lastPdf / (lastPdf * lastPdf + sunPdf * sunPdf)
+          : <span class="t-n">1.0</span>;</span>
+        env += w * SUN_RAD;
+      }
+      L += T * env;
+      <span class="t-k">break</span>;
+    }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n;
+    <span class="t-t">vec3</span> wo = -d;
+    <span class="t-k">if</span> (m.type == <span class="t-n">0</span>) {
+      <button class="asm-slot empty" data-k="1"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      lastPdf = <span class="t-f">dot</span>(n, d) / PI;
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {              <span class="t-c">// metal (as before)</span>
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha);
+      <span class="t-t">vec3</span> wi = <span class="t-f">reflect</span>(d, hv);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo), NoH = <span class="t-f">dot</span>(n, hv), VoH = <span class="t-f">dot</span>(wo, hv);
+      <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0.0</span> || VoH &lt;= <span class="t-n">0.0</span>) <span class="t-k">break</span>;
+      T *= <span class="t-f">F_schlick</span>(m.color, VoH) * <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) * VoH / (NoV * NoH);
+      d = wi;
+      o = h.p + EPS * n;
+      lastPdf = <span class="t-n">0.0</span>;                       <span class="t-c">// nearly a mirror: no NEE here, so no MIS weight later</span>
+    } <span class="t-k">else</span> {                               <span class="t-c">// glass (as before)</span>
+      <span class="t-t">float</span> eta = front ? <span class="t-n">1.0</span> / m.ior : m.ior;
+      <span class="t-t">float</span> F = <span class="t-f">fresnelDielectric</span>(<span class="t-f">dot</span>(wo, n), eta);
+      <span class="t-t">vec3</span> wt = <span class="t-f">refract</span>(d, n, eta);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &lt; F || <span class="t-f">dot</span>(wt, wt) == <span class="t-n">0.0</span>) { d = <span class="t-f">reflect</span>(d, n); o = h.p + EPS * n; }
+      <span class="t-k">else</span> { d = wt; o = h.p - EPS * n; }
+      lastPdf = <span class="t-n">0.0</span>;
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec3</span> o;
+  <span class="t-t">vec3</span> d = <span class="t-f">orbitCamera</span>(fragCoord, o);
+  <span class="t-t">vec3</span> c = <span class="t-f">radiance</span>(o, d);
+  <span class="t-t">float</span> lum = <span class="t-f">dot</span>(c, <span class="t-t">vec3</span>(<span class="t-n">0.2126</span>, <span class="t-n">0.7152</span>, <span class="t-n">0.0722</span>));
+  <span class="t-k">if</span> (lum &gt; <span class="t-n">50.0</span>) c *= <span class="t-n">50.0</span> / lum;       <span class="t-c">// firefly clamp: tames rare huge samples (slightly biased)</span>
+  fragColor = <span class="t-t">vec4</span>(c, <span class="t-n">1.0</span>);
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 480 × 270 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div><label class="cb-expo">Exposure <input type="range" min="-3" max="3" step="0.1"></label></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-nerd"><div class="co-k">Nerd corner</div><div class="co-t">Why the firefly clamp</div><div class="prose"><p><code>mainImage</code> scales down any sample brighter than 50. The culprits are caustics: a diffuse floor point that bounces through the glass ball straight into the sun. NEE cannot find that light (the shadow ray stops at the glass), so it only arrives through rare lucky bounces carrying the sun’s full radiance. Clamping removes those spikes at the cost of a slightly too dark caustic, a classic production compromise. Your demo clamps at a luminance of 150.</p></div></aside><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">In the solution, a ray bounced off the <b>silver mirror</b> flies into the sun. Why does it get weight 1 instead of an MIS weight?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>Because the mirror is brighter than the floor</span></button><button class="opt"><span class="mk">B</span><span>Because no NEE shadow ray was sent from the mirror, so this hit is the only way that light can be counted</span></button><button class="opt"><span class="mk">C</span><span>Because MIS only works for diffuse surfaces by definition</span></button></div><div class="explain prose"></div></div><h2 class="b-h" id="s-gpu-path-tracer-59">What you have built</h2><div class="b-text prose"><p>Drag the camera in the last exercise and watch the image re-converge: a physically based path tracer with glass, rough metal, a mirror, a sun with soft shadows and sky light, computing hundreds of thousands of light paths per frame. Structurally, it is the renderer of your demo. What is missing is the camera of a real photographer: the image is aliased at the edges, everything is in focus, and the bright sun is crudely squeezed into the screen’s range.</p></div><div class="b-recap"><div class="co-k">What you now know</div><ul><li>GPUs have no <code>Math.random()</code>: hash (x, y, frame) with <button type="button" class="term" data-k="pcg">PCG</button> and re-hash for each call. Seed with the frame too, or the noise freezes.</li><li><button type="button" class="term" data-k="progressive rendering">Progressive rendering</button> keeps a running sum in RGBA32F textures; <button type="button" class="term" data-k="ping-pong buffers">ping-pong buffers</button> alternate because a pass cannot read what it writes.</li><li>Noise falls as σ/√n: 4× the samples, half the noise.</li><li>Recursion becomes a loop with <button type="button" class="term" data-k="throughput">throughput</button> T: add T·Le when light is found, multiply T by f·cos/pdf at each bounce.</li><li>A warp runs as long as its longest path (<button type="button" class="term" data-k="divergence">divergence</button>); <button type="button" class="term" data-k="russian roulette">russian roulette</button> trims long, dim paths without bias.</li><li>Metal: sample a GGX microfacet normal and weight by F·G₁·G₁·(v·h)/((n·v)(n·h)). Glass: reflect with probability F, else refract, weight 1.</li><li>A small bright sun needs <button type="button" class="term" data-k="next event estimation">next event estimation</button>, and <button type="button" class="term" data-k="multiple importance sampling">multiple importance sampling</button> to combine it with bounces that hit the sun by chance.</li></ul></div><div class="b-text prose"><p><b>Next: the camera.</b> Jitter rays inside the pixel to smooth the edges, add a thin lens for depth of field, and learn how exposure, HDR, tone mapping and sRGB turn physical light values into a picture that looks like a photograph.</p></div><div class="l-nav"><a class="btn" href="lessons/gpu/">← 17. The GPU: a million tiny painters</a><span class="l-prog">0 / 8 done</span><a class="btn pri" href="lessons/camera-effects/">19. A real camera: edges, focus and film →</a></div></article></main><div class="pop" hidden=""></div>
+
+
+<i style="position: absolute; width: 0px; height: 0px; overflow: hidden; pointer-events: none; color: var(--panel);"></i>
+<script>window.BOOK_SITE={"route":{"kind":"lesson","id":"gpu-path-tracer"}};</script>
+<script src="assets/book.js?v=e34a7d0d21"></script>
+<script>Course.boot();</script>
+</body>
+</html>

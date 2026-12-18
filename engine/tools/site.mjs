@@ -65,6 +65,7 @@ for (const p of pages) {
   await page.goto(pathToFileURL(file).href);
   await page.waitForSelector('main.main > *');
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const { title, body } = await page.evaluate(() => {
     document.querySelectorAll('canvas').forEach(c => { c.removeAttribute('width'); c.removeAttribute('height'); });
     return { title: document.title, body: document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, '').trim() };

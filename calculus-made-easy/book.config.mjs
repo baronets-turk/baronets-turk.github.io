@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import verifyBook, { chapterText } from './tools/verify-book.mjs';
 
 const ICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a1916'/%3E%3Ctext x='16' y='24' font-size='22' font-style='italic' font-family='Georgia,serif' fill='%23fbfaf6' text-anchor='middle'%3E%E2%88%AB%3C/text%3E%3C/svg%3E`;
-const PDF = 'https://github.com/baronets-turk/calculus-made-easy/releases/download/pdf/calculus-made-easy';
+const PDF = 'https://baronets-turk.github.io/calculus-made-easy/calculus-made-easy';
 
 export default {
   name: 'calculus-made-easy',

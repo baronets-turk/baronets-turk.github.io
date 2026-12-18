@@ -8,7 +8,7 @@ export default {
   plugins: ['code'],
   styles: ['src/book.css'],
   watch: ['src', 'lessons', 'img'],
-  code: { repo: '../../../android/os' },
+  code: { repo: process.env.TINY_OS_REPO || '../../../android/os' },
   runtime: {
     storageKey: 'phoneos.v1',
     langs: ['en', 'ru'],
@@ -18,7 +18,7 @@ export default {
     sidebarToc: true,
     figureNumbers: true,
     touchHover: false,
-    pdf: { en: 'build/os-book.pdf', ru: 'build/os-book.ru.pdf' },
+    pdf: { en: 'https://baronets-turk.github.io/tiny-os/os-book.pdf', ru: 'https://baronets-turk.github.io/tiny-os/os-book.ru.pdf' },
     ui: {
       en: {
         book: 'How to write your own OS',

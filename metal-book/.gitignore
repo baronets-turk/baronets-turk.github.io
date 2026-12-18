@@ -2,3 +2,12 @@ node_modules/
 build/
 .playwright-mcp/
 .DS_Store
+/index.html
+/ch*.html
+/en/
+/ru/
+/sitemap.xml
+/robots.txt
+/assets/book.*
+/assets/home-*.html
+/assets/og.png

@@ -1,6 +1,6 @@
 # Make targets every book shares. A book's Makefile sets PORT, defines its own `help` first, then: include ../engine/book.mk
 ENGINE ?= ../engine
-export BOOK_ROOT ?= $(CURDIR)
+export BOOK_ROOT := $(CURDIR)
 PORT ?= 8770
 URL := http://127.0.0.1:$(PORT)/
 

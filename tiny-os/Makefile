@@ -4,6 +4,6 @@ PORT ?= 8768
 
 help:
 	@$(MAKE) -s engine-help
-	@echo "(make publish needs a committed book: it pushes build/site to the gh-pages branch)"
+	@echo "(make publish does not apply: GitHub Actions builds the site and the PDFs on every push, see the repo root)"
 
 include ../engine/book.mk

@@ -3,3 +3,9 @@ build/
 .playwright-mcp/
 .DS_Store
 *.pdf
+/index.html
+/en/
+/ru/
+/sitemap.xml
+/robots.txt
+/assets/

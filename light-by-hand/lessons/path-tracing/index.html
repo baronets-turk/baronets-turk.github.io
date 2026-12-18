@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<title>Lesson 12. Path tracing: the rendering equation, solved by dice — Light by Hand</title>
+<script>if(/\.github\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-M6NPD649';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());}</script>
+<meta name="google-site-verification" content="D7VQWYTaBgmdngYfN_KKd0q25vsst70jBnUuf95q4PQ">
+<meta name="description" content="Write down the equation that describes all light in a scene, then solve it with random light paths. Your renderer becomes a path tracer: soft sky light, colour bleeding, and honest noise.">
+<link rel="canonical" href="https://baronets-turk.github.io/light-by-hand/lessons/path-tracing/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Light by Hand">
+<meta property="og:title" content="Lesson 12. Path tracing: the rendering equation, solved by dice — Light by Hand">
+<meta property="og:description" content="Write down the equation that describes all light in a scene, then solve it with random light paths. Your renderer becomes a path tracer: soft sky light, colour bleeding, and honest noise.">
+<meta property="og:url" content="https://baronets-turk.github.io/light-by-hand/lessons/path-tracing/">
+<meta property="og:image" content="https://baronets-turk.github.io/light-by-hand/assets/og.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23ffd2a8'/%3E%3Cstop offset='.45' stop-color='%23f26b21'/%3E%3Cstop offset='1' stop-color='%23a33a08'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('lightbyhand.v1.theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/book.css?v=e2ac6abcab">
+</head>
+<body>
+<header class="topbar"><button class="btn ghost" id="navBtn">☰ Lessons</button><a href="./" class="brand"><span class="dot"></span>Light by Hand</a></header><nav class="side">
+    <a class="brand" href="./"><span class="dot"></span>Light by Hand</a>
+    <div class="overall"><div class="bar"><i style="width:0.0%"></i></div><span>0 / 140 exercises and quizzes</span><div id="syncState" class="sync s-local">Progress saved in this browser</div></div>
+    <div class="part"><div class="pn">Start here</div><a class="li" href="lessons/welcome/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">0</span><span class="t">What rendering really is</span></a></div><div class="part"><div class="pn">Foundations</div><a class="li" href="lessons/pixels/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">1</span><span class="t">Pixels, colour and light</span></a><a class="li" href="lessons/vectors/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">2</span><span class="t">Vectors: arrows that do math</span></a><a class="li" href="lessons/dot-cross/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">3</span><span class="t">Dot and cross: angles, light and frames</span></a></div><div class="part"><div class="pn">Ray tracing</div><a class="li" href="lessons/camera/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">4</span><span class="t">Rays and a camera made of them</span></a><a class="li" href="lessons/sphere/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">5</span><span class="t">Hitting a sphere</span></a><a class="li" href="lessons/shapes/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">6</span><span class="t">Planes, boxes and a whole scene</span></a><a class="li" href="lessons/shading/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">7</span><span class="t">Light and shadow</span></a><a class="li" href="lessons/mirrors-glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">8</span><span class="t">Mirrors and recursion</span></a><a class="li" href="lessons/glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">9</span><span class="t">Glass</span></a></div><div class="part"><div class="pn">The physics of light</div><a class="li" href="lessons/radiometry/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">10</span><span class="t">Measuring light: watts, steradians and radiance</span></a><a class="li" href="lessons/monte-carlo/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">11</span><span class="t">Monte Carlo: integrals by rolling dice</span></a><a class="li on" href="lessons/path-tracing/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">12</span><span class="t">Path tracing: the rendering equation, solved by dice</span></a><a class="li" href="lessons/sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">13</span><span class="t">Smarter samples: cosine weighting, Russian roulette, strata</span></a><a class="li" href="lessons/microfacets/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">14</span><span class="t">Microfacets: metals, plastic and everything glossy</span></a><a class="li" href="lessons/ggx-sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">15</span><span class="t">Sampling glossy surfaces</span></a><a class="li" href="lessons/nee-mis/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">16</span><span class="t">Less noise: aim at the light, then mix strategies</span></a></div><div class="part"><div class="pn">The GPU</div><a class="li" href="lessons/gpu/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">17</span><span class="t">The GPU: a million tiny painters</span></a><a class="li" href="lessons/gpu-path-tracer/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">18</span><span class="t">A path tracer on the GPU</span></a><a class="li" href="lessons/camera-effects/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">19</span><span class="t">A real camera: edges, focus and film</span></a><a class="li" href="lessons/spectral/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">20</span><span class="t">Rainbows: spectral rendering, and reading your own demo</span></a></div><div class="part"><div class="pn">Going pro</div><a class="li" href="lessons/going-pro/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">21</span><span class="t">Going pro: triangles, BVHs, textures and denoising</span></a><a class="li" href="lessons/playground/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">22</span><span class="t">The playground</span></a><a class="li" href="lessons/cheatsheet/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">23</span><span class="t">Cheat sheet: every formula on one page</span></a></div>
+    <div class="part"><div class="pn">Extras</div><a class="li" href="glossary/"><span class="n">Aa</span><span class="t">Glossary (190 terms)</span></a></div>
+    <div class="side-foot"><button class="btn ghost" id="themeBtn">Theme: auto</button></div></nav><div class="scrim"></div><main class="main"><article class="lesson"><header class="l-head"><div class="l-num"><span>Lesson · The physics of light · about 65 min</span>12</div><h1>Path tracing: the rendering equation, solved by dice</h1></header><p class="l-sum">Write down the equation that describes all light in a scene, then solve it with random light paths. Your renderer becomes a path tracer: soft sky light, colour bleeding, and honest noise.</p><div class="l-goals"><div class="co-k">By the end you will</div><ul><li>read every symbol of the <button type="button" class="term" data-k="rendering equation">rendering equation</button> and say what it means physically</li><li>turn the equation into a one-sample Monte Carlo <button type="button" class="term" data-k="estimator">estimator</button> per <button type="button" class="term" data-k="bounce">bounce</button></li><li>explain <button type="button" class="term" data-k="throughput">throughput</button> and why a path tracer follows one path instead of a tree of rays</li><li>write a diffuse path tracer lit by the sky, then by a sun found by chance</li><li>see <button type="button" class="term" data-k="indirect light">indirect light</button> and <button type="button" class="term" data-k="colour bleeding">colour bleeding</button> appear as you allow more bounces</li></ul></div><nav class="l-toc"><span>On this page</span><a href="lessons/path-tracing/" data-to="s-path-tracing-0">What the ray tracer of lessons 8 and 9 cannot see</a><a href="lessons/path-tracing/" data-to="s-path-tracing-3">The rendering equation, term by term</a><a href="lessons/path-tracing/" data-to="s-path-tracing-12">One random direction is enough</a><a href="lessons/path-tracing/" data-to="s-path-tracing-18">Recursion = bounces, and why we follow a path, not a tree</a><a href="lessons/path-tracing/" data-to="s-path-tracing-23">Your first path tracer</a><a href="lessons/path-tracing/" data-to="s-path-tracing-28">Why the image starts noisy</a><a href="lessons/path-tracing/" data-to="s-path-tracing-33">The same tracer as a loop</a><a href="lessons/path-tracing/" data-to="s-path-tracing-36">A sun, found by chance</a><a href="lessons/path-tracing/" data-to="s-path-tracing-43">How many bounces?</a></nav><h2 class="b-h" id="s-path-tracing-0">What the ray tracer of lessons 8 and 9 cannot see</h2><div class="b-text prose"><p>The ray tracer you built in lessons 8 and 9 is deterministic: from a hit point it asks the lights "can you see me?", and it follows exactly one reflected ray for a mirror and one refracted ray for glass. That is Turner Whitted's 1980 recipe, and it makes crisp, beautiful, <i>wrong</i> images.</p>
+<p>Look at any real room. The ceiling is not black, even though no lamp shines on it directly: it is lit by light that bounced off the floor and the walls first. That is <b><button type="button" class="term" data-k="indirect light">indirect light</button></b>. A white wall next to a red sofa turns slightly pink: <b><button type="button" class="term" data-k="colour bleeding">colour bleeding</button></b>. Under an overcast sky, objects have soft contact shadows where little sky is visible. None of this happens in a Whitted tracer, because a matte surface scatters light into <i>every</i> direction and the tracer only follows a few chosen ones.</p>
+<p>Today you fix that for good. In lesson 10 you learned how light is measured (<button type="button" class="term" data-k="radiance">radiance</button> and the <button type="button" class="term" data-k="brdf">BRDF</button>) and in lesson 11 how to compute an integral with random numbers. Put them together and you get <button type="button" class="term" data-k="path tracing">path tracing</button>.</p></div><aside class="b-callout k-intuition"><div class="co-k">Intuition</div><div class="co-t">The whole lesson in three sentences</div><div class="prose"><p>The light leaving a point is the sum of the light arriving from all directions, each reshaped by the surface. That sum is an integral, so we estimate it by picking <b>one</b> random direction and asking what light comes from there. Asking that question is itself the same problem one bounce further, so the code is a recursion, and averaging many such random paths per pixel converges to the true image.</p></div></aside><h2 class="b-h" id="s-path-tracing-3">The rendering equation, term by term</h2><div class="b-text prose"><p>Before any symbols, add up the light at one point by hand. The widget is a cross-section through a point on a matte floor (a flat 2D world, so directions are just angles in a half-circle). Sky light arrives from most directions; a red wall on the left blocks some of them. Drag the arrow to pick one incoming direction and read what it brings.</p>
+<p>One number differs from 3D. In this flat world a matte floor passes on the share <code>albedo / 2</code> per unit of angle, where lesson 10 found <code>albedo / π</code> per steradian: the cosine adds up to 2 over a half-circle and to π over a hemisphere.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Light arriving at one point</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 300px;"><canvas style="touch-action: none;"></canvas></div><div class="readout">angle from the normal θ = <b>29°</b>, cos θ = 0.878 · this direction sees the <b>sky</b>: Li = L_sky = <b>1.000</b><br>the floor sends a share f = albedo / 2 = 0.40 of it toward the camera: f · Li · cos θ = 0.40 · 1.000 · 0.878 = <b>0.351</b> per unit of angle<br>8 patches of width π / 8 = 0.393: Σ f · Li · cos θ · Δθ = <b>0.7374</b> · with very many patches: <b>0.7462</b></div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>Patches</span><b>8</b></span><input type="range" min="1" max="64" step="1"></label><label class="ctl-s"><span class="ctl-top"><span>Wall height (blocks this many degrees)</span><b>40°</b></span><input type="range" min="0" max="85" step="1"></label><label class="ctl-s"><span class="ctl-top"><span>Floor albedo</span><b>0.80</b></span><input type="range" min="0" max="1" step="0.05"></label></div></div><figcaption>Drag the arrow: one incoming direction. The readout says what light arrives along it and how much of it the floor sends to the camera. Then cut the half-circle into patches and add them up: the same sum over directions you built in lesson 10.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>Drag the arrow from straight up toward the horizon: the contribution shrinks with cos θ even though the sky stays the same. Drag it onto the wall: the light comes from x′, and its value depends on how the wall itself is lit. Then set Patches to 1, 4, 16, 64 and watch the sum settle.</p></div></aside><div class="b-text prose"><figure class="tfig" data-fig="re-geometry"><svg viewBox="8 30 216 148" role="img" aria-label="A cross-section: point x on the floor with normal n; direction ωo goes up-right toward the camera, direction ωi goes up-left at angle θi from n and reaches the wall at x′; light leaves x′ along −ωi back toward x.">
+<path d="M18 150H214M40 150V40.4" fill="none" stroke="var(--ink)" stroke-width="1.5"></path>
+<path d="M85.4 115.2L40 74.4M170.4 118.7L192.8 103.6" class="grid" stroke-dasharray="3 3"></path>
+<path d="M124 150L124 90" stroke="var(--nrm)" stroke-width="2"></path>
+<path d="M124 84L127.2 91L120.8 91Z" fill="var(--nrm)"></path>
+<path d="M124 150L89.8 119.2M124 150L165.5 122" stroke="var(--ink)" stroke-width="1.5"></path>
+<path d="M85.4 115.2L92.7 117.5L88.4 122.3ZM170.4 118.7L166.4 125.3L162.8 119.9Z" fill="var(--ink)"></path>
+<path d="M40 74.4L68.2 99.8" stroke="var(--ray)" stroke-width="2"></path>
+<path d="M72.7 103.8L65.4 101.5L69.6 96.7Z" fill="var(--ray)"></path>
+<path d="M124 126A24 24 0 0 0 106.2 133.9" fill="none" stroke="var(--ink)" stroke-width="1"></path>
+<rect x="193.8" y="94.1" width="13" height="9" rx="1.5" fill="none" stroke="var(--ink)" stroke-width="1.25" transform="rotate(-34 200.3 98.6)"></rect>
+<circle cx="124" cy="150" r="2.5" fill="var(--ink)"></circle>
+<circle cx="40" cy="74.4" r="2.5" fill="var(--ink)"></circle>
+<text class="strong" x="124" y="165" text-anchor="middle">x</text>
+<text class="strong" x="34" y="74.4" text-anchor="end" dominant-baseline="central">x′</text>
+<text x="131" y="90">n</text>
+<text class="halo" x="109.8" y="118" text-anchor="middle" dominant-baseline="central">θi</text>
+<text class="halo" x="89.4" y="129.2" text-anchor="middle">ωi</text>
+<text class="halo" x="172.4" y="134.7" text-anchor="middle">ωo</text>
+<text class="halo" x="60.7" y="117.8" text-anchor="middle">−ωi</text>
+</svg><figcaption><b>Figure 12.1.</b> The symbols at one point x on the floor: ωo points to the camera (small box), ωi points to where light comes from, at angle θi from the normal n. Following ωi reaches x′ on the wall; the light leaves x′ in the opposite direction, −ωi (orange).</figcaption></figure>
+<p>You just did everything the rendering equation says. Now name the pieces, one at a time; every symbol sits in one picture <span class="nw">(see <button type="button" class="figref" data-fig="re-geometry">Figure 12.1</button>).</span></p></div><div class="b-steps"><div class="st-title">Building the equation</div><div class="st-nav"><button class="st-pill on"><span>1</span>The question</button><button class="st-pill"><span>2</span>Light the surface makes itself</button><button class="st-pill"><span>3</span>Light arriving from one direction</button><button class="st-pill"><span>4</span>The surface redirects it</button><button class="st-pill"><span>5</span>Add up all directions</button><button class="st-pill"><span>6</span>The twist: it is recursive</button></div><div class="st-body prose"><h4>The question</h4><p>A pixel wants to know the <button type="button" class="term" data-k="radiance">radiance</button> arriving at the camera. Radiance is constant along a ray in empty space (lesson 10), so that is the same as the radiance <b>leaving</b> the first surface point <code>x</code> the camera ray hits, in the direction <code>ωo</code> pointing back at the camera. Call it <code>Lo(x, ωo)</code>. That is the unknown.</p></div><div class="st-foot"><button class="btn" disabled="">← Back</button><button class="btn pri">Next →</button></div></div><div class="b-math"><div class="formula"><span class="hl">Lo(x, ωo)</span> = Le(x, ωo) + ∫Ω <span class="hv">f(x, ωi, ωo)</span> · <span class="hb">Li(x, ωi)</span> · cos θi  dωi
+
+with  <span class="hb">Li(x, ωi)</span> = <span class="hl">Lo</span>(x′, −ωi),   x′ = first surface hit from x along ωi</div><dl class="legend"><dt>Lo(x, ωo)</dt><dd>outgoing <button type="button" class="term" data-k="radiance">radiance</button>: the light leaving point x in direction ωo (toward the camera, or toward the previous point of a path). The unknown.</dd><dt>Le(x, ωo)</dt><dd>emitted radiance: light the surface produces itself (lamps). Zero for ordinary objects.</dd><dt>∫Ω … dωi</dt><dd>sum over every incoming direction ωi of the <button type="button" class="term" data-k="hemisphere">hemisphere</button> above the surface, each weighted by its tiny <button type="button" class="term" data-k="solid angle">solid angle</button> dωi. The Ω under the ∫ names what we sum over: here the whole hemisphere. (In lesson 10, Ω was the size of one cone of directions.)</dd><dt>f(x, ωi, ωo)</dt><dd>the <button type="button" class="term" data-k="brdf">BRDF</button>: how much of the light arriving from ωi the surface sends toward ωo, per steradian (unit 1/sr). Lambert: albedo / π.</dd><dt>Li(x, ωi)</dt><dd>incoming radiance: light arriving at x from direction ωi</dd><dt>cos θi</dt><dd>cosine of the angle between ωi and the surface normal n, which is dot(ωi, n): light arriving at a grazing angle spreads over more area</dd><dt>x′</dt><dd>the point you reach by shooting a ray from x along ωi. Its outgoing light is x's incoming light.</dd></dl><div class="cap">The rendering equation. Every effect in this course (soft shadows, colour bleeding, caustics, glossy reflections) is a consequence of this one line.</div></div><aside class="b-callout k-history"><div class="co-k">History</div><div class="co-t">Kajiya, 1986</div><div class="prose"><p>James Kajiya published "The Rendering Equation" at SIGGRAPH 1986. In the same paper he proposed solving it by following random paths, and coined the name <b>path tracing</b>. His test images (a few glass spheres and a box) took hours on an IBM mainframe. At the same conference, David Immel, Michael Cohen and Donald Greenberg reached the same equation from another side: they extended the radiosity method (1984, matte surfaces only) to shiny surfaces.</p>
+<p>The idea took more than 20 years to win in production because of the noise you will see today. Pixar's RenderMan switched to path tracing around 2013–2016 (<i>Finding Dory</i> was the first feature rendered with the new RIS path tracer); Disney built Hyperion for <i>Big Hero 6</i> (2014). Today Blender Cycles, Arnold, V-Ray and Unreal's path tracer all solve Kajiya's equation the way you are about to.</p></div></aside><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">A white matte ceiling has no lamp shining on it. Which term of the rendering equation makes it not black?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>Le, the emitted radiance</span></button><button class="opt"><span class="mk">B</span><span>The integral: light arrives at the ceiling from other surfaces, Li = Lo of the floor and walls</span></button><button class="opt"><span class="mk">C</span><span>cos θi, because the ceiling faces down</span></button><button class="opt"><span class="mk">D</span><span>Nothing: a ceiling without a direct light really is black</span></button></div><div class="explain prose"></div></div><h2 class="b-h" id="s-path-tracing-12">One random direction is enough</h2><div class="b-text prose"><p>Adding up patches works in a 2D toy, but in a real scene the integral is over a whole hemisphere, and every direction that hits a surface needs <i>another</i> such sum at x′, and so on. Lesson 11 has the way out: Monte Carlo. Its <button type="button" class="term" data-k="estimator">estimator</button> averages <code>integrand / pdf</code> over N random samples, and it is right on average for any N, even N = 1 (that is what <button type="button" class="term" data-k="unbiased">unbiased</button> meant).</p>
+<p>So pick <b>one</b> direction at random, measure the integrand <code>f · Li · cos θ</code> there, and divide by the density <code>p</code> of your choice. In this flat world a uniform direction on the half-circle (π radians wide) has <code>p = 1/π</code>, so one guess is <code>f · Li · cos θ / p</code>. Dividing by 1/π is multiplying by the width π: lesson 11's "width × average height", with a single height.</p>
+<p>One guess is very noisy. That is fine: every pixel will average many of them. Try it.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">One point, many random guesses</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 300px;"><canvas></canvas></div><div class="ctl"><button class="btn pri">+1 sample</button><button class="btn">+10</button><button class="btn">+200</button><button class="btn">Reset</button></div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>Wall height (blocks this many degrees)</span><b>40°</b></span><input type="range" min="0" max="90" step="1"></label><label class="ctl-c"><span>pdf</span><select><option value="uniform">uniform (this lesson)</option><option value="cosine">cosine-weighted (lesson 13)</option></select></label></div><div class="readout">Press +1 sample.<br>samples: <b>0</b> · average: <b>0.0000</b> · true value: <b>0.7462</b> · spread of single guesses (σ): 0.000 · expected error of the average ≈ σ/√N = –</div></div><figcaption>The same point, floor and wall. Each sample picks one random direction and makes one guess f · Li · cos θ / p (drawn as a ray whose length is the guess). The running average (orange line) wanders and then settles on the sum you computed with many patches (dashed). In this flat world the matte BRDF is albedo / 2 and the uniform pdf is 1/π; in 3D they become albedo / π and 1/(2π). Switch the pdf for a teaser of lesson 13.</figcaption></figure><div class="b-text prose"><p>In 3D the recipe is the same, with two constants swapped. The hemisphere of directions is 2π steradians, so a uniform direction has density <code>p = 1/(2π)</code>; the matte BRDF is <code>albedo / π</code> (lesson 10). Plug them in and the π's cancel.</p></div><div class="b-math"><div class="formula">Lo(x, ωo) ≈ Le + <span class="hv">f(x, ωi, ωo)</span> · <span class="hb">Li(x, ωi)</span> · cos θi / <span class="hl">p(ωi)</span>
+
+uniform hemisphere:  <span class="hl">p</span> = 1 / (2π)       Lambert:  <span class="hv">f</span> = albedo / π
+
+⇒  with Le = 0 (the surface does not glow):
+
+    Lo ≈ (albedo / π) · Li · cos θi · 2π  =  <b>2 · albedo · cos θi · Li</b></div><dl class="legend"><dt>ωi</dt><dd>one random direction, drawn uniformly over the hemisphere around the normal</dd><dt>p(ωi)</dt><dd>the <button type="button" class="term" data-k="pdf">pdf</button> of that choice, per steradian. Uniform over a hemisphere of 2π sr means p = 1/(2π) everywhere.</dd><dt>f · Li · cos / p</dt><dd>the one-sample <button type="button" class="term" data-k="monte carlo">monte carlo</button> estimate: the integrand divided by the probability density of the sample (lesson 11). In the widget, the length of one ray.</dd><dt>2 · albedo · cos θi</dt><dd>what is left after the π and 2π cancel. Directions near the normal (cos ≈ 1) count double; grazing ones (cos ≈ 0) count almost nothing.</dd></dl><div class="cap">The whole physics of a matte bounce, in one multiplication. On average (over random ωi) it gives exactly the integral.</div></div><div class="b-text prose"><p>Check the average once by hand. Under a sky of constant radiance <code>L</code>, every direction brings <code>Li = L</code>. For uniformly random directions on a hemisphere, <code>cos θ</code> is uniformly distributed between 0 and 1 (lesson 11: the height z of a uniform direction is uniform), so its average is 1/2. The estimator averages to <code>2 · albedo · (1/2) · L = albedo · L</code>. A white floor (albedo 1) under a uniform sky looks exactly as bright as the sky. Energy is conserved, on average, even though each single estimate is anywhere from 0 to 2·L.</p></div><h2 class="b-h" id="s-path-tracing-18">Recursion = bounces, and why we follow a path, not a tree</h2><div class="b-text prose"><p>To evaluate <code>Li</code> for our random direction we shoot a ray, find the next point <code>x′</code>, and estimate <code>Lo(x′)</code>, which picks another random direction, and so on. Each level of the recursion is one <button type="button" class="term" data-k="bounce">bounce</button>. It stops when a ray escapes to the sky (whose radiance we know) or when we hit a bounce limit.</p>
+<figure class="tfig wide" data-fig="tree-path"><svg viewBox="8 6 494 182" role="img" aria-label="Left: a tree of rays where every hit point sends 3 new rays, giving 3 and then 9 rays. Right: a path where every hit point sends just 1 ray, until the last one escapes.">
+<path d="M18 92H37M268 92H287" stroke="var(--mute)" stroke-width="1.25" stroke-dasharray="3 3"></path>
+<path d="M40 92L120 42M40 92L120 92M40 92L120 142M120 42L205 25M120 42L205 42M120 42L205 59M120 92L205 75M120 92L205 92M120 92L205 109M120 142L205 125M120 142L205 142M120 142L205 159" fill="none" stroke="var(--ray)" stroke-width="1.5"></path>
+<path d="M290 92L355 50L415 128L470 70L488.5 44.8" fill="none" stroke="var(--ray)" stroke-width="1.5"></path>
+<path d="M492 40L490.4 47.5L485.3 43.8Z" fill="var(--ray)"></path>
+<path d="M37.5 92a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M117.5 42a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M117.5 92a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M117.5 142a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 25a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 42a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 59a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 75a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 92a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 109a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 125a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 142a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M202.5 159a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0" fill="var(--ink)"></path>
+<path d="M287.5 92a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M352.5 50a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M412.5 128a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M467.5 70a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0" fill="var(--ink)"></path>
+<text class="strong" x="40" y="18" text-anchor="middle">tree</text>
+<text class="strong" x="290" y="18" text-anchor="middle">path</text>
+<text x="120" y="182" text-anchor="middle">3</text>
+<text x="205" y="182" text-anchor="middle">9</text>
+<text x="355" y="182" text-anchor="middle">1</text>
+<text x="415" y="182" text-anchor="middle">1</text>
+<text x="470" y="182" text-anchor="middle">1</text>
+</svg><figcaption><b>Figure 12.2.</b> Both start at the first hit point (left dot) of one camera ray (dashed). The tree sends several rays from every hit, drawn here with 3 instead of 16: 3, then 9, then 27. The path sends one ray per hit, so every bounce costs just 1 ray, until one escapes to the sky (arrow). Numbers under the dots count the rays at that bounce.</figcaption></figure>
+<p>Why only <b>one</b> direction per bounce? You could shoot 16 directions at each hit to get a better local estimate. But then the second bounce needs 16 × 16 = 256 rays, the fifth bounce a million. Kajiya's insight: the first bounce matters most, and averaging many <i>pixel samples</i> already averages the deeper bounces too. So each sample traces a single chain of rays: a <b>path</b>. Many cheap noisy paths beat one expensive exact tree <span class="nw">(see <button type="button" class="figref" data-fig="tree-path">Figure 12.2</button>).</span></p></div><div class="b-steps"><div class="st-title">Unrolling the recursion into a throughput</div><div class="st-nav"><button class="st-pill on"><span>1</span>One bounce</button><button class="st-pill"><span>2</span>Two bounces</button><button class="st-pill"><span>3</span>k bounces</button><button class="st-pill"><span>4</span>The loop</button><button class="st-pill"><span>5</span>What T means</button></div><div class="st-body prose"><h4>One bounce</h4><p>With emission 0, a one-bounce estimate is <code>L ≈ w₁ · Li</code> where <code>w₁ = f · cos θ / p</code> is the <b>bounce weight</b> (for our matte surfaces: <code>2 · albedo · cos θ</code>).</p></div><div class="st-foot"><button class="btn" disabled="">← Back</button><button class="btn pri">Next →</button></div></div><figure class="b-widget"><div class="w-head"><div class="w-title">Step through light paths in a 2D room</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 320px;"><canvas></canvas></div><div class="ctl"><button class="btn pri">Step</button><button class="btn">Whole path</button><button class="btn">1000 paths</button><button class="btn">Reset</button></div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>Pixel direction</span><b>-25°</b></span><input type="range" min="-70" max="40" step="1"></label><label class="ctl-s"><span class="ctl-top"><span>Max bounces</span><b>4</b></span><input type="range" min="1" max="10" step="1"></label></div><div class="readout"><div>Press Step to send a path from the camera.</div></div></div><figcaption>The camera (left) shoots a ray through one pixel. Press Step: at every hit a random direction is picked and the bounce weight w = f · cos / p multiplies the throughput T. Paths that escape through the window bring sky light; paths that hit the bounce limit bring nothing. Press "1000 paths" to average many: that average is this pixel's colour.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="co-t">Things to notice</div><div class="prose"><ul><li>Leave the pixel aimed at the side of the white block (−25°), which faces the red wall, and press "1000 paths" a few times: the average has more red than green or blue, although the block is white and the sky is bluish. That red tint is colour bleeding.</li><li>Set max bounces to 1: most paths die, the average drops and the red tint is gone. Every extra bounce adds a smaller and smaller amount of light.</li><li>Aim at the ceiling (+20° or more). With max bounces 1 every path brings 0: the ceiling faces away from the sky. With 4 bounces it is lit by light that came off the floor and the walls: indirect light. Most single paths still bring 0 and a few bring a lot. That is what noise is made of.</li></ul></div></aside><h2 class="b-h" id="s-path-tracing-23">Your first path tracer</h2><div class="b-text prose"><p>Time to write it in 3D. The prelude gives you everything from earlier lessons: a camera, <code>intersect(scene, o, d)</code>, a scene with a floor, a red wall and three spheres, <code>sampleHemisphere(n)</code> (a uniform random direction on the hemisphere around <code>n</code>, pdf <code>1/(2π)</code>), and <code>background(scene, d)</code> which returns the sky's radiance. Every material is matte, with <code>material.color</code> as its <button type="button" class="term" data-k="albedo">albedo</button>.</p>
+<p>The only light in the scene is the sky. There is no sun and no lamp, so there is nothing to "shade" with a dot product: all light arrives by Monte Carlo paths.</p></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">A path tracer lit by the sky</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Write <code>radiance(scene, o, d, depth)</code>, the recursive one-sample estimator:</p>
+<ol><li>Find the nearest hit with <code>intersect(scene, o, d)</code>. On a miss, return <code>background(scene, d)</code>.</li>
+<li>If <code>depth &gt;= scene.maxDepth</code>, return black <code>[0, 0, 0]</code> (bounce limit).</li>
+<li>Pick <code>wi = sampleHemisphere(hit.n)</code>, compute <code>cos = dot(wi, hit.n)</code>.</li>
+<li>Recursively get <code>Li = radiance(scene, p, wi, depth + 1)</code>, starting a tiny bit above the surface: <code>p = hit.p + 1e-4 · hit.n</code>.</li>
+<li>Return <code>albedo · Li · 2 · cos</code> (per channel; the albedo is <code>hit.obj.material.color</code>).</li></ol>
+<p>The render call at the bottom jitters each sample inside its pixel and accumulates 40 frames (about 10–20 seconds). Watch the noise melt away.</p></div><details class="cb-prelude"><summary>Code already written for you (110 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---- camera (lesson 4): vertical field of view, y = 0 is the top row ----</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * PI / <span class="t-n">360</span>) };
+}
+<span class="t-c">// (x, y) may be fractional: x + random() - 0.5 jitters the ray inside the pixel.</span>
+<span class="t-c">// w, h are optional (default: the canvas size), handy for split-screen images.</span>
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y, w, h) {
+  w = w || width; h = h || height;
+  <span class="t-k">var</span> u = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / w - <span class="t-n">1</span>) * cam.tanHalf * (w / h);
+  <span class="t-k">var</span> v = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / h) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, u), <span class="t-f">mul</span>(cam.up, v)))) };
+}
+
+<span class="t-c">// ---- shapes (lessons 5 and 6): nearest t &gt; 1e-4, or Infinity ----</span>
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center);
+  <span class="t-k">var</span> b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc);
+  <span class="t-k">if</span> (-b - q &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b - q;
+  <span class="t-k">if</span> (-b + q &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b + q;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, p) {
+  <span class="t-k">var</span> den = <span class="t-f">dot</span>(d, p.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(p.point, o), p.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitBox</span>(o, d, b) {
+  <span class="t-k">var</span> t0 = -<span class="t-t">Infinity</span>, t1 = <span class="t-t">Infinity</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> inv = <span class="t-n">1</span> / d[i];
+    <span class="t-k">var</span> a = (b.min[i] - o[i]) * inv, c = (b.max[i] - o[i]) * inv;
+    <span class="t-k">if</span> (a &gt; c) { <span class="t-k">var</span> s = a; a = c; c = s; }
+    <span class="t-k">if</span> (a &gt; t0) t0 = a;
+    <span class="t-k">if</span> (c &lt; t1) t1 = c;
+  }
+  <span class="t-k">if</span> (t0 &gt; t1) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">if</span> (t0 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t0;
+  <span class="t-k">if</span> (t1 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t1;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">normalAt</span>(obj, p) {
+  <span class="t-k">if</span> (obj.type === <span class="t-s">'sphere'</span>) <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">sub</span>(p, obj.center));
+  <span class="t-k">if</span> (obj.type === <span class="t-s">'plane'</span>) <span class="t-k">return</span> obj.normal;
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, n = [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>];
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> dl = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - obj.min[i]), dh = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - obj.max[i]);
+    <span class="t-k">if</span> (dl &lt; best) { best = dl; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = -<span class="t-n">1</span>; }
+    <span class="t-k">if</span> (dh &lt; best) { best = dh; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = <span class="t-n">1</span>; }
+  }
+  <span class="t-k">return</span> n;
+}
+<span class="t-c">// nearest hit: { t, p, n, obj } with n facing against d, or null</span>
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> k = <span class="t-n">0</span>; k &lt; scene.objects.length; k++) {
+    <span class="t-k">var</span> ob = scene.objects[k];
+    <span class="t-k">var</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : ob.type === <span class="t-s">'plane'</span> ? <span class="t-f">hitPlane</span>(o, d, ob) : <span class="t-f">hitBox</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">var</span> n = <span class="t-f">normalAt</span>(obj, p);
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(n, d) &gt; <span class="t-n">0</span>) n = <span class="t-f">mul</span>(n, -<span class="t-n">1</span>);
+  <span class="t-k">return</span> { t: best, p: p, n: n, obj: obj };
+}
+
+<span class="t-c">// ---- random directions (lesson 11) ----</span>
+<span class="t-c">// uniform on the hemisphere around n: pdf = 1 / (2π) per steradian.</span>
+<span class="t-c">// A uniform point on the whole sphere (height z uniform in [-1, 1]),</span>
+<span class="t-c">// mirrored to the side of n when it lands below the surface.</span>
+<span class="t-k">function</span> <span class="t-f">sampleHemisphere</span>(n) {
+  <span class="t-k">var</span> z = <span class="t-n">1</span> - <span class="t-n">2</span> * <span class="t-f">random</span>(), r = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - z * z)), phi = <span class="t-n">2</span> * PI * <span class="t-f">random</span>();
+  <span class="t-k">var</span> w = [r * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi), r * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi), z];
+  <span class="t-k">return</span> <span class="t-f">dot</span>(w, n) &lt; <span class="t-n">0</span> ? <span class="t-f">mul</span>(w, -<span class="t-n">1</span>) : w;
+}
+
+<span class="t-c">// ---- the world ----</span>
+<span class="t-k">function</span> <span class="t-f">skyBlue</span>(d) {
+  <span class="t-k">if</span> (d[<span class="t-n">1</span>] &lt; <span class="t-n">0</span>) <span class="t-k">return</span> [<span class="t-n">0.35</span>, <span class="t-n">0.32</span>, <span class="t-n">0.3</span>];
+  <span class="t-k">var</span> t = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(d[<span class="t-n">1</span>]);
+  <span class="t-k">return</span> <span class="t-f">mix</span>([<span class="t-n">1.1</span>, <span class="t-n">1.0</span>, <span class="t-n">0.88</span>], [<span class="t-n">0.25</span>, <span class="t-n">0.45</span>, <span class="t-n">1.0</span>], t);
+}
+<span class="t-k">var</span> SUN_DIR = <span class="t-f">normalize</span>([-<span class="t-n">0.55</span>, <span class="t-n">0.62</span>, <span class="t-n">0.55</span>]);
+<span class="t-k">var</span> SUN_COS = <span class="t-t">Math</span>.<span class="t-f">cos</span>(<span class="t-n">5</span> * PI / <span class="t-n">180</span>);
+<span class="t-k">function</span> <span class="t-f">sunnySky</span>(d) {
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) <span class="t-k">return</span> [<span class="t-n">420</span>, <span class="t-n">385</span>, <span class="t-n">330</span>];
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">skyBlue</span>(d), <span class="t-n">0.5</span>);
+}
+<span class="t-k">function</span> <span class="t-f">background</span>(scene, d) {
+  <span class="t-k">return</span> scene.sky ? scene.<span class="t-f">sky</span>(d) : [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+}
+<span class="t-k">var</span> scene = {
+  maxDepth: <span class="t-n">6</span>,
+  sky: skyBlue,
+  objects: [
+    { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { color: [<span class="t-n">0.72</span>, <span class="t-n">0.72</span>, <span class="t-n">0.72</span>] } },
+    { type: <span class="t-s">'box'</span>, min: [-<span class="t-n">2.35</span>, <span class="t-n">0</span>, -<span class="t-n">6.5</span>], max: [-<span class="t-n">2.1</span>, <span class="t-n">2.4</span>, <span class="t-n">0.5</span>], material: { color: [<span class="t-n">0.85</span>, <span class="t-n">0.1</span>, <span class="t-n">0.07</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">0.15</span>, <span class="t-n">1</span>, -<span class="t-n">3.4</span>], radius: <span class="t-n">1</span>, material: { color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.35</span>, <span class="t-n">0.5</span>, -<span class="t-n">1.9</span>], radius: <span class="t-n">0.5</span>, material: { color: [<span class="t-n">0.15</span>, <span class="t-n">0.35</span>, <span class="t-n">0.85</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.45</span>, <span class="t-n">0.6</span>, -<span class="t-n">2.4</span>], radius: <span class="t-n">0.6</span>, material: { color: [<span class="t-n">0.95</span>, <span class="t-n">0.65</span>, <span class="t-n">0.2</span>] } },
+  ],
+};
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0.6</span>, <span class="t-n">1.25</span>, <span class="t-n">2.2</span>], [-<span class="t-n">0.35</span>, <span class="t-n">0.65</span>, -<span class="t-n">2.6</span>], <span class="t-n">42</span>);</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 318px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 318px; width: max(100%, 691px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d, depth) {
+  <span class="t-k">const</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+  <span class="t-k">if</span> (!hit) <span class="t-k">return</span> <span class="t-f">background</span>(scene, d);
+  <span class="t-c">// TODO: bounce limit</span>
+  <span class="t-c">// TODO: pick a random direction wi on the hemisphere around hit.n</span>
+  <span class="t-c">// TODO: Li = radiance from that direction (start slightly above the surface)</span>
+  <span class="t-c">// TODO: return albedo * Li * 2 * cos</span>
+  <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+}
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d, <span class="t-n">0</span>);
+}, { frames: <span class="t-n">40</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: <span class="t-n">0.4</span> });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d, depth) {
+  <span class="t-k">const</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+  <span class="t-k">if</span> (!hit) <span class="t-k">return</span> <span class="t-f">background</span>(scene, d);
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+  <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+  <button class="asm-slot empty" data-k="2"><span class="asm-n">3</span><span class="asm-empty">tap to choose</span></button>
+  <button class="asm-slot empty" data-k="3"><span class="asm-n">4</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d, <span class="t-n">0</span>);
+}, { frames: <span class="t-n">40</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: <span class="t-n">0.4</span> });</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 240 × 135 · x 0…239 → right, y 0…134 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-warn"><div class="co-k">Watch out</div><div class="co-t">Bugs everybody writes once</div><div class="prose"><ul><li><b>Image twice too dark:</b> forgot the factor 2 (you divided by π but not by the pdf). A white floor under a white sky must look exactly as bright as the sky.</li><li><b>Speckled black dots ("acne"):</b> the bounce ray starts exactly on the surface and hits it again at t ≈ 0. Offset the origin along the normal, or require t &gt; 1e-4 (the prelude does both).</li><li><b>Light leaking through the floor:</b> the random direction must be on the same side as <code>hit.n</code>, and <code>hit.n</code> must face the incoming ray. Both are handled in the prelude, but check this first in your own code later.</li><li><b>Magenta pixels:</b> a NaN somewhere, usually normalizing a zero vector.</li></ul></div></aside><aside class="b-callout k-intuition"><div class="co-k">Intuition</div><div class="co-t">Why it looks like "ambient occlusion"</div><div class="prose"><p>Under a sky only, a point is bright when it sees a lot of sky and dark when nearby geometry blocks it. The contact shadows under the spheres are not shadows of any light: they are regions where most random directions hit the sphere instead of the sky. Game engines fake this with a trick called ambient occlusion; you got the real thing, including the light that bounces off the sphere into the shadow.</p></div></aside><h2 class="b-h" id="s-path-tracing-28">Why the image starts noisy</h2><div class="b-text prose"><p>Each frame adds one random path per pixel; the displayed image is the running average. One path is a wild guess: maybe it escaped straight to the bright sky, maybe it got stuck under a sphere. Lesson 11's rule says the error of an average of N samples shrinks like <code>σ / √N</code>: four times the samples for half the noise. That is why the first frames clean up quickly and later frames seem to change almost nothing.</p></div><div class="b-math"><div class="formula">pixel(N) = (1/N) · Σ  L̂k        error ≈ σ / √N</div><dl class="legend"><dt>L̂k</dt><dd>the k-th random path estimate for this pixel (one call of radiance)</dd><dt>N</dt><dd>samples (frames) per pixel so far</dd><dt>σ</dt><dd>standard deviation of a single path estimate: large in dark corners and near small bright lights</dd><dt>σ / √N</dt><dd>typical error of the average: halve it by taking 4× the samples</dd></dl><div class="cap">Progressive rendering is the law of large numbers, displayed live.</div></div><figure class="b-widget"><div class="w-head"><div class="w-title">A live path tracer</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 300px;"><canvas></canvas></div><div class="ctl"><label class="ctl-c"><span>Max bounces</span><select><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label><label class="ctl-c"><span>Light</span><select><option value="sky">sky only</option><option value="sun">sky + sun (found by chance)</option></select></label><button class="btn">Restart</button></div><div class="readout"></div></div><figcaption>The same scene, path traced in your browser at 96 × 54, one sample per pixel per frame. The noise readout compares the average of even frames with the average of odd frames: it halves each time the sample count quadruples. Try the sun and watch it fail.</figcaption></figure><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">After 16 samples per pixel the noise readout says 0.08. Roughly what will it say at 256 samples?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>0.005 (16× fewer)</span></button><button class="opt"><span class="mk">B</span><span>0.02 (4× fewer)</span></button><button class="opt"><span class="mk">C</span><span>0.04 (2× fewer)</span></button><button class="opt"><span class="mk">D</span><span>0: the image has converged</span></button></div><div class="explain prose"></div></div><h2 class="b-h" id="s-path-tracing-33">The same tracer as a loop</h2><div class="b-text prose"><p>Your recursive <code>radiance</code> works. Before adding anything new, rewrite it in the form every production path tracer uses: a loop that carries the <button type="button" class="term" data-k="throughput">throughput</button> T, as in the steps "Unrolling the recursion" above. The image must come out the same.</p></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">Rewrite it as a throughput loop</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Rewrite <code>radiance(scene, o, d)</code> as a <b>loop</b> with a throughput:</p>
+<ol><li><code>T = [1, 1, 1]</code>. In a loop over <code>depth = 0, 1, 2, …</code>:</li>
+<li>On a miss, return <code>T · background(scene, d)</code> (per channel: <code>mul(T, …)</code>).</li>
+<li>If <code>depth &gt;= scene.maxDepth</code>, return black.</li>
+<li>Pick <code>wi</code> uniformly, multiply <code>T</code> by <code>albedo · 2 · cos</code>, move <code>o</code> to the hit point (slightly above), set <code>d = wi</code>.</li></ol>
+<p>The render is the same sky-lit scene as before. It should look exactly like your recursive version.</p></div><details class="cb-prelude"><summary>Code already written for you (110 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---- camera (lesson 4): vertical field of view, y = 0 is the top row ----</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * PI / <span class="t-n">360</span>) };
+}
+<span class="t-c">// (x, y) may be fractional: x + random() - 0.5 jitters the ray inside the pixel.</span>
+<span class="t-c">// w, h are optional (default: the canvas size), handy for split-screen images.</span>
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y, w, h) {
+  w = w || width; h = h || height;
+  <span class="t-k">var</span> u = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / w - <span class="t-n">1</span>) * cam.tanHalf * (w / h);
+  <span class="t-k">var</span> v = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / h) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, u), <span class="t-f">mul</span>(cam.up, v)))) };
+}
+
+<span class="t-c">// ---- shapes (lessons 5 and 6): nearest t &gt; 1e-4, or Infinity ----</span>
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center);
+  <span class="t-k">var</span> b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc);
+  <span class="t-k">if</span> (-b - q &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b - q;
+  <span class="t-k">if</span> (-b + q &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b + q;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, p) {
+  <span class="t-k">var</span> den = <span class="t-f">dot</span>(d, p.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(p.point, o), p.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitBox</span>(o, d, b) {
+  <span class="t-k">var</span> t0 = -<span class="t-t">Infinity</span>, t1 = <span class="t-t">Infinity</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> inv = <span class="t-n">1</span> / d[i];
+    <span class="t-k">var</span> a = (b.min[i] - o[i]) * inv, c = (b.max[i] - o[i]) * inv;
+    <span class="t-k">if</span> (a &gt; c) { <span class="t-k">var</span> s = a; a = c; c = s; }
+    <span class="t-k">if</span> (a &gt; t0) t0 = a;
+    <span class="t-k">if</span> (c &lt; t1) t1 = c;
+  }
+  <span class="t-k">if</span> (t0 &gt; t1) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">if</span> (t0 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t0;
+  <span class="t-k">if</span> (t1 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t1;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">normalAt</span>(obj, p) {
+  <span class="t-k">if</span> (obj.type === <span class="t-s">'sphere'</span>) <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">sub</span>(p, obj.center));
+  <span class="t-k">if</span> (obj.type === <span class="t-s">'plane'</span>) <span class="t-k">return</span> obj.normal;
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, n = [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>];
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> dl = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - obj.min[i]), dh = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - obj.max[i]);
+    <span class="t-k">if</span> (dl &lt; best) { best = dl; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = -<span class="t-n">1</span>; }
+    <span class="t-k">if</span> (dh &lt; best) { best = dh; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = <span class="t-n">1</span>; }
+  }
+  <span class="t-k">return</span> n;
+}
+<span class="t-c">// nearest hit: { t, p, n, obj } with n facing against d, or null</span>
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> k = <span class="t-n">0</span>; k &lt; scene.objects.length; k++) {
+    <span class="t-k">var</span> ob = scene.objects[k];
+    <span class="t-k">var</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : ob.type === <span class="t-s">'plane'</span> ? <span class="t-f">hitPlane</span>(o, d, ob) : <span class="t-f">hitBox</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">var</span> n = <span class="t-f">normalAt</span>(obj, p);
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(n, d) &gt; <span class="t-n">0</span>) n = <span class="t-f">mul</span>(n, -<span class="t-n">1</span>);
+  <span class="t-k">return</span> { t: best, p: p, n: n, obj: obj };
+}
+
+<span class="t-c">// ---- random directions (lesson 11) ----</span>
+<span class="t-c">// uniform on the hemisphere around n: pdf = 1 / (2π) per steradian.</span>
+<span class="t-c">// A uniform point on the whole sphere (height z uniform in [-1, 1]),</span>
+<span class="t-c">// mirrored to the side of n when it lands below the surface.</span>
+<span class="t-k">function</span> <span class="t-f">sampleHemisphere</span>(n) {
+  <span class="t-k">var</span> z = <span class="t-n">1</span> - <span class="t-n">2</span> * <span class="t-f">random</span>(), r = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - z * z)), phi = <span class="t-n">2</span> * PI * <span class="t-f">random</span>();
+  <span class="t-k">var</span> w = [r * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi), r * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi), z];
+  <span class="t-k">return</span> <span class="t-f">dot</span>(w, n) &lt; <span class="t-n">0</span> ? <span class="t-f">mul</span>(w, -<span class="t-n">1</span>) : w;
+}
+
+<span class="t-c">// ---- the world ----</span>
+<span class="t-k">function</span> <span class="t-f">skyBlue</span>(d) {
+  <span class="t-k">if</span> (d[<span class="t-n">1</span>] &lt; <span class="t-n">0</span>) <span class="t-k">return</span> [<span class="t-n">0.35</span>, <span class="t-n">0.32</span>, <span class="t-n">0.3</span>];
+  <span class="t-k">var</span> t = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(d[<span class="t-n">1</span>]);
+  <span class="t-k">return</span> <span class="t-f">mix</span>([<span class="t-n">1.1</span>, <span class="t-n">1.0</span>, <span class="t-n">0.88</span>], [<span class="t-n">0.25</span>, <span class="t-n">0.45</span>, <span class="t-n">1.0</span>], t);
+}
+<span class="t-k">var</span> SUN_DIR = <span class="t-f">normalize</span>([-<span class="t-n">0.55</span>, <span class="t-n">0.62</span>, <span class="t-n">0.55</span>]);
+<span class="t-k">var</span> SUN_COS = <span class="t-t">Math</span>.<span class="t-f">cos</span>(<span class="t-n">5</span> * PI / <span class="t-n">180</span>);
+<span class="t-k">function</span> <span class="t-f">sunnySky</span>(d) {
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) <span class="t-k">return</span> [<span class="t-n">420</span>, <span class="t-n">385</span>, <span class="t-n">330</span>];
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">skyBlue</span>(d), <span class="t-n">0.5</span>);
+}
+<span class="t-k">function</span> <span class="t-f">background</span>(scene, d) {
+  <span class="t-k">return</span> scene.sky ? scene.<span class="t-f">sky</span>(d) : [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+}
+<span class="t-k">var</span> scene = {
+  maxDepth: <span class="t-n">6</span>,
+  sky: skyBlue,
+  objects: [
+    { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { color: [<span class="t-n">0.72</span>, <span class="t-n">0.72</span>, <span class="t-n">0.72</span>] } },
+    { type: <span class="t-s">'box'</span>, min: [-<span class="t-n">2.35</span>, <span class="t-n">0</span>, -<span class="t-n">6.5</span>], max: [-<span class="t-n">2.1</span>, <span class="t-n">2.4</span>, <span class="t-n">0.5</span>], material: { color: [<span class="t-n">0.85</span>, <span class="t-n">0.1</span>, <span class="t-n">0.07</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">0.15</span>, <span class="t-n">1</span>, -<span class="t-n">3.4</span>], radius: <span class="t-n">1</span>, material: { color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.35</span>, <span class="t-n">0.5</span>, -<span class="t-n">1.9</span>], radius: <span class="t-n">0.5</span>, material: { color: [<span class="t-n">0.15</span>, <span class="t-n">0.35</span>, <span class="t-n">0.85</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.45</span>, <span class="t-n">0.6</span>, -<span class="t-n">2.4</span>], radius: <span class="t-n">0.6</span>, material: { color: [<span class="t-n">0.95</span>, <span class="t-n">0.65</span>, <span class="t-n">0.2</span>] } },
+  ],
+};
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0.6</span>, <span class="t-n">1.25</span>, <span class="t-n">2.2</span>], [-<span class="t-n">0.35</span>, <span class="t-n">0.65</span>, -<span class="t-n">2.6</span>], <span class="t-n">42</span>);</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 339px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 339px; width: max(100%, 593px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">let</span> T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>];
+  <span class="t-k">for</span> (<span class="t-k">let</span> depth = <span class="t-n">0</span>; ; depth++) {
+    <span class="t-k">const</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <span class="t-c">// TODO: miss -&gt; return T * background</span>
+    <span class="t-c">// TODO: bounce limit</span>
+    <span class="t-c">// TODO: random direction, update T, o and d</span>
+    <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  }
+}
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d);
+}, { frames: <span class="t-n">40</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: <span class="t-n">0.4</span> });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">let</span> T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>];
+  <span class="t-k">for</span> (<span class="t-k">let</span> depth = <span class="t-n">0</span>; ; depth++) {
+    <span class="t-k">const</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+    <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+    <button class="asm-slot empty" data-k="2"><span class="asm-n">3</span><span class="asm-empty">tap to choose</span></button>
+  }
+}
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d);
+}, { frames: <span class="t-n">40</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: <span class="t-n">0.4</span> });</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 240 × 135 · x 0…239 → right, y 0…134 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><h2 class="b-h" id="s-path-tracing-36">A sun, found by chance</h2><div class="b-text prose"><p>Now give the scene a sun. In lesson 7 you lit things with a sun by asking it directly ("is the sun visible from here?"). A pure path tracer has no such question: the sun is just a small, very bright patch of sky, and a path only gets its light if a random bounce direction happens to point into it.</p>
+<p>Make the sun smaller but brighter, so that the floor under it gets the same total light, and see what that does to single samples.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">A smaller sun, the same light, more noise</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 260px;"><canvas></canvas></div><div class="readout">sun radius <b>5°</b> → its solid angle (lesson 10) is Ω_sun = 2π(1 − cos r) = <b>2.39e-2</b> sr of the hemisphere's 2π sr, so a uniform bounce finds it with chance Ω_sun / 2π = <b>3.81e-3</b> (about 1 in 263)<br>sun radiance L_sun = <b>131.6</b>, chosen so the floor's true brightness is 1 · a hit is worth 2 · cos θ · L_sun ≈ <b>263</b><br>this batch: 4 hits, average <b>1.052</b> (true 1.000) · σ of one sample = <b>16.2</b> → for 3% noise you need about (σ / 0.03)² = <b>290,880</b> samples per pixel</div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>Sun radius</span><b>5°</b></span><input type="range" min="0.25" max="20" step="0.25"></label><button class="btn pri">Draw 1000 again</button></div></div><figcaption>A white floor under a black sky with one sun straight overhead. The sun's brightness is set so the floor's true brightness stays 1 whatever its size. Each cell is one uniform bounce direction: dark when it misses the sun, lit when it hits. Shrink the sun and watch hits get rarer and larger.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>At 20° about 60 cells light up and the batch average is close to 1. At 5° (the sun in the next exercise) you see a handful of very bright cells. At 0.25° (the real sun has a radius of 0.265°) a batch of 1000 almost never has a hit, so its average is 0. About one batch in a hundred has one hit, worth about 100,000: a <button type="button" class="term" data-k="firefly">firefly</button>.</p></div></aside><div class="b-text prose"><p>That is the whole problem. The average is always right, but it is made of rare, huge samples. After 40 samples most pixels have not found the sun yet, and a few have found it once: bright <button type="button" class="term" data-k="firefly">fireflies</button> on a dark background.</p></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">Count how often a bounce finds the sun</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>The prelude now contains your loop <code>radiance</code>, a sun direction <code>SUN_DIR</code> and <code>SUN_COS</code>, the cosine of the sun's angular radius (5°). A direction <code>d</code> points into the sun when <code>dot(d, SUN_DIR) &gt; SUN_COS</code>.</p>
+<p>Write <code>sunHitShare(N)</code>: draw N directions with <code>sampleHemisphere([0, 1, 0])</code> (a floor facing up) and return the share of them that point into the sun. The program compares it with the prediction Ω_sun / 2π = 1 − SUN_COS (the sun's solid angle as a share of the hemisphere), then renders the scene with <code>sunnySky</code>: a dimmer sky plus a sun of radiance ~400.</p></div><details class="cb-prelude"><summary>Code already written for you (124 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---- camera (lesson 4): vertical field of view, y = 0 is the top row ----</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * PI / <span class="t-n">360</span>) };
+}
+<span class="t-c">// (x, y) may be fractional: x + random() - 0.5 jitters the ray inside the pixel.</span>
+<span class="t-c">// w, h are optional (default: the canvas size), handy for split-screen images.</span>
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y, w, h) {
+  w = w || width; h = h || height;
+  <span class="t-k">var</span> u = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / w - <span class="t-n">1</span>) * cam.tanHalf * (w / h);
+  <span class="t-k">var</span> v = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / h) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, u), <span class="t-f">mul</span>(cam.up, v)))) };
+}
+
+<span class="t-c">// ---- shapes (lessons 5 and 6): nearest t &gt; 1e-4, or Infinity ----</span>
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center);
+  <span class="t-k">var</span> b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc);
+  <span class="t-k">if</span> (-b - q &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b - q;
+  <span class="t-k">if</span> (-b + q &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b + q;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, p) {
+  <span class="t-k">var</span> den = <span class="t-f">dot</span>(d, p.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(p.point, o), p.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitBox</span>(o, d, b) {
+  <span class="t-k">var</span> t0 = -<span class="t-t">Infinity</span>, t1 = <span class="t-t">Infinity</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> inv = <span class="t-n">1</span> / d[i];
+    <span class="t-k">var</span> a = (b.min[i] - o[i]) * inv, c = (b.max[i] - o[i]) * inv;
+    <span class="t-k">if</span> (a &gt; c) { <span class="t-k">var</span> s = a; a = c; c = s; }
+    <span class="t-k">if</span> (a &gt; t0) t0 = a;
+    <span class="t-k">if</span> (c &lt; t1) t1 = c;
+  }
+  <span class="t-k">if</span> (t0 &gt; t1) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">if</span> (t0 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t0;
+  <span class="t-k">if</span> (t1 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t1;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">normalAt</span>(obj, p) {
+  <span class="t-k">if</span> (obj.type === <span class="t-s">'sphere'</span>) <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">sub</span>(p, obj.center));
+  <span class="t-k">if</span> (obj.type === <span class="t-s">'plane'</span>) <span class="t-k">return</span> obj.normal;
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, n = [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>];
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> dl = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - obj.min[i]), dh = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - obj.max[i]);
+    <span class="t-k">if</span> (dl &lt; best) { best = dl; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = -<span class="t-n">1</span>; }
+    <span class="t-k">if</span> (dh &lt; best) { best = dh; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = <span class="t-n">1</span>; }
+  }
+  <span class="t-k">return</span> n;
+}
+<span class="t-c">// nearest hit: { t, p, n, obj } with n facing against d, or null</span>
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> k = <span class="t-n">0</span>; k &lt; scene.objects.length; k++) {
+    <span class="t-k">var</span> ob = scene.objects[k];
+    <span class="t-k">var</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : ob.type === <span class="t-s">'plane'</span> ? <span class="t-f">hitPlane</span>(o, d, ob) : <span class="t-f">hitBox</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">var</span> n = <span class="t-f">normalAt</span>(obj, p);
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(n, d) &gt; <span class="t-n">0</span>) n = <span class="t-f">mul</span>(n, -<span class="t-n">1</span>);
+  <span class="t-k">return</span> { t: best, p: p, n: n, obj: obj };
+}
+
+<span class="t-c">// ---- random directions (lesson 11) ----</span>
+<span class="t-c">// uniform on the hemisphere around n: pdf = 1 / (2π) per steradian.</span>
+<span class="t-c">// A uniform point on the whole sphere (height z uniform in [-1, 1]),</span>
+<span class="t-c">// mirrored to the side of n when it lands below the surface.</span>
+<span class="t-k">function</span> <span class="t-f">sampleHemisphere</span>(n) {
+  <span class="t-k">var</span> z = <span class="t-n">1</span> - <span class="t-n">2</span> * <span class="t-f">random</span>(), r = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - z * z)), phi = <span class="t-n">2</span> * PI * <span class="t-f">random</span>();
+  <span class="t-k">var</span> w = [r * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi), r * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi), z];
+  <span class="t-k">return</span> <span class="t-f">dot</span>(w, n) &lt; <span class="t-n">0</span> ? <span class="t-f">mul</span>(w, -<span class="t-n">1</span>) : w;
+}
+
+<span class="t-c">// ---- the world ----</span>
+<span class="t-k">function</span> <span class="t-f">skyBlue</span>(d) {
+  <span class="t-k">if</span> (d[<span class="t-n">1</span>] &lt; <span class="t-n">0</span>) <span class="t-k">return</span> [<span class="t-n">0.35</span>, <span class="t-n">0.32</span>, <span class="t-n">0.3</span>];
+  <span class="t-k">var</span> t = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(d[<span class="t-n">1</span>]);
+  <span class="t-k">return</span> <span class="t-f">mix</span>([<span class="t-n">1.1</span>, <span class="t-n">1.0</span>, <span class="t-n">0.88</span>], [<span class="t-n">0.25</span>, <span class="t-n">0.45</span>, <span class="t-n">1.0</span>], t);
+}
+<span class="t-k">var</span> SUN_DIR = <span class="t-f">normalize</span>([-<span class="t-n">0.55</span>, <span class="t-n">0.62</span>, <span class="t-n">0.55</span>]);
+<span class="t-k">var</span> SUN_COS = <span class="t-t">Math</span>.<span class="t-f">cos</span>(<span class="t-n">5</span> * PI / <span class="t-n">180</span>);
+<span class="t-k">function</span> <span class="t-f">sunnySky</span>(d) {
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) <span class="t-k">return</span> [<span class="t-n">420</span>, <span class="t-n">385</span>, <span class="t-n">330</span>];
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">skyBlue</span>(d), <span class="t-n">0.5</span>);
+}
+<span class="t-k">function</span> <span class="t-f">background</span>(scene, d) {
+  <span class="t-k">return</span> scene.sky ? scene.<span class="t-f">sky</span>(d) : [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+}
+<span class="t-k">var</span> scene = {
+  maxDepth: <span class="t-n">6</span>,
+  sky: skyBlue,
+  objects: [
+    { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { color: [<span class="t-n">0.72</span>, <span class="t-n">0.72</span>, <span class="t-n">0.72</span>] } },
+    { type: <span class="t-s">'box'</span>, min: [-<span class="t-n">2.35</span>, <span class="t-n">0</span>, -<span class="t-n">6.5</span>], max: [-<span class="t-n">2.1</span>, <span class="t-n">2.4</span>, <span class="t-n">0.5</span>], material: { color: [<span class="t-n">0.85</span>, <span class="t-n">0.1</span>, <span class="t-n">0.07</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">0.15</span>, <span class="t-n">1</span>, -<span class="t-n">3.4</span>], radius: <span class="t-n">1</span>, material: { color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.35</span>, <span class="t-n">0.5</span>, -<span class="t-n">1.9</span>], radius: <span class="t-n">0.5</span>, material: { color: [<span class="t-n">0.15</span>, <span class="t-n">0.35</span>, <span class="t-n">0.85</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.45</span>, <span class="t-n">0.6</span>, -<span class="t-n">2.4</span>], radius: <span class="t-n">0.6</span>, material: { color: [<span class="t-n">0.95</span>, <span class="t-n">0.65</span>, <span class="t-n">0.2</span>] } },
+  ],
+};
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0.6</span>, <span class="t-n">1.25</span>, <span class="t-n">2.2</span>], [-<span class="t-n">0.35</span>, <span class="t-n">0.65</span>, -<span class="t-n">2.6</span>], <span class="t-n">42</span>);
+
+<span class="t-c">// the same estimator, unrolled into a loop with a throughput</span>
+<span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">var</span> T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>];
+  <span class="t-k">for</span> (<span class="t-k">var</span> depth = <span class="t-n">0</span>; ; depth++) {
+    <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <span class="t-k">if</span> (!hit) <span class="t-k">return</span> <span class="t-f">mul</span>(T, <span class="t-f">background</span>(scene, d));
+    <span class="t-k">if</span> (depth &gt;= scene.maxDepth) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+    <span class="t-k">var</span> wi = <span class="t-f">sampleHemisphere</span>(hit.n);
+    T = <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(hit.obj.material.color, <span class="t-n">2</span> * <span class="t-f">dot</span>(wi, hit.n)));
+    o = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(hit.n, <span class="t-n">1e-4</span>));
+    d = wi;
+  }
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 339px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 339px; width: max(100%, 1040px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">sunHitShare</span>(N) {
+  <span class="t-k">let</span> hits = <span class="t-n">0</span>;
+  <span class="t-c">// TODO: N uniform directions around [0, 1, 0]; count those with dot(d, SUN_DIR) &gt; SUN_COS</span>
+  <span class="t-k">return</span> <span class="t-n">0</span>;
+}
+
+<span class="t-k">const</span> share = <span class="t-f">sunHitShare</span>(<span class="t-n">200000</span>);
+<span class="t-f">log</span>(<span class="t-s">'share of bounces that find the sun: '</span> + share.<span class="t-f">toFixed</span>(<span class="t-n">5</span>) + <span class="t-s">'   predicted 1 − SUN_COS = '</span> + (<span class="t-n">1</span> - SUN_COS).<span class="t-f">toFixed</span>(<span class="t-n">5</span>));
+<span class="t-f">log</span>(<span class="t-s">'that is about 1 in '</span> + <span class="t-t">Math</span>.<span class="t-f">round</span>(<span class="t-n">1</span> / <span class="t-t">Math</span>.<span class="t-f">max</span>(share, <span class="t-n">1e-9</span>)));
+
+<span class="t-k">const</span> sunny = <span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { sky: sunnySky });
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(sunny, r.o, r.d);
+}, { frames: <span class="t-n">40</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: <span class="t-n">0.4</span> });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">sunHitShare</span>(N) {
+  <span class="t-k">let</span> hits = <span class="t-n">0</span>;
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">const</span> share = <span class="t-f">sunHitShare</span>(<span class="t-n">200000</span>);
+<span class="t-f">log</span>(<span class="t-s">'share of bounces that find the sun: '</span> + share.<span class="t-f">toFixed</span>(<span class="t-n">5</span>) + <span class="t-s">'   predicted 1 − SUN_COS = '</span> + (<span class="t-n">1</span> - SUN_COS).<span class="t-f">toFixed</span>(<span class="t-n">5</span>));
+<span class="t-f">log</span>(<span class="t-s">'that is about 1 in '</span> + <span class="t-t">Math</span>.<span class="t-f">round</span>(<span class="t-n">1</span> / <span class="t-t">Math</span>.<span class="t-f">max</span>(share, <span class="t-n">1e-9</span>)));
+
+<span class="t-k">const</span> sunny = <span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { sky: sunnySky });
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(sunny, r.o, r.d);
+}, { frames: <span class="t-n">40</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: <span class="t-n">0.4</span> });</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 240 × 135 · x 0…239 → right, y 0…134 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (2 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-nerd"><div class="co-k">Nerd corner</div><div class="co-t">Same average, terrible variance</div><div class="prose"><p>The check computes the exact answer for a white floor lit only by the sun: <code>L = (1/π) · E</code> with irradiance <code>E = L_sun · Ω_sun · cos θ_sun</code>, the formulas of lesson 10. The Monte Carlo average matches it: the estimator is <b>unbiased</b>. But a sample is either 0 (99.6% of the time) or about 2 · 400 · cos ≈ 500. When a sample is "hit with chance p, else 0", its standard deviation is √((1 − p)/p) times its mean: about 16 here, which is why 3% noise needs hundreds of thousands of samples per pixel, as the widget showed.</p><p>The cure, in lesson 16, is <b>next event estimation</b>: at every bounce, also aim one ray straight at the sun (as in lesson 7) and add its contribution with the right pdf. Same physics, a thousand times less noise.</p></div></aside><h2 class="b-h" id="s-path-tracing-43">How many bounces?</h2><div class="b-text prose"><p>Each bounce multiplies the throughput by about the albedo (on average). With albedo 0.7, the second bounce carries 70% of the first, the third 49%, the fifth 24%. The light keeps arriving, smaller each time, like an echo. In a white room (albedo 0.9) half the light reaching your eye has bounced more than six times.</p></div><div class="b-table"><table><thead><tr><th>Bounces allowed</th><th>What you get</th><th>Missing</th></tr></thead><tbody><tr><td>1</td><td>Sky light on every surface that sees the sky, black where paths hit another object first</td><td>All <button type="button" class="term" data-k="indirect light">indirect light</button>: contact shadows are too dark, no colour bleeding</td></tr><tr><td>2</td><td>Light bounced once off other objects: the floor next to the red wall turns pink</td><td>Light that needs two or more bounces to reach the camera</td></tr><tr><td>8</td><td>Almost converged for these albedos</td><td>0.7⁸ ≈ 6% per path at most, usually far less</td></tr><tr><td>∞ (Russian roulette)</td><td>The exact solution of the rendering equation, without bias</td><td>Nothing; lesson 13 shows how to stop paths randomly without losing energy</td></tr></tbody></table></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">One, two, eight bounces, side by side</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>The prelude now contains the loop version of <code>radiance</code>. Make a split-screen image: the left third with at most 1 bounce, the middle with 2, the right with 8.</p>
+<ol><li>Write <code>bouncesFor(x)</code> that returns 1 for <code>x &lt; width/3</code>, 2 for the middle third and 8 for the right third.</li>
+<li>Write <code>averageRadiance(sc, o, d, N)</code>: call <code>radiance(sc, o, d)</code> N times and return the average colour. You will use it to measure colour bleeding as numbers, not only by eye.</li></ol>
+<p>The render code is already written: each panel is a 120 × 120 square image with its own <code>maxDepth</code>. It also logs the colour of a floor point next to the red wall for every bounce count.</p></div><details class="cb-prelude"><summary>Code already written for you (124 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---- camera (lesson 4): vertical field of view, y = 0 is the top row ----</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * PI / <span class="t-n">360</span>) };
+}
+<span class="t-c">// (x, y) may be fractional: x + random() - 0.5 jitters the ray inside the pixel.</span>
+<span class="t-c">// w, h are optional (default: the canvas size), handy for split-screen images.</span>
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y, w, h) {
+  w = w || width; h = h || height;
+  <span class="t-k">var</span> u = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / w - <span class="t-n">1</span>) * cam.tanHalf * (w / h);
+  <span class="t-k">var</span> v = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / h) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, u), <span class="t-f">mul</span>(cam.up, v)))) };
+}
+
+<span class="t-c">// ---- shapes (lessons 5 and 6): nearest t &gt; 1e-4, or Infinity ----</span>
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center);
+  <span class="t-k">var</span> b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc);
+  <span class="t-k">if</span> (-b - q &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b - q;
+  <span class="t-k">if</span> (-b + q &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b + q;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, p) {
+  <span class="t-k">var</span> den = <span class="t-f">dot</span>(d, p.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(p.point, o), p.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitBox</span>(o, d, b) {
+  <span class="t-k">var</span> t0 = -<span class="t-t">Infinity</span>, t1 = <span class="t-t">Infinity</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> inv = <span class="t-n">1</span> / d[i];
+    <span class="t-k">var</span> a = (b.min[i] - o[i]) * inv, c = (b.max[i] - o[i]) * inv;
+    <span class="t-k">if</span> (a &gt; c) { <span class="t-k">var</span> s = a; a = c; c = s; }
+    <span class="t-k">if</span> (a &gt; t0) t0 = a;
+    <span class="t-k">if</span> (c &lt; t1) t1 = c;
+  }
+  <span class="t-k">if</span> (t0 &gt; t1) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">if</span> (t0 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t0;
+  <span class="t-k">if</span> (t1 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t1;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">normalAt</span>(obj, p) {
+  <span class="t-k">if</span> (obj.type === <span class="t-s">'sphere'</span>) <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">sub</span>(p, obj.center));
+  <span class="t-k">if</span> (obj.type === <span class="t-s">'plane'</span>) <span class="t-k">return</span> obj.normal;
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, n = [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>];
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> dl = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - obj.min[i]), dh = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - obj.max[i]);
+    <span class="t-k">if</span> (dl &lt; best) { best = dl; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = -<span class="t-n">1</span>; }
+    <span class="t-k">if</span> (dh &lt; best) { best = dh; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = <span class="t-n">1</span>; }
+  }
+  <span class="t-k">return</span> n;
+}
+<span class="t-c">// nearest hit: { t, p, n, obj } with n facing against d, or null</span>
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> k = <span class="t-n">0</span>; k &lt; scene.objects.length; k++) {
+    <span class="t-k">var</span> ob = scene.objects[k];
+    <span class="t-k">var</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : ob.type === <span class="t-s">'plane'</span> ? <span class="t-f">hitPlane</span>(o, d, ob) : <span class="t-f">hitBox</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">var</span> n = <span class="t-f">normalAt</span>(obj, p);
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(n, d) &gt; <span class="t-n">0</span>) n = <span class="t-f">mul</span>(n, -<span class="t-n">1</span>);
+  <span class="t-k">return</span> { t: best, p: p, n: n, obj: obj };
+}
+
+<span class="t-c">// ---- random directions (lesson 11) ----</span>
+<span class="t-c">// uniform on the hemisphere around n: pdf = 1 / (2π) per steradian.</span>
+<span class="t-c">// A uniform point on the whole sphere (height z uniform in [-1, 1]),</span>
+<span class="t-c">// mirrored to the side of n when it lands below the surface.</span>
+<span class="t-k">function</span> <span class="t-f">sampleHemisphere</span>(n) {
+  <span class="t-k">var</span> z = <span class="t-n">1</span> - <span class="t-n">2</span> * <span class="t-f">random</span>(), r = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - z * z)), phi = <span class="t-n">2</span> * PI * <span class="t-f">random</span>();
+  <span class="t-k">var</span> w = [r * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi), r * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi), z];
+  <span class="t-k">return</span> <span class="t-f">dot</span>(w, n) &lt; <span class="t-n">0</span> ? <span class="t-f">mul</span>(w, -<span class="t-n">1</span>) : w;
+}
+
+<span class="t-c">// ---- the world ----</span>
+<span class="t-k">function</span> <span class="t-f">skyBlue</span>(d) {
+  <span class="t-k">if</span> (d[<span class="t-n">1</span>] &lt; <span class="t-n">0</span>) <span class="t-k">return</span> [<span class="t-n">0.35</span>, <span class="t-n">0.32</span>, <span class="t-n">0.3</span>];
+  <span class="t-k">var</span> t = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(d[<span class="t-n">1</span>]);
+  <span class="t-k">return</span> <span class="t-f">mix</span>([<span class="t-n">1.1</span>, <span class="t-n">1.0</span>, <span class="t-n">0.88</span>], [<span class="t-n">0.25</span>, <span class="t-n">0.45</span>, <span class="t-n">1.0</span>], t);
+}
+<span class="t-k">var</span> SUN_DIR = <span class="t-f">normalize</span>([-<span class="t-n">0.55</span>, <span class="t-n">0.62</span>, <span class="t-n">0.55</span>]);
+<span class="t-k">var</span> SUN_COS = <span class="t-t">Math</span>.<span class="t-f">cos</span>(<span class="t-n">5</span> * PI / <span class="t-n">180</span>);
+<span class="t-k">function</span> <span class="t-f">sunnySky</span>(d) {
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) <span class="t-k">return</span> [<span class="t-n">420</span>, <span class="t-n">385</span>, <span class="t-n">330</span>];
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">skyBlue</span>(d), <span class="t-n">0.5</span>);
+}
+<span class="t-k">function</span> <span class="t-f">background</span>(scene, d) {
+  <span class="t-k">return</span> scene.sky ? scene.<span class="t-f">sky</span>(d) : [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+}
+<span class="t-k">var</span> scene = {
+  maxDepth: <span class="t-n">6</span>,
+  sky: skyBlue,
+  objects: [
+    { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { color: [<span class="t-n">0.72</span>, <span class="t-n">0.72</span>, <span class="t-n">0.72</span>] } },
+    { type: <span class="t-s">'box'</span>, min: [-<span class="t-n">2.35</span>, <span class="t-n">0</span>, -<span class="t-n">6.5</span>], max: [-<span class="t-n">2.1</span>, <span class="t-n">2.4</span>, <span class="t-n">0.5</span>], material: { color: [<span class="t-n">0.85</span>, <span class="t-n">0.1</span>, <span class="t-n">0.07</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">0.15</span>, <span class="t-n">1</span>, -<span class="t-n">3.4</span>], radius: <span class="t-n">1</span>, material: { color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.35</span>, <span class="t-n">0.5</span>, -<span class="t-n">1.9</span>], radius: <span class="t-n">0.5</span>, material: { color: [<span class="t-n">0.15</span>, <span class="t-n">0.35</span>, <span class="t-n">0.85</span>] } },
+    { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.45</span>, <span class="t-n">0.6</span>, -<span class="t-n">2.4</span>], radius: <span class="t-n">0.6</span>, material: { color: [<span class="t-n">0.95</span>, <span class="t-n">0.65</span>, <span class="t-n">0.2</span>] } },
+  ],
+};
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0.6</span>, <span class="t-n">1.25</span>, <span class="t-n">2.2</span>], [-<span class="t-n">0.35</span>, <span class="t-n">0.65</span>, -<span class="t-n">2.6</span>], <span class="t-n">42</span>);
+
+<span class="t-c">// the same estimator, unrolled into a loop with a throughput</span>
+<span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">var</span> T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>];
+  <span class="t-k">for</span> (<span class="t-k">var</span> depth = <span class="t-n">0</span>; ; depth++) {
+    <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <span class="t-k">if</span> (!hit) <span class="t-k">return</span> <span class="t-f">mul</span>(T, <span class="t-f">background</span>(scene, d));
+    <span class="t-k">if</span> (depth &gt;= scene.maxDepth) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+    <span class="t-k">var</span> wi = <span class="t-f">sampleHemisphere</span>(hit.n);
+    T = <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(hit.obj.material.color, <span class="t-n">2</span> * <span class="t-f">dot</span>(wi, hit.n)));
+    o = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(hit.n, <span class="t-n">1e-4</span>));
+    d = wi;
+  }
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 570px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 570px; width: max(100%, 1316px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">bouncesFor</span>(x) {
+  <span class="t-c">// TODO: 1, 2 or 8 depending on which third of the canvas x is in</span>
+  <span class="t-k">return</span> <span class="t-n">1</span>;
+}
+
+<span class="t-k">function</span> <span class="t-f">averageRadiance</span>(sc, o, d, N) {
+  <span class="t-c">// TODO: average N calls of radiance(sc, o, d)</span>
+  <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+}
+
+<span class="t-k">const</span> panel = width / <span class="t-n">3</span>;
+<span class="t-k">const</span> scenes = { <span class="t-n">1</span>: <span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { maxDepth: <span class="t-n">1</span> }), <span class="t-n">2</span>: <span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { maxDepth: <span class="t-n">2</span> }), <span class="t-n">8</span>: <span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { maxDepth: <span class="t-n">8</span> }) };
+<span class="t-k">const</span> near_cam = <span class="t-f">makeCamera</span>([<span class="t-n">0.2</span>, <span class="t-n">1.1</span>, <span class="t-n">1.6</span>], [-<span class="t-n">0.9</span>, <span class="t-n">0.5</span>, -<span class="t-n">2.4</span>], <span class="t-n">50</span>);
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> k = <span class="t-f">bouncesFor</span>(x);
+  <span class="t-k">const</span> px = x % panel;
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(near_cam, px + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, panel, height);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scenes[k] || scene, r.o, r.d);
+}, { frames: <span class="t-n">40</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: <span class="t-n">0.4</span> });
+
+<span class="t-c">// a point on the floor 0.3 units from the red wall, looking straight down at it</span>
+<span class="t-k">const</span> P = [-<span class="t-n">1.8</span>, <span class="t-n">1</span>, -<span class="t-n">3.5</span>];
+<span class="t-k">for</span> (<span class="t-k">const</span> k <span class="t-k">of</span> [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">4</span>, <span class="t-n">8</span>]) {
+  <span class="t-k">const</span> c = <span class="t-f">averageRadiance</span>(<span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { maxDepth: k }), P, [<span class="t-n">0</span>, -<span class="t-n">1</span>, <span class="t-n">0</span>], <span class="t-n">4000</span>);
+  <span class="t-f">log</span>(k + <span class="t-s">' bounces: ['</span> + c.<span class="t-f">map</span>(v =&gt; v.<span class="t-f">toFixed</span>(<span class="t-n">3</span>)).<span class="t-f">join</span>(<span class="t-s">', '</span>) + <span class="t-s">']  red/green = '</span> + (c[<span class="t-n">0</span>] / <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">1e-6</span>, c[<span class="t-n">1</span>])).<span class="t-f">toFixed</span>(<span class="t-n">2</span>));
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">bouncesFor</span>(x) {
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">function</span> <span class="t-f">averageRadiance</span>(sc, o, d, N) {
+  <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">const</span> panel = width / <span class="t-n">3</span>;
+<span class="t-k">const</span> scenes = { <span class="t-n">1</span>: <span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { maxDepth: <span class="t-n">1</span> }), <span class="t-n">2</span>: <span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { maxDepth: <span class="t-n">2</span> }), <span class="t-n">8</span>: <span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { maxDepth: <span class="t-n">8</span> }) };
+<span class="t-k">const</span> near_cam = <span class="t-f">makeCamera</span>([<span class="t-n">0.2</span>, <span class="t-n">1.1</span>, <span class="t-n">1.6</span>], [-<span class="t-n">0.9</span>, <span class="t-n">0.5</span>, -<span class="t-n">2.4</span>], <span class="t-n">50</span>);
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> k = <span class="t-f">bouncesFor</span>(x);
+  <span class="t-k">const</span> px = x % panel;
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(near_cam, px + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, panel, height);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scenes[k] || scene, r.o, r.d);
+}, { frames: <span class="t-n">40</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: <span class="t-n">0.4</span> });
+
+<span class="t-c">// a point on the floor 0.3 units from the red wall, looking straight down at it</span>
+<span class="t-k">const</span> P = [-<span class="t-n">1.8</span>, <span class="t-n">1</span>, -<span class="t-n">3.5</span>];
+<span class="t-k">for</span> (<span class="t-k">const</span> k <span class="t-k">of</span> [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">4</span>, <span class="t-n">8</span>]) {
+  <span class="t-k">const</span> c = <span class="t-f">averageRadiance</span>(<span class="t-t">Object</span>.<span class="t-f">assign</span>({}, scene, { maxDepth: k }), P, [<span class="t-n">0</span>, -<span class="t-n">1</span>, <span class="t-n">0</span>], <span class="t-n">4000</span>);
+  <span class="t-f">log</span>(k + <span class="t-s">' bounces: ['</span> + c.<span class="t-f">map</span>(v =&gt; v.<span class="t-f">toFixed</span>(<span class="t-n">3</span>)).<span class="t-f">join</span>(<span class="t-s">', '</span>) + <span class="t-s">']  red/green = '</span> + (c[<span class="t-n">0</span>] / <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">1e-6</span>, c[<span class="t-n">1</span>])).<span class="t-f">toFixed</span>(<span class="t-n">2</span>));
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 360 × 120 · x 0…359 → right, y 0…119 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (2 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">With at most 1 bounce, why is the floor right next to the red wall not pink at all?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>Because the red wall absorbs the sky light</span></button><button class="opt"><span class="mk">B</span><span>Because a path that hits the red wall on its first bounce has no bounce left to reach the sky, so it brings 0, not red light</span></button><button class="opt"><span class="mk">C</span><span>Because uniform sampling never picks directions toward the wall</span></button><button class="opt"><span class="mk">D</span><span>Because 40 frames are not enough</span></button></div><div class="explain prose"></div></div><div class="b-recap"><div class="co-k">What you now know</div><ul><li>The <button type="button" class="term" data-k="rendering equation">rendering equation</button>: Lo = Le + ∫ f · Li · cos θ dω, with Li at x equal to Lo at the next surface. It is recursive because light bounces.</li><li>One random direction per bounce gives an unbiased one-sample <button type="button" class="term" data-k="estimator">estimator</button>: f · Li · cos / p. For Lambert + uniform sampling, that is 2 · albedo · cos · Li.</li><li>Following one chain of rays per sample (a path) instead of a tree keeps the cost linear in the number of bounces.</li><li>The <button type="button" class="term" data-k="throughput">throughput</button> T is the product of the bounce weights; a loop that multiplies T is the standard form of a path tracer.</li><li>Averaging N paths per pixel reduces the noise like 1/√N; small bright lights found by chance make <button type="button" class="term" data-k="firefly">fireflies</button>.</li><li>A bounce limit removes <button type="button" class="term" data-k="indirect light">indirect light</button> and <button type="button" class="term" data-k="colour bleeding">colour bleeding</button>: that is bias, not noise.</li></ul></div><div class="b-text prose"><p><b>Next:</b> uniform sampling wastes half its samples on grazing directions that the cosine almost zeroes out. In lesson 13 you will sample directions in proportion to the cosine, watch the 2 · cos weight collapse into just the albedo, stop paths with Russian roulette without adding bias, and spread samples evenly over the pixel. Same image, a fraction of the noise.</p></div><div class="l-nav"><a class="btn" href="lessons/monte-carlo/">← 11. Monte Carlo: integrals by rolling dice</a><span class="l-prog">0 / 7 done</span><a class="btn pri" href="lessons/sampling/">13. Smarter samples: cosine weighting, Russian roulette, strata →</a></div></article></main><div class="pop" hidden=""></div>
+
+
+<i style="position: absolute; width: 0px; height: 0px; overflow: hidden; pointer-events: none; color: var(--panel);"></i>
+<script>window.BOOK_SITE={"route":{"kind":"lesson","id":"path-tracing"}};</script>
+<script src="assets/book.js?v=e34a7d0d21"></script>
+<script>Course.boot();</script>
+</body>
+</html>

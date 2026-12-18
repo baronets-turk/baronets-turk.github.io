@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<title>Lesson 22. The playground — Light by Hand</title>
+<script>if(/\.github\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-M6NPD649';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());}</script>
+<meta name="google-site-verification" content="D7VQWYTaBgmdngYfN_KKd0q25vsst70jBnUuf95q4PQ">
+<meta name="description" content="Two complete path tracers, one on the CPU and one on the GPU, with glass, metals and a sun. No checks, no grades: change everything.">
+<link rel="canonical" href="https://baronets-turk.github.io/light-by-hand/lessons/playground/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Light by Hand">
+<meta property="og:title" content="Lesson 22. The playground — Light by Hand">
+<meta property="og:description" content="Two complete path tracers, one on the CPU and one on the GPU, with glass, metals and a sun. No checks, no grades: change everything.">
+<meta property="og:url" content="https://baronets-turk.github.io/light-by-hand/lessons/playground/">
+<meta property="og:image" content="https://baronets-turk.github.io/light-by-hand/assets/og.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23ffd2a8'/%3E%3Cstop offset='.45' stop-color='%23f26b21'/%3E%3Cstop offset='1' stop-color='%23a33a08'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('lightbyhand.v1.theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/book.css?v=e2ac6abcab">
+</head>
+<body>
+<header class="topbar"><button class="btn ghost" id="navBtn">☰ Lessons</button><a href="./" class="brand"><span class="dot"></span>Light by Hand</a></header><nav class="side">
+    <a class="brand" href="./"><span class="dot"></span>Light by Hand</a>
+    <div class="overall"><div class="bar"><i style="width:0.0%"></i></div><span>0 / 140 exercises and quizzes</span><div id="syncState" class="sync s-local">Progress saved in this browser</div></div>
+    <div class="part"><div class="pn">Start here</div><a class="li" href="lessons/welcome/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">0</span><span class="t">What rendering really is</span></a></div><div class="part"><div class="pn">Foundations</div><a class="li" href="lessons/pixels/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">1</span><span class="t">Pixels, colour and light</span></a><a class="li" href="lessons/vectors/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">2</span><span class="t">Vectors: arrows that do math</span></a><a class="li" href="lessons/dot-cross/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">3</span><span class="t">Dot and cross: angles, light and frames</span></a></div><div class="part"><div class="pn">Ray tracing</div><a class="li" href="lessons/camera/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">4</span><span class="t">Rays and a camera made of them</span></a><a class="li" href="lessons/sphere/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">5</span><span class="t">Hitting a sphere</span></a><a class="li" href="lessons/shapes/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">6</span><span class="t">Planes, boxes and a whole scene</span></a><a class="li" href="lessons/shading/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">7</span><span class="t">Light and shadow</span></a><a class="li" href="lessons/mirrors-glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">8</span><span class="t">Mirrors and recursion</span></a><a class="li" href="lessons/glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">9</span><span class="t">Glass</span></a></div><div class="part"><div class="pn">The physics of light</div><a class="li" href="lessons/radiometry/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">10</span><span class="t">Measuring light: watts, steradians and radiance</span></a><a class="li" href="lessons/monte-carlo/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">11</span><span class="t">Monte Carlo: integrals by rolling dice</span></a><a class="li" href="lessons/path-tracing/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">12</span><span class="t">Path tracing: the rendering equation, solved by dice</span></a><a class="li" href="lessons/sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">13</span><span class="t">Smarter samples: cosine weighting, Russian roulette, strata</span></a><a class="li" href="lessons/microfacets/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">14</span><span class="t">Microfacets: metals, plastic and everything glossy</span></a><a class="li" href="lessons/ggx-sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">15</span><span class="t">Sampling glossy surfaces</span></a><a class="li" href="lessons/nee-mis/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">16</span><span class="t">Less noise: aim at the light, then mix strategies</span></a></div><div class="part"><div class="pn">The GPU</div><a class="li" href="lessons/gpu/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">17</span><span class="t">The GPU: a million tiny painters</span></a><a class="li" href="lessons/gpu-path-tracer/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">18</span><span class="t">A path tracer on the GPU</span></a><a class="li" href="lessons/camera-effects/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">19</span><span class="t">A real camera: edges, focus and film</span></a><a class="li" href="lessons/spectral/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">20</span><span class="t">Rainbows: spectral rendering, and reading your own demo</span></a></div><div class="part"><div class="pn">Going pro</div><a class="li" href="lessons/going-pro/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">21</span><span class="t">Going pro: triangles, BVHs, textures and denoising</span></a><a class="li on" href="lessons/playground/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">22</span><span class="t">The playground</span></a><a class="li" href="lessons/cheatsheet/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">23</span><span class="t">Cheat sheet: every formula on one page</span></a></div>
+    <div class="part"><div class="pn">Extras</div><a class="li" href="glossary/"><span class="n">Aa</span><span class="t">Glossary (190 terms)</span></a></div>
+    <div class="side-foot"><button class="btn ghost" id="themeBtn">Theme: auto</button></div></nav><div class="scrim"></div><main class="main"><article class="lesson"><header class="l-head"><div class="l-num"><span>Lesson · Going pro · about 45 min</span>22</div><h1>The playground</h1></header><p class="l-sum">Two complete path tracers, one on the CPU and one on the GPU, with glass, metals and a sun. No checks, no grades: change everything.</p><div class="l-goals"><div class="co-k">By the end you will</div><ul><li>read a complete path tracer and recognise every piece from the course</li><li>change scenes, materials and lights with confidence</li><li>debug a renderer with the classic tricks: normal views, single-bounce views, NaN hunting</li></ul></div><nav class="l-toc"><span>On this page</span><a href="lessons/playground/" data-to="s-playground-0">Your renderer, your rules</a><a href="lessons/playground/" data-to="s-playground-3">The GPU path tracer</a><a href="lessons/playground/" data-to="s-playground-7">Challenges</a><a href="lessons/playground/" data-to="s-playground-10">The CPU path tracer</a><a href="lessons/playground/" data-to="s-playground-14">Debugging like a pro</a></nav><h2 class="b-h" id="s-playground-0">Your renderer, your rules</h2><div class="b-text prose"><p>Everything from the course is now in two programs below. The JavaScript one is slow and easy to read; it is the reference you can reason about. The GLSL one runs on the <button type="button" class="term" data-k="gpu">gpu</button> and converges to a clean image in seconds; it is the one you show your friends. Both trace the same scene: a glass ball, gold, copper, a mirror, matte coloured balls and a sun low in the sky.</p>
+<p>This is a <button type="button" class="term" data-k="sandbox">sandbox</button>. Nothing here is checked. Your edits are saved in the browser, and <b>Reset</b> brings back the original whenever you break something (you will, and that is the point).</p></div><div class="b-table"><table><thead><tr><th>Where in the code</th><th>What it does</th><th>Taught in</th></tr></thead><tbody><tr><td><code>hitSphere</code>, <code>intersect</code></td><td>Find the nearest surface along a ray</td><td>Lessons 5–6 (GLSL: 17)</td></tr><tr><td><code>getMaterial</code> / <code>scene</code></td><td>Materials: diffuse, metal (GGX microfacets), glass (Fresnel + Snell)</td><td>Lessons 7–9, 14</td></tr><tr><td><code>onb</code>, <code>sampleCosine</code>, <code>sampleGGX</code>, <code>sampleCone</code></td><td>Importance sampling of the BRDF and of the sun</td><td>Lessons 13–16</td></tr><tr><td>the <code>radiance</code> loop</td><td>Path tracing: bounce, multiply the throughput, Russian roulette</td><td>Lessons 12–13, 18</td></tr><tr><td>the sun block, <code>evalBsdf</code></td><td>Next event estimation and multiple importance sampling</td><td>Lessons 16, 18</td></tr><tr><td>camera, <code>APERTURE</code>, accumulation, ACES</td><td>Thin lens, progressive averaging, tone mapping</td><td>Lessons 4, 18–19</td></tr></tbody></table></div><h2 class="b-h" id="s-playground-3">The GPU path tracer</h2><div class="b-text prose"><p>Press <b>Run</b>. Each frame adds one sample per pixel; watch the noise melt. <b>Drag on the image</b> to orbit the camera (the horizontal position turns it, the vertical position raises it; clicking near the centre keeps the default view). The constants at the top of the shader are the knobs: sun height and direction, sun size, lens aperture, bounces.</p></div><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">GPU path tracer: spheres, floor, sun, sky</b><span class="cb-state">ran</span></div><div class="cb-task prose"><p>A complete RGB path tracer in about 250 lines, with the function names of lessons 18 and 19: diffuse, GGX metal and glass materials, a sun with next event estimation and MIS, a sky, a thin-lens camera and an orbit camera on the mouse. Start with the knobs at the top, then pick a challenge from the list below.</p></div><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 5400px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div><div>32</div><div>33</div><div>34</div><div>35</div><div>36</div><div>37</div><div>38</div><div>39</div><div>40</div><div>41</div><div>42</div><div>43</div><div>44</div><div>45</div><div>46</div><div>47</div><div>48</div><div>49</div><div>50</div><div>51</div><div>52</div><div>53</div><div>54</div><div>55</div><div>56</div><div>57</div><div>58</div><div>59</div><div>60</div><div>61</div><div>62</div><div>63</div><div>64</div><div>65</div><div>66</div><div>67</div><div>68</div><div>69</div><div>70</div><div>71</div><div>72</div><div>73</div><div>74</div><div>75</div><div>76</div><div>77</div><div>78</div><div>79</div><div>80</div><div>81</div><div>82</div><div>83</div><div>84</div><div>85</div><div>86</div><div>87</div><div>88</div><div>89</div><div>90</div><div>91</div><div>92</div><div>93</div><div>94</div><div>95</div><div>96</div><div>97</div><div>98</div><div>99</div><div>100</div><div>101</div><div>102</div><div>103</div><div>104</div><div>105</div><div>106</div><div>107</div><div>108</div><div>109</div><div>110</div><div>111</div><div>112</div><div>113</div><div>114</div><div>115</div><div>116</div><div>117</div><div>118</div><div>119</div><div>120</div><div>121</div><div>122</div><div>123</div><div>124</div><div>125</div><div>126</div><div>127</div><div>128</div><div>129</div><div>130</div><div>131</div><div>132</div><div>133</div><div>134</div><div>135</div><div>136</div><div>137</div><div>138</div><div>139</div><div>140</div><div>141</div><div>142</div><div>143</div><div>144</div><div>145</div><div>146</div><div>147</div><div>148</div><div>149</div><div>150</div><div>151</div><div>152</div><div>153</div><div>154</div><div>155</div><div>156</div><div>157</div><div>158</div><div>159</div><div>160</div><div>161</div><div>162</div><div>163</div><div>164</div><div>165</div><div>166</div><div>167</div><div>168</div><div>169</div><div>170</div><div>171</div><div>172</div><div>173</div><div>174</div><div>175</div><div>176</div><div>177</div><div>178</div><div>179</div><div>180</div><div>181</div><div>182</div><div>183</div><div>184</div><div>185</div><div>186</div><div>187</div><div>188</div><div>189</div><div>190</div><div>191</div><div>192</div><div>193</div><div>194</div><div>195</div><div>196</div><div>197</div><div>198</div><div>199</div><div>200</div><div>201</div><div>202</div><div>203</div><div>204</div><div>205</div><div>206</div><div>207</div><div>208</div><div>209</div><div>210</div><div>211</div><div>212</div><div>213</div><div>214</div><div>215</div><div>216</div><div>217</div><div>218</div><div>219</div><div>220</div><div>221</div><div>222</div><div>223</div><div>224</div><div>225</div><div>226</div><div>227</div><div>228</div><div>229</div><div>230</div><div>231</div><div>232</div><div>233</div><div>234</div><div>235</div><div>236</div><div>237</div><div>238</div><div>239</div><div>240</div><div>241</div><div>242</div><div>243</div><div>244</div><div>245</div><div>246</div><div>247</div><div>248</div><div>249</div><div>250</div><div>251</div><div>252</div><div>253</div><div>254</div><div>255</div><div>256</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 5400px; width: max(100%, 1040px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-c">// ===================== knobs: change me =====================</span>
+<span class="t-k">const</span> <span class="t-t">int</span>   MAX_BOUNCES = <span class="t-n">8</span>;
+<span class="t-k">const</span> <span class="t-t">float</span> SUN_ELEV  = <span class="t-n">24.0</span>;    <span class="t-c">// degrees above the horizon</span>
+<span class="t-k">const</span> <span class="t-t">float</span> SUN_AZIM  = <span class="t-n">208.0</span>;   <span class="t-c">// degrees around the vertical axis</span>
+<span class="t-k">const</span> <span class="t-t">float</span> SUN_SIZE  = <span class="t-n">0.035</span>;   <span class="t-c">// angular radius in radians (the real sun: 0.0046)</span>
+<span class="t-k">const</span> <span class="t-t">float</span> SUN_POWER = <span class="t-n">3.4</span>;     <span class="t-c">// irradiance on a surface facing the sun</span>
+<span class="t-k">const</span> <span class="t-t">float</span> APERTURE  = <span class="t-n">0.04</span>;    <span class="t-c">// lens radius; 0.0 = pinhole, everything sharp</span>
+<span class="t-k">const</span> <span class="t-t">float</span> FOV       = <span class="t-n">38.0</span>;    <span class="t-c">// vertical field of view in degrees</span>
+
+<span class="t-k">const</span> <span class="t-t">float</span> INF = <span class="t-n">1e30</span>;          <span class="t-c">// "no hit": GLSL has no Infinity (lesson 17)</span>
+<span class="t-k">const</span> <span class="t-t">float</span> EPS = <span class="t-n">1e-3</span>;          <span class="t-c">// new rays start this far off the surface (lesson 18)</span>
+
+<span class="t-c">// ===================== scene =====================</span>
+<span class="t-c">// spheres: xyz = centre, w = radius;  SMAT = material id of each sphere (the floor is material 0)</span>
+<span class="t-k">const</span> <span class="t-t">int</span> NSPH = <span class="t-n">7</span>;
+<span class="t-k">const</span> <span class="t-t">vec4</span> SPHERES[NSPH] = <span class="t-t">vec4</span>[NSPH](
+  <span class="t-t">vec4</span>( <span class="t-n">0.0</span>, <span class="t-n">1.0</span>,  <span class="t-n">0.0</span>, <span class="t-n">1.0</span>),
+  <span class="t-t">vec4</span>(-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>,  <span class="t-n">0.4</span>, <span class="t-n">0.7</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">2.1</span>, <span class="t-n">0.6</span>,  <span class="t-n">0.8</span>, <span class="t-n">0.6</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">0.9</span>, <span class="t-n">0.4</span>,  <span class="t-n">2.0</span>, <span class="t-n">0.4</span>),
+  <span class="t-t">vec4</span>(-<span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.1</span>, <span class="t-n">0.35</span>),
+  <span class="t-t">vec4</span>( <span class="t-n">3.3</span>, <span class="t-n">0.5</span>, -<span class="t-n">1.2</span>, <span class="t-n">0.5</span>),
+  <span class="t-t">vec4</span>(-<span class="t-n">3.4</span>, <span class="t-n">0.5</span>, -<span class="t-n">1.0</span>, <span class="t-n">0.5</span>)
+);
+<span class="t-k">const</span> <span class="t-t">int</span> SMAT[NSPH] = <span class="t-t">int</span>[NSPH](<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">4</span>, <span class="t-n">5</span>, <span class="t-n">6</span>, <span class="t-n">7</span>);
+
+<span class="t-c">// The Material of lesson 18. type: 0 = diffuse, 1 = metal (GGX), 2 = glass</span>
+<span class="t-k">struct</span> Material { <span class="t-t">vec3</span> color; <span class="t-t">int</span> type; <span class="t-t">float</span> rough; <span class="t-t">float</span> ior; };
+
+<span class="t-c">// Material(color, type, rough, ior) for a material id; p is the hit point (for the tiles)</span>
+Material <span class="t-f">getMaterial</span>(<span class="t-t">int</span> id, <span class="t-t">vec3</span> p) {
+  <span class="t-k">if</span> (id == <span class="t-n">0</span>) {                                   <span class="t-c">// floor: big stone tiles</span>
+    <span class="t-t">vec2</span> q = <span class="t-f">floor</span>(p.xz / <span class="t-n">1.5</span>);
+    <span class="t-t">float</span> k = <span class="t-f">mod</span>(q.x + q.y, <span class="t-n">2.0</span>);
+    <span class="t-k">return</span> <span class="t-f">Material</span>(<span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.52</span>, <span class="t-n">0.46</span>, <span class="t-n">0.38</span>), <span class="t-t">vec3</span>(<span class="t-n">0.30</span>, <span class="t-n">0.26</span>, <span class="t-n">0.22</span>), k), <span class="t-n">0</span>, <span class="t-n">1.0</span>, <span class="t-n">1.5</span>);
+  }
+  <span class="t-k">if</span> (id == <span class="t-n">1</span>) <span class="t-k">return</span> <span class="t-f">Material</span>(<span class="t-t">vec3</span>(<span class="t-n">1.0</span>), <span class="t-n">2</span>, <span class="t-n">0.0</span>, <span class="t-n">1.5</span>);                    <span class="t-c">// clear glass</span>
+  <span class="t-k">if</span> (id == <span class="t-n">2</span>) <span class="t-k">return</span> <span class="t-f">Material</span>(<span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>), <span class="t-n">1</span>, <span class="t-n">0.15</span>, <span class="t-n">1.5</span>);      <span class="t-c">// gold</span>
+  <span class="t-k">if</span> (id == <span class="t-n">3</span>) <span class="t-k">return</span> <span class="t-f">Material</span>(<span class="t-t">vec3</span>(<span class="t-n">0.70</span>, <span class="t-n">0.06</span>, <span class="t-n">0.04</span>), <span class="t-n">0</span>, <span class="t-n">1.0</span>, <span class="t-n">1.5</span>);      <span class="t-c">// matte red</span>
+  <span class="t-k">if</span> (id == <span class="t-n">4</span>) <span class="t-k">return</span> <span class="t-f">Material</span>(<span class="t-t">vec3</span>(<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.93</span>), <span class="t-n">1</span>, <span class="t-n">0.0</span>, <span class="t-n">1.5</span>);      <span class="t-c">// mirror</span>
+  <span class="t-k">if</span> (id == <span class="t-n">5</span>) <span class="t-k">return</span> <span class="t-f">Material</span>(<span class="t-t">vec3</span>(<span class="t-n">0.05</span>, <span class="t-n">0.20</span>, <span class="t-n">0.60</span>), <span class="t-n">0</span>, <span class="t-n">1.0</span>, <span class="t-n">1.5</span>);      <span class="t-c">// matte blue</span>
+  <span class="t-k">if</span> (id == <span class="t-n">6</span>) <span class="t-k">return</span> <span class="t-f">Material</span>(<span class="t-t">vec3</span>(<span class="t-n">0.95</span>, <span class="t-n">0.64</span>, <span class="t-n">0.54</span>), <span class="t-n">1</span>, <span class="t-n">0.35</span>, <span class="t-n">1.5</span>);     <span class="t-c">// brushed copper</span>
+  <span class="t-k">return</span> <span class="t-f">Material</span>(<span class="t-t">vec3</span>(<span class="t-n">0.80</span>, <span class="t-n">0.80</span>, <span class="t-n">0.78</span>), <span class="t-n">0</span>, <span class="t-n">1.0</span>, <span class="t-n">1.5</span>);                   <span class="t-c">// white plaster</span>
+}
+
+<span class="t-c">// ===================== intersection (lessons 5, 6, 17) =====================</span>
+<span class="t-k">struct</span> Hit { <span class="t-t">float</span> t; <span class="t-t">vec3</span> p; <span class="t-t">vec3</span> n; <span class="t-t">int</span> mat; };   <span class="t-c">// n = OUTWARD normal; mat = -1 on a miss</span>
+
+<span class="t-t">float</span> <span class="t-f">hitSphere</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d, <span class="t-t">vec3</span> center, <span class="t-t">float</span> radius) {
+  <span class="t-t">vec3</span> oc = o - center;
+  <span class="t-t">float</span> b = <span class="t-f">dot</span>(oc, d);
+  <span class="t-t">float</span> c = <span class="t-f">dot</span>(oc, oc) - radius * radius;
+  <span class="t-t">float</span> h = b * b - c;                             <span class="t-c">// the discriminant</span>
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0.0</span>) <span class="t-k">return</span> INF;
+  h = <span class="t-f">sqrt</span>(h);
+  <span class="t-t">float</span> t = -b - h;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : INF;
+}
+
+Hit <span class="t-f">intersect</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  Hit h;
+  h.t = INF; h.n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>); h.mat = -<span class="t-n">1</span>;
+  <span class="t-k">if</span> (d.y &lt; <span class="t-n">0.0</span>) {                                 <span class="t-c">// the floor y = 0</span>
+    <span class="t-t">float</span> t = -o.y / d.y;
+    <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span> &amp;&amp; t &lt; <span class="t-n">300.0</span>) { h.t = t; h.mat = <span class="t-n">0</span>; }
+  }
+  <span class="t-k">for</span> (<span class="t-t">int</span> i = <span class="t-n">0</span>; i &lt; NSPH; i++) {
+    <span class="t-t">float</span> t = <span class="t-f">hitSphere</span>(o, d, SPHERES[i].xyz, SPHERES[i].w);
+    <span class="t-k">if</span> (t &lt; h.t) { h.t = t; h.mat = SMAT[i]; h.n = (o + t * d - SPHERES[i].xyz) / SPHERES[i].w; }
+  }
+  h.p = o + h.t * d;
+  <span class="t-k">return</span> h;
+}
+
+<span class="t-c">// ===================== sky and sun =====================</span>
+<span class="t-t">vec3</span> SUN_DIR; <span class="t-t">float</span> SUN_COS; <span class="t-t">vec3</span> SUN_RAD;          <span class="t-c">// set in mainImage from the knobs</span>
+
+<span class="t-t">vec3</span> <span class="t-f">sky</span>(<span class="t-t">vec3</span> d) {
+  <span class="t-t">float</span> y = <span class="t-f">max</span>(d.y, <span class="t-n">0.0</span>);
+  <span class="t-t">vec3</span> c = <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.12</span>, <span class="t-n">0.26</span>, <span class="t-n">0.62</span>), <span class="t-t">vec3</span>(<span class="t-n">0.55</span>, <span class="t-n">0.66</span>, <span class="t-n">0.82</span>), <span class="t-f">pow</span>(<span class="t-n">1.0</span> - y, <span class="t-n">5.0</span>));
+  <span class="t-t">float</span> cs = <span class="t-f">max</span>(<span class="t-f">dot</span>(d, SUN_DIR), <span class="t-n">0.0</span>);
+  c += <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.85</span>, <span class="t-n">0.65</span>) * (<span class="t-n">0.25</span> * <span class="t-f">pow</span>(cs, <span class="t-n">6.0</span>) + <span class="t-n">0.9</span> * <span class="t-f">pow</span>(cs, <span class="t-n">90.0</span>));   <span class="t-c">// a soft glow around the sun</span>
+  <span class="t-k">return</span> d.y &lt; <span class="t-n">0.0</span> ? c * <span class="t-n">0.4</span> : c;
+}
+
+<span class="t-c">// ===================== sampling (lessons 13, 15, 16) =====================</span>
+<span class="t-c">// Tangent frame around n: the branch-free onb of lesson 18 (Duff et al. 2017).</span>
+<span class="t-t">void</span> <span class="t-f">onb</span>(<span class="t-t">vec3</span> n, <span class="t-k">out</span> <span class="t-t">vec3</span> t, <span class="t-k">out</span> <span class="t-t">vec3</span> b) {
+  <span class="t-t">float</span> s = n.z &gt;= <span class="t-n">0.0</span> ? <span class="t-n">1.0</span> : -<span class="t-n">1.0</span>;
+  <span class="t-t">float</span> a = -<span class="t-n">1.0</span> / (s + n.z);
+  <span class="t-t">float</span> c = n.x * n.y * a;
+  t = <span class="t-t">vec3</span>(<span class="t-n">1.0</span> + s * n.x * n.x * a, s * c, -s * n.x);
+  b = <span class="t-t">vec3</span>(c, s + n.y * n.y * a, -n.y);
+}
+<span class="t-t">vec3</span> <span class="t-f">toWorld</span>(<span class="t-t">vec3</span> v, <span class="t-t">vec3</span> n) { <span class="t-t">vec3</span> t, b; <span class="t-f">onb</span>(n, t, b); <span class="t-k">return</span> v.x * t + v.y * b + v.z * n; }
+
+<span class="t-t">vec3</span> <span class="t-f">sampleCosine</span>(<span class="t-t">vec3</span> n) {                         <span class="t-c">// pdf = cos(theta) / PI</span>
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> r = <span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2.0</span> * PI * u2;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(r * <span class="t-f">cos</span>(phi), r * <span class="t-f">sin</span>(phi), <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - u1))), n));
+}
+<span class="t-t">vec3</span> <span class="t-f">sampleGGX</span>(<span class="t-t">vec3</span> n, <span class="t-t">float</span> alpha) {               <span class="t-c">// a microfacet normal h, pdf(h) = D(h) * (n.h)</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>((<span class="t-n">1.0</span> - u2) / (<span class="t-n">1.0</span> + (a2 - <span class="t-n">1.0</span>) * u2));
+  <span class="t-t">float</span> st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct));
+  <span class="t-t">float</span> phi = <span class="t-n">2.0</span> * PI * u1;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(st * <span class="t-f">cos</span>(phi), st * <span class="t-f">sin</span>(phi), ct), n));
+}
+<span class="t-t">vec3</span> <span class="t-f">sampleCone</span>(<span class="t-t">vec3</span> dir, <span class="t-t">float</span> cosMax) {           <span class="t-c">// uniform inside the sun's disc, pdf = 1 / (2 PI (1 - cosMax))</span>
+  <span class="t-t">float</span> ct = <span class="t-n">1.0</span> - <span class="t-f">random</span>() * (<span class="t-n">1.0</span> - cosMax);
+  <span class="t-t">float</span> st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct));
+  <span class="t-t">float</span> phi = <span class="t-n">2.0</span> * PI * <span class="t-f">random</span>();
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(st * <span class="t-f">cos</span>(phi), st * <span class="t-f">sin</span>(phi), ct), dir));
+}
+
+<span class="t-c">// ===================== materials (lessons 9 and 14) =====================</span>
+<span class="t-c">// alpha = roughness^2</span>
+<span class="t-t">float</span> <span class="t-f">D_ggx</span>(<span class="t-t">float</span> NoH, <span class="t-t">float</span> alpha) {               <span class="t-c">// how many microfacets face along h</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-t">float</span> k = NoH * NoH * (a2 - <span class="t-n">1.0</span>) + <span class="t-n">1.0</span>;
+  <span class="t-k">return</span> a2 / (PI * k * k);
+}
+<span class="t-t">float</span> <span class="t-f">G1</span>(<span class="t-t">float</span> NoX, <span class="t-t">float</span> alpha) {                  <span class="t-c">// Smith masking for one direction</span>
+  <span class="t-t">float</span> a2 = alpha * alpha;
+  <span class="t-k">return</span> <span class="t-n">2.0</span> * NoX / (NoX + <span class="t-f">sqrt</span>(a2 + (<span class="t-n">1.0</span> - a2) * NoX * NoX));
+}
+<span class="t-t">vec3</span> <span class="t-f">F_schlick</span>(<span class="t-t">vec3</span> f0, <span class="t-t">float</span> c) { <span class="t-k">return</span> f0 + (<span class="t-n">1.0</span> - f0) * <span class="t-f">pow</span>(<span class="t-f">clamp</span>(<span class="t-n">1.0</span> - c, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-n">5.0</span>); }
+
+<span class="t-c">// Exact Fresnel reflectance of glass. ci = cos of the incoming angle, eta = n_from / n_to.</span>
+<span class="t-t">float</span> <span class="t-f">fresnelDielectric</span>(<span class="t-t">float</span> ci, <span class="t-t">float</span> eta) {
+  <span class="t-t">float</span> s2 = eta * eta * (<span class="t-n">1.0</span> - ci * ci);
+  <span class="t-k">if</span> (s2 &gt;= <span class="t-n">1.0</span>) <span class="t-k">return</span> <span class="t-n">1.0</span>;                        <span class="t-c">// total internal reflection</span>
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>(<span class="t-n">1.0</span> - s2);
+  <span class="t-t">float</span> rs = (eta * ci - ct) / (eta * ci + ct);
+  <span class="t-t">float</span> rp = (ci - eta * ct) / (ci + eta * ct);
+  <span class="t-k">return</span> <span class="t-n">0.5</span> * (rs * rs + rp * rp);
+}
+
+<span class="t-c">// The BRDF value f for the pair (wo, wi), and the pdf with which the bounce below</span>
+<span class="t-c">// would have picked wi. Lesson 16's evalBsdf: MIS needs both numbers.</span>
+<span class="t-t">void</span> <span class="t-f">evalBsdf</span>(Material m, <span class="t-t">vec3</span> n, <span class="t-t">vec3</span> wo, <span class="t-t">vec3</span> wi, <span class="t-k">out</span> <span class="t-t">vec3</span> f, <span class="t-k">out</span> <span class="t-t">float</span> pdf) {
+  f = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>); pdf = <span class="t-n">0.0</span>;
+  <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo);
+  <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0.0</span> || NoV &lt;= <span class="t-n">0.0</span>) <span class="t-k">return</span>;
+  <span class="t-k">if</span> (m.type == <span class="t-n">0</span>) { f = m.color / PI; pdf = NoL / PI; <span class="t-k">return</span>; }     <span class="t-c">// Lambert, cosine sampling</span>
+  <span class="t-t">vec3</span> hv = <span class="t-f">normalize</span>(wi + wo);                                      <span class="t-c">// half vector</span>
+  <span class="t-t">float</span> NoH = <span class="t-f">max</span>(<span class="t-f">dot</span>(n, hv), <span class="t-n">0.0</span>), VoH = <span class="t-f">max</span>(<span class="t-f">dot</span>(wo, hv), <span class="t-n">1e-6</span>);
+  <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+  <span class="t-t">float</span> D = <span class="t-f">D_ggx</span>(NoH, alpha);
+  f = <span class="t-f">F_schlick</span>(m.color, VoH) * D * <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) / (<span class="t-n">4.0</span> * NoL * NoV);   <span class="t-c">// Cook-Torrance</span>
+  pdf = D * NoH / (<span class="t-n">4.0</span> * VoH);                                       <span class="t-c">// GGX sampling</span>
+}
+
+<span class="t-c">// ===================== the path tracer (lessons 12, 13, 16, 18) =====================</span>
+<span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>);                <span class="t-c">// light collected so far</span>
+  <span class="t-t">vec3</span> T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);                <span class="t-c">// throughput: how much of new light still reaches the camera</span>
+  <span class="t-t">float</span> sunPdf = <span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * PI * (<span class="t-n">1.0</span> - SUN_COS));   <span class="t-c">// pdf of sampleCone, per steradian</span>
+  <span class="t-t">float</span> lastPdf = <span class="t-n">0.0</span>;               <span class="t-c">// pdf of the last bounce direction; 0 = camera, mirror or glass</span>
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; MAX_BOUNCES; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) {                 <span class="t-c">// escaped: the sky, and maybe the sun disc</span>
+      <span class="t-t">vec3</span> env = <span class="t-f">sky</span>(d);
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) {   <span class="t-c">// flew into the sun by chance: MIS weight against NEE</span>
+        <span class="t-t">float</span> w = lastPdf &gt; <span class="t-n">0.0</span> ? lastPdf * lastPdf / (lastPdf * lastPdf + sunPdf * sunPdf) : <span class="t-n">1.0</span>;
+        env += w * SUN_RAD;
+      }
+      L += T * env;
+      <span class="t-k">break</span>;
+    }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;      <span class="t-c">// did we hit the outside?</span>
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n;         <span class="t-c">// normal facing the incoming ray</span>
+    <span class="t-t">vec3</span> wo = -d;                        <span class="t-c">// direction back towards where we came from</span>
+
+    <span class="t-k">if</span> (m.type == <span class="t-n">2</span>) {                                   <span class="t-c">// glass: reflect OR refract, chosen by Fresnel</span>
+      <span class="t-t">float</span> eta = front ? <span class="t-n">1.0</span> / m.ior : m.ior;
+      <span class="t-t">float</span> F = <span class="t-f">fresnelDielectric</span>(<span class="t-f">dot</span>(wo, n), eta);
+      <span class="t-t">vec3</span> wt = <span class="t-f">refract</span>(d, n, eta);                      <span class="t-c">// vec3(0.0) on total internal reflection</span>
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &lt; F || <span class="t-f">dot</span>(wt, wt) &lt; <span class="t-n">0.5</span>) { d = <span class="t-f">reflect</span>(d, n); o = h.p + EPS * n; }
+      <span class="t-k">else</span> { d = wt; o = h.p - EPS * n; }                <span class="t-c">// continue on the other side of the surface</span>
+      lastPdf = <span class="t-n">0.0</span>;                                     <span class="t-c">// no NEE here: a sun hit counts in full</span>
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">1</span> &amp;&amp; m.rough &lt; <span class="t-n">0.03</span>) {          <span class="t-c">// polished metal: a perfect mirror</span>
+      T *= <span class="t-f">F_schlick</span>(m.color, <span class="t-f">dot</span>(n, wo));
+      d = <span class="t-f">reflect</span>(d, n);
+      o = h.p + EPS * n;
+      lastPdf = <span class="t-n">0.0</span>;
+    } <span class="t-k">else</span> {                                             <span class="t-c">// diffuse or rough metal</span>
+      <span class="t-c">// next event estimation: one shadow ray to a random point of the sun disc</span>
+      <span class="t-t">vec3</span> l = <span class="t-f">sampleCone</span>(SUN_DIR, SUN_COS);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, l);
+      <span class="t-k">if</span> (NoL &gt; <span class="t-n">0.0</span> &amp;&amp; <span class="t-f">intersect</span>(h.p + EPS * n, l).mat &lt; <span class="t-n">0</span>) {
+        <span class="t-t">vec3</span> f; <span class="t-t">float</span> bsdfPdf;                           <span class="t-c">// the pdf the bounce below would have had for l</span>
+        <span class="t-f">evalBsdf</span>(m, n, wo, l, f, bsdfPdf);
+        <span class="t-t">float</span> w = sunPdf * sunPdf / (sunPdf * sunPdf + bsdfPdf * bsdfPdf);
+        L += T * f * SUN_RAD * NoL / sunPdf * w;
+      }
+      <span class="t-c">// continue the path: sample the BRDF (GGX for metal, cosine for diffuse)</span>
+      <span class="t-t">vec3</span> wi;
+      <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) wi = <span class="t-f">reflect</span>(d, <span class="t-f">sampleGGX</span>(n, <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>)));
+      <span class="t-k">else</span> wi = <span class="t-f">sampleCosine</span>(n);
+      <span class="t-t">vec3</span> f; <span class="t-t">float</span> pdf;
+      <span class="t-f">evalBsdf</span>(m, n, wo, wi, f, pdf);
+      <span class="t-k">if</span> (pdf &lt; <span class="t-n">1e-8</span>) <span class="t-k">break</span>;                             <span class="t-c">// sampled into the surface: the light is lost</span>
+      T *= f * <span class="t-f">dot</span>(n, wi) / pdf;                         <span class="t-c">// throughput *= f * cos / pdf</span>
+      lastPdf = pdf;
+      d = wi;
+      o = h.p + EPS * n;
+    }
+    <span class="t-k">if</span> (bounce &gt;= <span class="t-n">3</span>) {                                   <span class="t-c">// Russian roulette (lesson 13)</span>
+      <span class="t-t">float</span> q = <span class="t-f">min</span>(<span class="t-f">max</span>(T.r, <span class="t-f">max</span>(T.g, T.b)), <span class="t-n">0.95</span>);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &gt;= q) <span class="t-k">break</span>;
+      T /= q;
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-c">// ===================== camera (lessons 4, 18, 19) =====================</span>
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">float</span> elev = <span class="t-f">radians</span>(SUN_ELEV), azim = <span class="t-f">radians</span>(SUN_AZIM);
+  SUN_DIR = <span class="t-t">vec3</span>(<span class="t-f">cos</span>(elev) * <span class="t-f">sin</span>(azim), <span class="t-f">sin</span>(elev), <span class="t-f">cos</span>(elev) * <span class="t-f">cos</span>(azim));
+  SUN_COS = <span class="t-f">cos</span>(SUN_SIZE);
+  SUN_RAD = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.85</span>, <span class="t-n">0.68</span>) * SUN_POWER / (<span class="t-n">2.0</span> * PI * (<span class="t-n">1.0</span> - SUN_COS));   <span class="t-c">// radiance = irradiance / solid angle</span>
+
+  <span class="t-t">float</span> yaw = <span class="t-n">0.28</span>, pitch = <span class="t-n">0.2</span>;                                  <span class="t-c">// the orbit camera of lesson 18</span>
+  <span class="t-k">if</span> (iMouse.x &gt; <span class="t-n">0.0</span> || iMouse.y &gt; <span class="t-n">0.0</span>) {                         <span class="t-c">// the image has been dragged</span>
+    yaw += (iMouse.x / iResolution.x - <span class="t-n">0.5</span>) * <span class="t-n">5.0</span>;
+    pitch = <span class="t-f">clamp</span>(<span class="t-n">0.2</span> + (iMouse.y / iResolution.y - <span class="t-n">0.5</span>) * <span class="t-n">1.6</span>, <span class="t-n">0.02</span>, <span class="t-n">1.3</span>);
+  }
+  <span class="t-t">vec3</span> target = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.75</span>, <span class="t-n">0.5</span>);
+  <span class="t-t">float</span> dist = <span class="t-n">8.2</span>;
+  <span class="t-t">vec3</span> pos = target + dist * <span class="t-t">vec3</span>(<span class="t-f">sin</span>(yaw) * <span class="t-f">cos</span>(pitch), <span class="t-f">sin</span>(pitch), <span class="t-f">cos</span>(yaw) * <span class="t-f">cos</span>(pitch));
+  <span class="t-t">vec3</span> forward = <span class="t-f">normalize</span>(target - pos);
+  <span class="t-t">vec3</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>)));
+  <span class="t-t">vec3</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-t">float</span> tanHalf = <span class="t-f">tan</span>(<span class="t-f">radians</span>(FOV) * <span class="t-n">0.5</span>);
+
+  <span class="t-t">vec2</span> px = fragCoord + <span class="t-t">vec2</span>(<span class="t-f">random</span>(), <span class="t-f">random</span>()) - <span class="t-n">0.5</span>;          <span class="t-c">// jitter = anti-aliasing</span>
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * px - iResolution.xy) / iResolution.y;
+  <span class="t-t">vec3</span> d = <span class="t-f">normalize</span>(forward + tanHalf * (p.x * right + p.y * up));
+  <span class="t-t">vec3</span> o = pos;
+  <span class="t-k">if</span> (APERTURE &gt; <span class="t-n">0.0</span>) {                                           <span class="t-c">// thin lens = depth of field, focused on the target</span>
+    <span class="t-t">vec3</span> focusPoint = pos + d * (dist / <span class="t-f">dot</span>(d, forward));
+    <span class="t-t">float</span> r = APERTURE * <span class="t-f">sqrt</span>(<span class="t-f">random</span>()), a = <span class="t-n">2.0</span> * PI * <span class="t-f">random</span>();
+    o = pos + r * (<span class="t-f">cos</span>(a) * right + <span class="t-f">sin</span>(a) * up);
+    d = <span class="t-f">normalize</span>(focusPoint - o);
+  }
+  <span class="t-t">vec3</span> c = <span class="t-f">radiance</span>(o, d);
+  <span class="t-t">float</span> lum = <span class="t-f">dot</span>(c, <span class="t-t">vec3</span>(<span class="t-n">0.2126</span>, <span class="t-n">0.7152</span>, <span class="t-n">0.0722</span>));
+  <span class="t-k">if</span> (lum &gt; <span class="t-n">60.0</span>) c *= <span class="t-n">60.0</span> / lum;                                <span class="t-c">// firefly clamp: tames rare huge samples (a small bias)</span>
+  fragColor = <span class="t-t">vec4</span>(c, <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 640 × 360 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div><label class="cb-expo">Exposure <input type="range" min="-3" max="3" step="0.1"></label></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"><div class="cl ok">✓ Compiled on the GPU. Samples keep adding up; drag on the image if the shader uses iMouse.</div></div></div><aside class="b-callout k-tip"><div class="co-k">Tip</div><div class="co-t">Reading the GPU code</div><div class="prose"><p>Three details that differ from the CPU version below. The scene is a <code>const</code> array of spheres plus the function <code>getMaterial(id)</code>, because GLSL has no objects to put in a list. Every rough surface looks for the sun in two ways, with a shadow ray (NEE) and with its bounce, and <code>evalBsdf</code> supplies the two pdfs for the MIS weights, as in lessons 16 and 18 (BSDF is the general word for a BRDF that may also transmit light). And the very last lines clamp absurdly bright samples (<button type="button" class="term" data-k="firefly">fireflies</button>): that adds a little bias but keeps the image clean early on. Remove the clamp and compare.</p></div></aside><h2 class="b-h" id="s-playground-7">Challenges</h2><div class="b-text prose"><p>Ordered from five minutes to an evening. The names are those of the GPU program; the CPU program has the same pieces.</p></div><div class="b-table"><table><thead><tr><th>Challenge</th><th>Where and how</th></tr></thead><tbody><tr><td><b>Golden hour.</b> Make the sun set.</td><td><code>SUN_ELEV = 6.0</code>, and warm up the sun colour <code>vec3(1.0, 0.85, 0.68)</code> in the <code>SUN_RAD</code> line of <code>mainImage</code> (less green, much less blue). Darken the two sky colours in <code>sky</code> too.</td></tr><tr><td><b>Debug views.</b></td><td>In <code>radiance</code>, right after the line <code>vec3 wo = -d;</code>, add <code>return h.n * 0.5 + 0.5;</code> to see normals (lesson 5), or <code>return m.color;</code> to see albedo. Every renderer has these views.</td></tr><tr><td><b>More spheres.</b></td><td>Increase <code>NSPH</code>, add a line to <code>SPHERES</code> and a material id to <code>SMAT</code>. Every ray tests every sphere, so each new one makes every frame slower: the reason for the BVH of lesson 21.</td></tr><tr><td><b>Make the floor shiny.</b></td><td>In <code>getMaterial</code>, id 0: return a metal, <code>Material(vec3(0.9), 1, 0.05, 1.5)</code>. A roughness below 0.03 gives a perfect mirror; 0.1–0.3 with the tile colours gives brushed metal.</td></tr><tr><td><b>Coloured glass</b> (Beer–Lambert, lesson 9).</td><td>A ray that hits the glass from the inside (<code>!front</code>) has just travelled <code>h.t</code> through it. In the glass branch add <code>if (!front) T *= exp(-absorb * h.t);</code> with <code>vec3 absorb = vec3(1.7, 0.12, 1.15)</code> for green.</td></tr><tr><td><b>Motion blur.</b></td><td>After the <code>iMouse</code> block add <code>yaw += 0.3 * random();</code>. Every sample now sees the camera at a different moment of a short swing, and the average is a photograph with motion blur. (<code>0.1 * iTime</code> also moves the camera, but this block averages every frame since the start, so the whole sweep smears into one picture.)</td></tr><tr><td><b>Add a lamp.</b></td><td>Give one sphere a new material type 3 whose colour is its emitted light, e.g. <code>Material(vec3(20.0, 12.0, 5.0), 3, 1.0, 1.5)</code>, and right after <code>getMaterial</code> add <code>if (m.type == 3) { L += T * m.color; break; }</code> (lesson 13). Paths find it only by bouncing into it, so a small lamp is noisy. Harder: give it NEE. Seen from a surface point, a sphere of radius r at distance dist is a disc of directions like the sun, with <code>cosMax = sqrt(1 − r²/dist²)</code>; copy the sun block, and weight the lucky hits with <code>lastPdf</code> as for the sun, so the lamp is not counted twice.</td></tr><tr><td><b>Frosted glass.</b></td><td>Give the glass a roughness (say 0.3). In the glass branch pick a microfacet normal <code>vec3 hv = sampleGGX(n, m.rough * m.rough);</code> and use <code>hv</code> instead of <code>n</code> in <code>fresnelDielectric</code>, <code>refract</code> and <code>reflect</code>. Keep <code>n</code> for the offset, on the side the new ray leaves: <code>o = h.p + (dot(d, n) &gt; 0.0 ? EPS : -EPS) * n;</code>. (This skips the G term: slightly too bright at grazing angles, fine for playing.)</td></tr><tr><td><b>Dispersion.</b></td><td>Bring back lesson 20: copy <code>gauss</code>, <code>spectrumRGB</code>, <code>SPEC_NORM</code> and your <code>iorAt</code> and <code>sampleWavelength</code>. Keep <code>float lambda = 0.0;</code> per path; at the first glass hit pick the wavelength once (<code>if (lambda == 0.0) lambda = sampleWavelength(T);</code>) and use <code>iorAt(lambda)</code> instead of <code>m.ior</code>.</td></tr><tr><td><b>Add fog.</b></td><td>After <code>intersect</code>, draw the distance to the next fog droplet: <code>float s = -log(1.0 - random()) / density;</code> with a density near 0.03 (the inverse-CDF recipe of lesson 11 applied to Beer–Lambert’s e<sup>−density·s</sup>; <code>log</code> undoes <code>exp</code>). If <code>s &lt; min(h.t, 60.0)</code>, the ray scatters in the air: move <code>o</code> to <code>o + d * s</code>, pick a uniformly random direction on the whole sphere (z = 1 − 2·random(), then as in lesson 11), multiply <code>T</code> by the fog colour, set <code>lastPdf = 0.0</code> and <code>continue</code>. The 60 ends the fog near the scene so the sky stays visible. Light shafts also need a shadow ray to the sun from the fog point: an evening’s work.</td></tr></tbody></table></div><h2 class="b-h" id="s-playground-10">The CPU path tracer</h2><div class="b-text prose"><p>The same renderer in JavaScript, in the course's own style (arrays as vectors, <code>intersect</code> returning <code>{ t, p, n, obj, front }</code>). It is about 1,000× slower than the GPU, so it renders 200×112 pixels and stops after <code>SETTINGS.frames</code> samples. Its advantage: you can <code>log()</code> anything, from any pixel.</p></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">CPU path tracer: the readable reference</b><span class="cb-state">optional</span></div><div class="cb-task prose"><p>Run it (about 10–30 seconds for the full image, depending on your machine). Then try: <code>nee: false</code> to see how much next event estimation helps, <code>maxDepth: 1</code> for direct light only, or change any material in <code>scene</code>.</p></div><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 3636px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div><div>32</div><div>33</div><div>34</div><div>35</div><div>36</div><div>37</div><div>38</div><div>39</div><div>40</div><div>41</div><div>42</div><div>43</div><div>44</div><div>45</div><div>46</div><div>47</div><div>48</div><div>49</div><div>50</div><div>51</div><div>52</div><div>53</div><div>54</div><div>55</div><div>56</div><div>57</div><div>58</div><div>59</div><div>60</div><div>61</div><div>62</div><div>63</div><div>64</div><div>65</div><div>66</div><div>67</div><div>68</div><div>69</div><div>70</div><div>71</div><div>72</div><div>73</div><div>74</div><div>75</div><div>76</div><div>77</div><div>78</div><div>79</div><div>80</div><div>81</div><div>82</div><div>83</div><div>84</div><div>85</div><div>86</div><div>87</div><div>88</div><div>89</div><div>90</div><div>91</div><div>92</div><div>93</div><div>94</div><div>95</div><div>96</div><div>97</div><div>98</div><div>99</div><div>100</div><div>101</div><div>102</div><div>103</div><div>104</div><div>105</div><div>106</div><div>107</div><div>108</div><div>109</div><div>110</div><div>111</div><div>112</div><div>113</div><div>114</div><div>115</div><div>116</div><div>117</div><div>118</div><div>119</div><div>120</div><div>121</div><div>122</div><div>123</div><div>124</div><div>125</div><div>126</div><div>127</div><div>128</div><div>129</div><div>130</div><div>131</div><div>132</div><div>133</div><div>134</div><div>135</div><div>136</div><div>137</div><div>138</div><div>139</div><div>140</div><div>141</div><div>142</div><div>143</div><div>144</div><div>145</div><div>146</div><div>147</div><div>148</div><div>149</div><div>150</div><div>151</div><div>152</div><div>153</div><div>154</div><div>155</div><div>156</div><div>157</div><div>158</div><div>159</div><div>160</div><div>161</div><div>162</div><div>163</div><div>164</div><div>165</div><div>166</div><div>167</div><div>168</div><div>169</div><div>170</div><div>171</div><div>172</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 3636px; width: max(100%, 1219px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">const</span> SETTINGS = { frames: <span class="t-n">48</span>, maxDepth: <span class="t-n">6</span>, nee: <span class="t-t">true</span>, exposure: <span class="t-n">0.7</span> };
+<span class="t-k">const</span> EPS = <span class="t-n">1e-3</span>;                          <span class="t-c">// new rays start this far off the surface</span>
+
+<span class="t-c">// ---------- scene (lesson 6); material = { type: 'diffuse' | 'metal' | 'glass', ... } ----------</span>
+<span class="t-k">const</span> scene = { objects: [
+  { type: <span class="t-s">'plane'</span>,  point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.52</span>, <span class="t-n">0.46</span>, <span class="t-n">0.38</span>], color2: [<span class="t-n">0.30</span>, <span class="t-n">0.26</span>, <span class="t-n">0.22</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>],       radius: <span class="t-n">1</span>,    material: { type: <span class="t-s">'glass'</span>, ior: <span class="t-n">1.5</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>, <span class="t-n">0.4</span>], radius: <span class="t-n">0.7</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>], rough: <span class="t-n">0.15</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">2.1</span>, <span class="t-n">0.6</span>, <span class="t-n">0.8</span>],  radius: <span class="t-n">0.6</span>, material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.70</span>, <span class="t-n">0.06</span>, <span class="t-n">0.04</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0.9</span>, <span class="t-n">0.4</span>, <span class="t-n">2.0</span>],  radius: <span class="t-n">0.4</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.93</span>], rough: <span class="t-n">0</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.1</span>], radius: <span class="t-n">0.35</span>, material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.05</span>, <span class="t-n">0.20</span>, <span class="t-n">0.60</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">3.3</span>, <span class="t-n">0.5</span>, -<span class="t-n">1.2</span>], radius: <span class="t-n">0.5</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.95</span>, <span class="t-n">0.64</span>, <span class="t-n">0.54</span>], rough: <span class="t-n">0.35</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">3.4</span>, <span class="t-n">0.5</span>, -<span class="t-n">1.0</span>], radius: <span class="t-n">0.5</span>, material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.80</span>, <span class="t-n">0.80</span>, <span class="t-n">0.78</span>] } },
+] };
+
+<span class="t-c">// ---------- sun and sky ----------</span>
+<span class="t-k">const</span> elev = <span class="t-n">24</span> * PI / <span class="t-n">180</span>, azim = <span class="t-n">208</span> * PI / <span class="t-n">180</span>;
+<span class="t-c">// the sun: every direction within 0.05 radians of sun.dir (a little bigger than the GPU's 0.035: less noise)</span>
+<span class="t-k">const</span> sun = { dir: [<span class="t-t">Math</span>.<span class="t-f">cos</span>(elev) * <span class="t-t">Math</span>.<span class="t-f">sin</span>(azim), <span class="t-t">Math</span>.<span class="t-f">sin</span>(elev), <span class="t-t">Math</span>.<span class="t-f">cos</span>(elev) * <span class="t-t">Math</span>.<span class="t-f">cos</span>(azim)], cosMax: <span class="t-t">Math</span>.<span class="t-f">cos</span>(<span class="t-n">0.05</span>) };
+sun.pdf = <span class="t-n">1</span> / (<span class="t-n">2</span> * PI * (<span class="t-n">1</span> - sun.cosMax));                  <span class="t-c">// pdf of sampleCone = 1 / solid angle of the disc</span>
+sun.radiance = <span class="t-f">mul</span>([<span class="t-n">1.0</span>, <span class="t-n">0.85</span>, <span class="t-n">0.68</span>], <span class="t-n">3.4</span> * sun.pdf);       <span class="t-c">// irradiance 3.4 spread over the disc</span>
+
+<span class="t-k">function</span> <span class="t-f">sky</span>(d) {
+  <span class="t-k">const</span> y = <span class="t-t">Math</span>.<span class="t-f">max</span>(d[<span class="t-n">1</span>], <span class="t-n">0</span>);
+  <span class="t-k">let</span> c = <span class="t-f">mix</span>([<span class="t-n">0.12</span>, <span class="t-n">0.26</span>, <span class="t-n">0.62</span>], [<span class="t-n">0.55</span>, <span class="t-n">0.66</span>, <span class="t-n">0.82</span>], <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-n">1</span> - y, <span class="t-n">5</span>));
+  <span class="t-k">const</span> cs = <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-f">dot</span>(d, sun.dir), <span class="t-n">0</span>);
+  c = <span class="t-f">add</span>(c, <span class="t-f">mul</span>([<span class="t-n">1.0</span>, <span class="t-n">0.85</span>, <span class="t-n">0.65</span>], <span class="t-n">0.25</span> * <span class="t-t">Math</span>.<span class="t-f">pow</span>(cs, <span class="t-n">6</span>) + <span class="t-n">0.9</span> * <span class="t-t">Math</span>.<span class="t-f">pow</span>(cs, <span class="t-n">90</span>)));   <span class="t-c">// a soft glow around the sun</span>
+  <span class="t-k">return</span> d[<span class="t-n">1</span>] &lt; <span class="t-n">0</span> ? <span class="t-f">mul</span>(c, <span class="t-n">0.4</span>) : c;
+}
+
+<span class="t-c">// ---------- intersection (lessons 5-6) ----------</span>
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">const</span> oc = <span class="t-f">sub</span>(o, s.center), b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">let</span> h = b * b - c;                       <span class="t-c">// the discriminant</span>
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  h = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(h);
+  <span class="t-k">let</span> t = -b - h; <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h; <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, pl) {
+  <span class="t-k">const</span> den = <span class="t-f">dot</span>(d, pl.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">const</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(pl.point, o), pl.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> &amp;&amp; t &lt; <span class="t-n">300</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">let</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">const</span> ob <span class="t-k">of</span> scene.objects) {
+    <span class="t-k">const</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : <span class="t-f">hitPlane</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">const</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">const</span> outward = obj.type === <span class="t-s">'sphere'</span> ? <span class="t-f">div</span>(<span class="t-f">sub</span>(p, obj.center), obj.radius) : obj.normal;
+  <span class="t-k">const</span> front = <span class="t-f">dot</span>(d, outward) &lt; <span class="t-n">0</span>;       <span class="t-c">// did we hit the outside?</span>
+  <span class="t-k">return</span> { t: best, p, n: front ? outward : <span class="t-f">mul</span>(outward, -<span class="t-n">1</span>), obj, front };
+}
+<span class="t-k">function</span> <span class="t-f">albedoAt</span>(hit) {                   <span class="t-c">// the floor has two colours: 1.5-unit tiles</span>
+  <span class="t-k">const</span> m = hit.obj.material;
+  <span class="t-k">if</span> (!m.color2) <span class="t-k">return</span> m.color;
+  <span class="t-k">const</span> k = <span class="t-t">Math</span>.<span class="t-f">floor</span>(hit.p[<span class="t-n">0</span>] / <span class="t-n">1.5</span>) + <span class="t-t">Math</span>.<span class="t-f">floor</span>(hit.p[<span class="t-n">2</span>] / <span class="t-n">1.5</span>);
+  <span class="t-k">return</span> ((k % <span class="t-n">2</span>) + <span class="t-n">2</span>) % <span class="t-n">2</span> === <span class="t-n">0</span> ? m.color : m.color2;
+}
+
+<span class="t-c">// ---------- sampling (lessons 13-16) ----------</span>
+<span class="t-k">function</span> <span class="t-f">onb</span>(n) {                          <span class="t-c">// tangent frame [t, b] around n</span>
+  <span class="t-k">const</span> a = <span class="t-t">Math</span>.<span class="t-f">abs</span>(n[<span class="t-n">0</span>]) &gt; <span class="t-n">0.9</span> ? [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>] : [<span class="t-n">1</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">const</span> t = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(a, n));
+  <span class="t-k">return</span> [t, <span class="t-f">cross</span>(n, t)];
+}
+<span class="t-k">function</span> <span class="t-f">toWorld</span>(v, n) { <span class="t-k">const</span> [t, b] = <span class="t-f">onb</span>(n); <span class="t-k">return</span> <span class="t-f">add</span>(<span class="t-f">add</span>(<span class="t-f">mul</span>(t, v[<span class="t-n">0</span>]), <span class="t-f">mul</span>(b, v[<span class="t-n">1</span>])), <span class="t-f">mul</span>(n, v[<span class="t-n">2</span>])); }
+<span class="t-k">function</span> <span class="t-f">sampleCosine</span>(n) {                 <span class="t-c">// pdf = cos θ / π</span>
+  <span class="t-k">const</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>(), r = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2</span> * PI * u2;
+  <span class="t-k">return</span> <span class="t-f">toWorld</span>([r * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi), r * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi), <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - u1))], n);
+}
+<span class="t-k">function</span> <span class="t-f">sampleGGX</span>(n, alpha) {             <span class="t-c">// a microfacet normal h, pdf(h) = D(h) · (n·h)</span>
+  <span class="t-k">const</span> a2 = alpha * alpha, u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-k">const</span> cosT = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>((<span class="t-n">1</span> - u1) / (<span class="t-n">1</span> + (a2 - <span class="t-n">1</span>) * u1)), sinT = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - cosT * cosT)), phi = <span class="t-n">2</span> * PI * u2;
+  <span class="t-k">return</span> <span class="t-f">toWorld</span>([sinT * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi), sinT * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi), cosT], n);
+}
+<span class="t-k">function</span> <span class="t-f">sampleCone</span>(dir, cosMax) {         <span class="t-c">// uniform inside the sun's disc, pdf = 1 / (2π (1 − cosMax))</span>
+  <span class="t-k">const</span> cosT = <span class="t-n">1</span> - <span class="t-f">random</span>() * (<span class="t-n">1</span> - cosMax), sinT = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - cosT * cosT)), phi = <span class="t-n">2</span> * PI * <span class="t-f">random</span>();
+  <span class="t-k">return</span> <span class="t-f">toWorld</span>([sinT * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi), sinT * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi), cosT], dir);
+}
+
+<span class="t-c">// ---------- materials (lessons 9 and 14); alpha = roughness² ----------</span>
+<span class="t-k">function</span> <span class="t-f">G1</span>(NoX, alpha) { <span class="t-k">const</span> a2 = alpha * alpha; <span class="t-k">return</span> <span class="t-n">2</span> * NoX / (NoX + <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(a2 + (<span class="t-n">1</span> - a2) * NoX * NoX)); }
+<span class="t-k">function</span> <span class="t-f">F_schlick</span>(F0, c) { <span class="t-k">const</span> k = <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-n">1</span> - <span class="t-f">clamp</span>(c), <span class="t-n">5</span>); <span class="t-k">return</span> F0.<span class="t-f">map</span>(f =&gt; f + (<span class="t-n">1</span> - f) * k); }
+<span class="t-c">// exact Fresnel reflectance of glass: ci = cos of the incoming angle, eta = n_from / n_to</span>
+<span class="t-k">function</span> <span class="t-f">fresnelDielectric</span>(ci, eta) {
+  <span class="t-k">const</span> s2 = eta * eta * (<span class="t-n">1</span> - ci * ci);
+  <span class="t-k">if</span> (s2 &gt;= <span class="t-n">1</span>) <span class="t-k">return</span> <span class="t-n">1</span>;                   <span class="t-c">// total internal reflection</span>
+  <span class="t-k">const</span> ct = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-n">1</span> - s2), rs = (eta * ci - ct) / (eta * ci + ct), rp = (ci - eta * ct) / (ci + eta * ct);
+  <span class="t-k">return</span> <span class="t-n">0.5</span> * (rs * rs + rp * rp);
+}
+
+<span class="t-c">// ---------- the path tracer (lessons 12-16) ----------</span>
+<span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">let</span> L = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];                       <span class="t-c">// light collected so far</span>
+  <span class="t-k">let</span> T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>];                       <span class="t-c">// throughput: how much of new light still reaches the camera</span>
+  <span class="t-k">let</span> countSun = <span class="t-t">true</span>;                     <span class="t-c">// may a ray that flies into the sun disc add the sun's light?</span>
+  <span class="t-k">for</span> (<span class="t-k">let</span> depth = <span class="t-n">0</span>; depth &lt; SETTINGS.maxDepth; depth++) {
+    <span class="t-k">const</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <span class="t-k">if</span> (!hit) {                            <span class="t-c">// escaped: the sky, and maybe the sun disc</span>
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">sky</span>(d)));
+      <span class="t-k">if</span> (countSun &amp;&amp; <span class="t-f">dot</span>(d, sun.dir) &gt; sun.cosMax) L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, sun.radiance));
+      <span class="t-k">break</span>;
+    }
+    <span class="t-k">const</span> m = hit.obj.material, n = hit.n, wo = <span class="t-f">mul</span>(d, -<span class="t-n">1</span>);
+    <span class="t-k">if</span> (m.type === <span class="t-s">'glass'</span>) {              <span class="t-c">// reflect OR refract, chosen by Fresnel</span>
+      <span class="t-k">const</span> eta = hit.front ? <span class="t-n">1</span> / m.ior : m.ior;
+      <span class="t-k">const</span> wt = <span class="t-f">refract</span>(d, n, eta);       <span class="t-c">// null on total internal reflection</span>
+      <span class="t-k">if</span> (wt === <span class="t-t">null</span> || <span class="t-f">random</span>() &lt; <span class="t-f">fresnelDielectric</span>(<span class="t-f">dot</span>(wo, n), eta)) {
+        d = <span class="t-f">reflect</span>(d, n);
+        o = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(n, EPS));
+      } <span class="t-k">else</span> {
+        d = <span class="t-f">normalize</span>(wt);
+        o = <span class="t-f">sub</span>(hit.p, <span class="t-f">mul</span>(n, EPS));       <span class="t-c">// continue on the other side of the surface</span>
+      }
+      countSun = <span class="t-t">true</span>;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type === <span class="t-s">'metal'</span>) {
+      <span class="t-k">if</span> (m.rough &lt; <span class="t-n">0.03</span>) {                <span class="t-c">// polished: a perfect mirror</span>
+        T = <span class="t-f">mul</span>(T, <span class="t-f">F_schlick</span>(m.color, <span class="t-f">dot</span>(n, wo)));
+        d = <span class="t-f">reflect</span>(d, n);
+      } <span class="t-k">else</span> {                             <span class="t-c">// rough: sample a GGX microfacet and mirror off it</span>
+        <span class="t-k">const</span> alpha = <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+        <span class="t-k">const</span> hv = <span class="t-f">sampleGGX</span>(n, alpha), wi = <span class="t-f">reflect</span>(d, hv);
+        <span class="t-k">const</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo), NoH = <span class="t-f">dot</span>(n, hv), VoH = <span class="t-f">dot</span>(wo, hv);
+        <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0</span> || VoH &lt;= <span class="t-n">0</span>) <span class="t-k">break</span>;   <span class="t-c">// reflected into the surface: the light is lost</span>
+        <span class="t-c">// f · cos / pdf = F · G1(l) · G1(v) · (v·h) / ((n·v)(n·h))</span>
+        T = <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(<span class="t-f">F_schlick</span>(m.color, VoH), <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) * VoH / (NoV * NoH)));
+        d = wi;
+      }
+      o = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(n, EPS));
+      countSun = <span class="t-t">true</span>;                     <span class="t-c">// no NEE on metals here: the sun is found by bouncing</span>
+    } <span class="t-k">else</span> {                               <span class="t-c">// diffuse</span>
+      <span class="t-k">const</span> alb = <span class="t-f">albedoAt</span>(hit);
+      o = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(n, EPS));
+      <span class="t-k">if</span> (SETTINGS.nee) {                  <span class="t-c">// next event estimation: a shadow ray to a random point of the sun</span>
+        <span class="t-k">const</span> l = <span class="t-f">sampleCone</span>(sun.dir, sun.cosMax), NoL = <span class="t-f">dot</span>(n, l);
+        <span class="t-c">// f · L_sun · cos / pdf, with f = albedo / π</span>
+        <span class="t-k">if</span> (NoL &gt; <span class="t-n">0</span> &amp;&amp; !<span class="t-f">intersect</span>(scene, o, l)) L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(<span class="t-f">mul</span>(T, <span class="t-f">mul</span>(alb, sun.radiance)), NoL / PI / sun.pdf));
+      }
+      d = <span class="t-f">sampleCosine</span>(n);
+      T = <span class="t-f">mul</span>(T, alb);                     <span class="t-c">// cosine sampling: f · cos / pdf = albedo</span>
+      countSun = !SETTINGS.nee;            <span class="t-c">// with NEE the sun is already counted: never count it twice</span>
+    }
+    <span class="t-k">if</span> (depth &gt;= <span class="t-n">3</span>) {                      <span class="t-c">// Russian roulette</span>
+      <span class="t-k">const</span> q = <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-n">0.95</span>, <span class="t-t">Math</span>.<span class="t-f">max</span>(T[<span class="t-n">0</span>], T[<span class="t-n">1</span>], T[<span class="t-n">2</span>]));
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &gt;= q) <span class="t-k">break</span>;
+      T = <span class="t-f">div</span>(T, q);
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-c">// ---------- camera (lesson 4) and the image ----------</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">const</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos)), right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">return</span> { pos, forward, right, up: <span class="t-f">cross</span>(right, forward), tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * PI / <span class="t-n">360</span>) };
+}
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y) {
+  <span class="t-k">const</span> px = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / width - <span class="t-n">1</span>) * (width / height) * cam.tanHalf;
+  <span class="t-k">const</span> py = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / height) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, px), <span class="t-f">mul</span>(cam.up, py)))) };
+}
+<span class="t-k">const</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">2.23</span>, <span class="t-n">2.38</span>, <span class="t-n">8.22</span>], [<span class="t-n">0</span>, <span class="t-n">0.75</span>, <span class="t-n">0.5</span>], <span class="t-n">38</span>);
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d);
+}, { frames: SETTINGS.frames, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span>, exposure: SETTINGS.exposure });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 200 × 112 · x 0…199 → right, y 0…111 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="co-t">Same physics, two languages</div><div class="prose"><p>The CPU version does no MIS: it does NEE only on diffuse surfaces and lets metals find the sun by bouncing. The GPU version does NEE with MIS on every rough surface. Both are correct: for the same scene they converge to the same image. The two scenes differ in two knobs only: the CPU sun disc is a little bigger (0.05 rad, to keep the noise down) and its camera is a pinhole. Set <code>SUN_SIZE = 0.05</code> and <code>APERTURE = 0.0</code> on the GPU, <code>frames: 400</code> on the CPU (and be patient), and compare the copper sphere: the same picture, reached by different amounts of noise.</p></div></aside><h2 class="b-h" id="s-playground-14">Debugging like a pro</h2><div class="b-text prose"><p>Renderers fail silently: no exception, just a wrong picture. The pros debug by <b>looking at intermediate quantities as images</b>. Three views solve most bugs:</p>
+<ul><li><b>Normals</b> (<code>n · 0.5 + 0.5</code> as colour): a sphere should be a smooth rainbow ball with +x red, +y green, +z blue. Wrong colours on one side mean a flipped normal.</li>
+<li><b>One bounce only</b> (<code>MAX_BOUNCES = 1</code> or <code>maxDepth: 1</code>): direct sunlight and shadows only (glass and mirrors turn black: they have no light of their own). If this is wrong, the bug is in the intersection or in NEE, not in the bounces.</li>
+<li><b>The white furnace</b> (lesson 10): a white diffuse sphere (albedo 1) inside a uniformly white sky (radiance 1). Every bounce conserves energy, so the sphere must vanish into the background. Brighter means energy is created (a wrong pdf), darker means it is lost.</li></ul></div><div class="b-table"><table><thead><tr><th>What you see</th><th>Likely cause</th><th>Quick test</th></tr></thead><tbody><tr><td>Black speckles or black pixels</td><td>NaN from <code>sqrt</code> of a negative number, <code>normalize</code> of a zero vector, or <code>asin(1.0000001)</code></td><td>Colour NaNs magenta. GLSL, before <code>fragColor</code>: <code>if (any(isnan(c))) c = vec3(1.0, 0.0, 1.0);</code>. JavaScript: <code>if (c[0] !== c[0])</code> (NaN is the only value not equal to itself).</td></tr><tr><td>Grainy dark dots all over lit surfaces</td><td>Shadow acne: the shadow ray hits the surface it starts on</td><td>Offset the origin along the normal (<code>p + EPS·n</code>, or <code>p − EPS·n</code> for a refracted ray).</td></tr><tr><td>Image too bright, and brighter with more lights or bounces</td><td>Double counting a light (NEE and BSDF both add it without MIS), or a pdf too small by a factor π</td><td>Turn NEE off: the converged image must be identical, only noisier.</td></tr><tr><td>Washed-out, milky image</td><td>Gamma applied twice (sRGB on top of an already-sRGB display)</td><td>Without tone mapping, a linear 0.5 should show as 188 out of 255 on screen, not 223.</td></tr><tr><td>Glass is black</td><td>Refracted ray started on the wrong side, or bounces too few</td><td>Debug: return green when TIR happens, red when refracting.</td></tr><tr><td>Rare super-bright pixels that fade only very slowly</td><td>Fireflies: a caustic path through glass or a mirror found a small light</td><td>Normal for a path tracer that starts every path at the camera. Clamp, or use bigger lights.</td></tr></tbody></table></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">You switch next event estimation off in a correct path tracer. What should happen to the converged image (after very many samples)?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>It gets darker, because shadow rays added light</span></button><button class="opt"><span class="mk">B</span><span>Nothing: it converges to the same image, just much more slowly (more noise at the same sample count)</span></button><button class="opt"><span class="mk">C</span><span>It gets brighter, because the sun is now counted twice</span></button></div><div class="explain prose"></div></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">Your render shows a few pixels that are pure black on an otherwise lit wall, and they never fade with more samples. What is the most likely cause?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>Too few samples per pixel</span></button><button class="opt"><span class="mk">B</span><span>Every path through those pixels produces NaN (not a number), for example from the same degenerate calculation each time</span></button><button class="opt"><span class="mk">C</span><span>The tone mapper clips dark values</span></button></div><div class="explain prose"></div></div><div class="b-recap"><div class="co-k">You built a path tracer</div><ul><li>A path tracer is one loop: intersect, read the material, add light found by NEE, sample a new direction, multiply the throughput, repeat.</li><li>The same code runs on the CPU (readable, debuggable) and the GPU (fast); the physics is identical.</li><li>Correctness tests: toggle NEE and compare, the white furnace, normal and one-bounce views.</li><li>Every challenge in the list is one more chapter of PBRT. Pick one and go.</li></ul></div><div class="b-text prose"><p>The last page is a reference card: every formula from the course on one page, with the lesson where it was taught, and a table of the classic bugs. Keep it open while you build.</p></div><div class="l-nav"><a class="btn" href="lessons/going-pro/">← 21. Going pro: triangles, BVHs, textures and denoising</a><span class="l-prog">0 / 2 done</span><a class="btn pri" href="lessons/cheatsheet/">23. Cheat sheet: every formula on one page →</a></div></article></main><div class="pop" hidden=""></div>
+<script>window.BOOK_SITE={"route":{"kind":"lesson","id":"playground"}};</script>
+<script src="assets/book.js?v=e34a7d0d21"></script>
+<script>Course.boot();</script>
+</body>
+</html>

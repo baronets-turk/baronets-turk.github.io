@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<title>Lesson 16. Less noise: aim at the light, then mix strategies — Light by Hand</title>
+<script>if(/\.github\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-M6NPD649';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());}</script>
+<meta name="google-site-verification" content="D7VQWYTaBgmdngYfN_KKd0q25vsst70jBnUuf95q4PQ">
+<meta name="description" content="Why a small sun turns path-traced images into confetti, how next event estimation aims rays straight at the light, and how Veach's multiple importance sampling combines two strategies so each covers the other's blind spot.">
+<link rel="canonical" href="https://baronets-turk.github.io/light-by-hand/lessons/nee-mis/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Light by Hand">
+<meta property="og:title" content="Lesson 16. Less noise: aim at the light, then mix strategies — Light by Hand">
+<meta property="og:description" content="Why a small sun turns path-traced images into confetti, how next event estimation aims rays straight at the light, and how Veach's multiple importance sampling combines two strategies so each covers the other's blind spot.">
+<meta property="og:url" content="https://baronets-turk.github.io/light-by-hand/lessons/nee-mis/">
+<meta property="og:image" content="https://baronets-turk.github.io/light-by-hand/assets/og.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23ffd2a8'/%3E%3Cstop offset='.45' stop-color='%23f26b21'/%3E%3Cstop offset='1' stop-color='%23a33a08'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('lightbyhand.v1.theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/book.css?v=e2ac6abcab">
+</head>
+<body>
+<header class="topbar"><button class="btn ghost" id="navBtn">☰ Lessons</button><a href="./" class="brand"><span class="dot"></span>Light by Hand</a></header><nav class="side">
+    <a class="brand" href="./"><span class="dot"></span>Light by Hand</a>
+    <div class="overall"><div class="bar"><i style="width:0.0%"></i></div><span>0 / 140 exercises and quizzes</span><div id="syncState" class="sync s-local">Progress saved in this browser</div></div>
+    <div class="part"><div class="pn">Start here</div><a class="li" href="lessons/welcome/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">0</span><span class="t">What rendering really is</span></a></div><div class="part"><div class="pn">Foundations</div><a class="li" href="lessons/pixels/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">1</span><span class="t">Pixels, colour and light</span></a><a class="li" href="lessons/vectors/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">2</span><span class="t">Vectors: arrows that do math</span></a><a class="li" href="lessons/dot-cross/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">3</span><span class="t">Dot and cross: angles, light and frames</span></a></div><div class="part"><div class="pn">Ray tracing</div><a class="li" href="lessons/camera/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">4</span><span class="t">Rays and a camera made of them</span></a><a class="li" href="lessons/sphere/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">5</span><span class="t">Hitting a sphere</span></a><a class="li" href="lessons/shapes/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">6</span><span class="t">Planes, boxes and a whole scene</span></a><a class="li" href="lessons/shading/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">7</span><span class="t">Light and shadow</span></a><a class="li" href="lessons/mirrors-glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">8</span><span class="t">Mirrors and recursion</span></a><a class="li" href="lessons/glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">9</span><span class="t">Glass</span></a></div><div class="part"><div class="pn">The physics of light</div><a class="li" href="lessons/radiometry/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">10</span><span class="t">Measuring light: watts, steradians and radiance</span></a><a class="li" href="lessons/monte-carlo/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">11</span><span class="t">Monte Carlo: integrals by rolling dice</span></a><a class="li" href="lessons/path-tracing/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">12</span><span class="t">Path tracing: the rendering equation, solved by dice</span></a><a class="li" href="lessons/sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">13</span><span class="t">Smarter samples: cosine weighting, Russian roulette, strata</span></a><a class="li" href="lessons/microfacets/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">14</span><span class="t">Microfacets: metals, plastic and everything glossy</span></a><a class="li" href="lessons/ggx-sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">15</span><span class="t">Sampling glossy surfaces</span></a><a class="li on" href="lessons/nee-mis/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">16</span><span class="t">Less noise: aim at the light, then mix strategies</span></a></div><div class="part"><div class="pn">The GPU</div><a class="li" href="lessons/gpu/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">17</span><span class="t">The GPU: a million tiny painters</span></a><a class="li" href="lessons/gpu-path-tracer/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">18</span><span class="t">A path tracer on the GPU</span></a><a class="li" href="lessons/camera-effects/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">19</span><span class="t">A real camera: edges, focus and film</span></a><a class="li" href="lessons/spectral/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">20</span><span class="t">Rainbows: spectral rendering, and reading your own demo</span></a></div><div class="part"><div class="pn">Going pro</div><a class="li" href="lessons/going-pro/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">21</span><span class="t">Going pro: triangles, BVHs, textures and denoising</span></a><a class="li" href="lessons/playground/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">22</span><span class="t">The playground</span></a><a class="li" href="lessons/cheatsheet/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">23</span><span class="t">Cheat sheet: every formula on one page</span></a></div>
+    <div class="part"><div class="pn">Extras</div><a class="li" href="glossary/"><span class="n">Aa</span><span class="t">Glossary (190 terms)</span></a></div>
+    <div class="side-foot"><button class="btn ghost" id="themeBtn">Theme: auto</button></div></nav><div class="scrim"></div><main class="main"><article class="lesson"><header class="l-head"><div class="l-num"><span>Lesson · The physics of light · about 65 min</span>16</div><h1>Less noise: aim at the light, then mix strategies</h1></header><p class="l-sum">Why a small sun turns path-traced images into confetti, how next event estimation aims rays straight at the light, and how Veach's multiple importance sampling combines two strategies so each covers the other's blind spot.</p><div class="l-goals"><div class="co-k">By the end you will</div><ul><li>compute how likely a random bounce is to find a small light, and why that makes <button type="button" class="term" data-k="firefly">fireflies</button></li><li>add <button type="button" class="term" data-k="next event estimation">next event estimation</button> for a sun, with the correct pdf 1/(2π(1 − cos θmax)), without counting the sun twice</li><li>combine light sampling and <button type="button" class="term" data-k="bsdf">BSDF</button> sampling with the <button type="button" class="term" data-k="power heuristic">power heuristic</button> and explain why the result stays <button type="button" class="term" data-k="unbiased">unbiased</button></li><li>handle mirrors and other <button type="button" class="term" data-k="delta distribution">delta</button> bounces, and measure noise to compare strategies</li></ul></div><nav class="l-toc"><span>On this page</span><a href="lessons/nee-mis/" data-to="s-nee-mis-0">Fireflies: when the light is too small to find</a><a href="lessons/nee-mis/" data-to="s-nee-mis-8">Next event estimation: aim at the light</a><a href="lessons/nee-mis/" data-to="s-nee-mis-17">The double-counting trap</a><a href="lessons/nee-mis/" data-to="s-nee-mis-22">Two strategies, each blind somewhere</a><a href="lessons/nee-mis/" data-to="s-nee-mis-28">Multiple importance sampling</a><a href="lessons/nee-mis/" data-to="s-nee-mis-42">Mirrors, glass and point lights: delta distributions</a><a href="lessons/nee-mis/" data-to="s-nee-mis-46">Measuring the difference</a></nav><h2 class="b-h" id="s-nee-mis-0">Fireflies: when the light is too small to find</h2><div class="b-text prose"><p>Your path tracer finds light by luck. A path bounces in a random direction, and if that direction happens to hit a light (or the sky), the path picks up its <button type="button" class="term" data-k="radiance">radiance</button>. That works beautifully for a big soft sky. It fails for the most important light on Earth.</p>
+<p>The real sun covers a disc only 0.53° across: about 0.001% of the sky dome. To make up for being tiny, it is extremely bright, roughly 200,000 times brighter per <button type="button" class="term" data-k="solid angle">steradian</button> than the blue sky beside it. So a random bounce almost never hits it, and when one does, it carries an enormous value. Average a handful of such samples and most pixels miss the sun entirely (too dark), while a few hit it once (far too bright). Those bright specks are <button type="button" class="term" data-k="firefly">fireflies</button>.</p>
+<p>See it happen. Below, one point on a white floor bounces random directions the way your path tracer does. Start with a big sun, then shrink it.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Hunting the sun with random bounces</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 340px;"><canvas></canvas></div><div class="readout">sun diameter <b>10°</b>, height 55° · chance that one bounce hits it: <b>6.22e-3</b> = 1 in <b>161</b><br>sun radiance 5.6e+2 × the sky's · pixels where at least one bounce saw the sun: <b>10 / 160</b><br>correct value 0.536 · strip average 0.381 · noise (std / value) <b>1.89</b> · brightest pixel 8.0× the correct value<br>noise predicted from the hit chance alone: 0.78 (sun's share of the light) × √((1 − P) / (P · 16)) = <b>2.46</b></div><div class="readout">bounces in the animation: <b>0</b> of 0 found the sun · the long-run average is 1 in <b>161</b></div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>sun diameter</span><b>10°</b></span><input type="range" min="-0.3010299956639812" max="1.7781512503836436" step="0.01"></label><label class="ctl-s"><span class="ctl-top"><span>sun height above horizon</span><b>55°</b></span><input type="range" min="35" max="90" step="1"></label><label class="ctl-c"><span>samples per pixel</span><select><option value="1">1</option><option value="4">4</option><option value="16">16</option><option value="64">64</option><option value="256">256</option></select></label><label class="ctl-c"><input type="checkbox"><span><button type="button" class="term" data-k="next event estimation">next event estimation</button></span></label><button class="btn">New random numbers</button></div></div><figcaption>Top: a white matte floor point shoots cosine-distributed bounces (grey lines); a bounce that finds the sun flashes yellow. Bottom: 160 pixels, each averaging N such samples. The correct value is the same for all of them, so any variation is pure noise. Shrink the sun and watch the strip turn into black with white sparks; then switch on next event estimation.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>Start at a sun 10° across: about one bounce in 160 finds it, and the strip is grainy but usable. Shrink it to 0.5°: the second readout line counts thousands of bounces without a single hit, and the strip turns black with a few white sparks. Raise the samples per pixel: the sparks get denser, but the strip stays noisy for a long time. Leave next event estimation off for now.</p></div></aside><div class="b-text prose"><figure class="tfig" data-fig="sun-shadow"><svg viewBox="5 30 210 130" role="img" aria-label="Side view of the hemisphere of directions over a floor point: the sun is an orange cap of angular radius delta, at angle theta-s from the normal, and its shadow straight down on the flat base is an orange segment.">
+<line x1="110" y1="150" x2="110" y2="55" stroke="var(--mute)" stroke-width="1" stroke-dasharray="4 3"></line>
+<path class="grid" d="M110 150L147.12 62.55M110 150L179.48 85.21"></path>
+<line x1="110" y1="150" x2="164.49" y2="72.18" stroke="var(--mute)" stroke-width="1" stroke-dasharray="4 3"></line>
+<path d="M15 150A95 95 0 0 1 205 150" fill="none" stroke="var(--ink)" stroke-width="1.25"></path>
+<line x1="15" y1="150" x2="205" y2="150" stroke="var(--ink)" stroke-width="1.5"></line>
+<path d="M147.12 62.55V150M179.48 85.21V150" fill="none" stroke="var(--ray)" stroke-width="1" stroke-dasharray="3 3"></path>
+<path d="M147.12 62.55A95 95 0 0 1 179.48 85.21" fill="none" stroke="var(--ray)" stroke-width="4"></path>
+<line x1="147.12" y1="150" x2="179.48" y2="150" stroke="var(--ray)" stroke-width="4"></line>
+<path d="M110 120A30 30 0 0 1 127.21 125.43M145.56 99.21A62 62 0 0 1 155.34 107.72" fill="none" stroke="var(--mute)" stroke-width="1"></path>
+<text class="halo" x="122.6" y="110" text-anchor="middle" dominant-baseline="central">θ<tspan font-size="8" dy="2">s</tspan></text>
+<text class="halo strong" x="158.5" y="94.2" text-anchor="middle" dominant-baseline="central">δ</text>
+<text x="110" y="47" text-anchor="middle">n</text>
+<circle cx="110" cy="150" r="3" fill="var(--ink)"></circle>
+</svg><figcaption><b>Figure 16.1.</b> The sun (orange cap) drawn far bigger than it is. A cosine-sampled bounce is a point thrown uniformly on the flat base, then lifted to the dome, so it finds the sun only if the point lands in the sun's shadow below.</figcaption></figure>
+<p>The chance in the first readout line is easy to compute. Remember how cosine sampling works (lesson 13): throw a point uniformly onto the flat disc under the hemisphere, then lift it straight up to the dome. So a bounce finds the sun exactly when its point lands in the sun's shadow on that disc <span class="nw">(see <button type="button" class="figref" data-fig="sun-shadow">Figure 16.1</button>).</span> Call the sun's angular radius δ: the angle between its centre and its edge as seen from the floor, half of its 0.53°. The dome has radius 1, so a sun standing right overhead casts a round shadow of radius sin δ and area π sin²δ. Tilted θ<sub>s</sub> away from the normal, the shadow gets squashed by cos θ<sub>s</sub>, so a sun overhead is found more often than a sun near the horizon. Divide by the area π of the whole disc:</p></div><div class="b-math"><div class="formula">P(cosine-sampled bounce hits the sun) = <span class="hl">sin²δ</span> · cos θ<sub>s</sub>
+
+real sun overhead: δ = 0.265°  →  sin²δ ≈ 0.0000214  →  1 bounce in ~47,000</div><dl class="legend"><dt>δ</dt><dd>delta, the angular radius of the sun: half its apparent diameter</dd><dt>θ<sub>s</sub></dt><dd>angle between the surface normal and the direction to the sun</dd><dt>sin²δ · cos θ<sub>s</sub></dt><dd>the cosine-weighted share of the hemisphere that the sun disc covers (exact as long as the whole disc is above the horizon)</dd></dl><div class="cap">Cosine sampling (lesson 13) picks a direction with pdf cos θ / π. Integrating that over the sun disc gives π sin²δ cos θs / π.</div></div><aside class="b-callout k-intuition"><div class="co-k">Intuition</div><div class="co-t">The lottery</div><div class="prose"><p>A firefly pixel is a lottery winner. The <button type="button" class="term" data-k="estimator">estimator</button> is fair (it is right on average), but its payout is concentrated in rare, huge wins. With a sun 10° across standing overhead, about 1 bounce in 130 wins; with the real 0.53° sun, 1 in 47,000. More samples help only as 1/√N: to cut the noise of the real sun to 10% you would need around five million samples per pixel.</p></div></aside><div class="b-math"><div class="formula">relative noise of one sample = √( (1 − P) / P )  ≈  1/√P</div><dl class="legend"><dt>P</dt><dd>the chance that one sample hits the light</dd><dt>relative noise</dt><dd>standard deviation divided by the true value, for a "hit or miss" estimate</dd><dt>where it comes from</dt><dd>a sample is worth some value v with chance P and 0 otherwise. Its mean is P·v. Its <button type="button" class="term" data-k="variance">variance</button> (lesson 11: the average squared distance from the mean) is P·(v − P·v)² + (1 − P)·(P·v)² = P·(1 − P)·v². The square root of that, divided by the mean, is √((1 − P) / P). You met this rule in lesson 12.</dd></dl><div class="cap">The real sun overhead: P = 1/47,000 gives a relative noise of about 216 per sample. With N samples it drops to 216/√N, so a 10% error needs (216 / 0.1)² ≈ 4.7 million samples.</div></div><h2 class="b-h" id="s-nee-mis-8">Next event estimation: aim at the light</h2><div class="b-text prose"><figure class="tfig" data-fig="nee-path"><svg viewBox="2 0 216 176" role="img" aria-label="A path from the camera hits the floor at point 1, bounces to a ball at point 2 and leaves for the sky; from each of the two points a dashed green shadow ray goes straight to the sun.">
+<line x1="12" y1="150" x2="208" y2="150" stroke="var(--ink)" stroke-width="1.5"></line>
+<circle cx="130" cy="124" r="26" fill="none" stroke="var(--ink)" stroke-width="1.5"></circle>
+<circle cx="40" cy="18" r="9" fill="var(--ray)" fill-opacity=".35" stroke="var(--ray)" stroke-width="1.5"></circle>
+<path d="M58 150L41.22 26.92M109.2 108.4L45.47 25.15" fill="none" stroke="var(--ok)" stroke-width="1.75" stroke-dasharray="5 3"></path>
+<path d="M14 96L53.58 144.57M58 150L103.77 112.81M109.2 108.4L136.5 35.36" fill="none" stroke="var(--mute)" stroke-width="1.5"></path>
+<path d="M58 150L56.29 142.36L50.87 146.78ZM109.2 108.4L105.98 115.53L101.56 110.09ZM138.95 28.8L139.78 36.58L133.22 34.13Z" fill="var(--mute)"></path>
+<circle cx="14" cy="96" r="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.25"></circle>
+<circle cx="58" cy="150" r="3" fill="var(--ink)"></circle>
+<circle cx="109.2" cy="108.4" r="3" fill="var(--ink)"></circle>
+<text class="strong" x="58" y="165" text-anchor="middle">1</text>
+<text class="halo strong" x="93" y="103" text-anchor="middle" dominant-baseline="central">2</text>
+</svg><figcaption><b>Figure 16.2.</b> A path from the camera (hollow dot) bounces off the floor at 1 and the ball at 2, then flies off to the sky. At each bounce, NEE also sends a shadow ray (dashed green) straight at the sun; if nothing blocks it, the sun's light is added there and then.</figcaption></figure>
+<p>We know where the sun is. So why wait for luck? At every bounce, before choosing the next random direction, send one extra ray straight at a random point of the sun <span class="nw">(see <button type="button" class="figref" data-fig="nee-path">Figure 16.2</button>).</span> If nothing blocks it (a <button type="button" class="term" data-k="shadow ray">shadow ray</button>), add the sun's contribution right away. This is <button type="button" class="term" data-k="next event estimation">next event estimation</button> (NEE): we estimate the "next event" of the path, reaching the light, directly.</p>
+<p>It is still Monte Carlo: we pick a random direction inside the sun's disc, so we divide by the <button type="button" class="term" data-k="pdf">pdf</button> of that choice. The simplest choice is "every direction inside the sun equally likely". That sounds trivial, but the obvious code for it is wrong. Compare two ways below.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Pick a point on the sun</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 320px;"><canvas></canvas></div><div class="readout">dots inside the dashed circle: <b>147</b> of 600 = <b>25%</b> (fair share: 25%)<br>this dot: cos θ = 1 − u₁·(1 − cos θmax) = 1 − 0.60·0.01519 = 0.99088 → θ = <b>7.74°</b>, φ = 2π·u₂ = 72°<br>the sun covers Ω = 2π·(1 − cos θmax) = <b>9.546e-2</b> steradians (≈ π·θmax² = 9.570e-2) → with fair picking, pdf = 1 / Ω = <b>10.48</b></div><div class="ctl"><label class="ctl-c"><span>pick</span><select><option value="cos">cos θ uniform (correct)</option><option value="ang">angle θ uniform (wrong)</option></select></label><label class="ctl-s"><span class="ctl-top"><span>sun radius θmax</span><b>10°</b></span><input type="range" min="0.25" max="40" step="0.25"></label><label class="ctl-s"><span class="ctl-top"><span>u₁</span><b>0.60</b></span><input type="range" min="0" max="0.99" step="0.01"></label><label class="ctl-s"><span class="ctl-top"><span>u₂</span><b>0.20</b></span><input type="range" min="0" max="0.99" step="0.01"></label></div></div><figcaption>The sun seen face-on, with 600 random directions inside it. The dashed circle is at half the sun's radius and holds a quarter of its area. Switch between picking the angle from the centre uniformly and picking its cosine uniformly, and watch where the dots crowd. The orange dot follows the u₁, u₂ sliders.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>With "angle θ uniform", about half of the dots land inside the dashed circle, which holds only a quarter of the sun: the centre is over-sampled, because a ring near the centre is short and a ring near the edge is long, yet both get the same number of dots. With "cos θ uniform" the share drops to the fair 25%. Then shrink the sun to 0.25° and watch Ω: about π·θmax², the area of a tiny disc, in steradians.</p></div></aside><div class="b-text prose"><p>So: pick cos θ uniformly between cos θmax and 1, and φ uniformly around. Every direction in the sun is then equally likely, and the pdf is one over the sun's <button type="button" class="term" data-k="solid angle">solid angle</button> Ω. A sample's contribution is the usual Monte Carlo recipe: what the integrand is worth in that direction, divided by the pdf.</p></div><div class="b-math"><div class="formula">cos θ = 1 − u₁ (1 − cos θ<sub>max</sub>)        φ = 2π u₂
+
+pdf<sub>sun</sub> = 1 / Ω = 1 / ( <span class="hl">2π (1 − cos θ<sub>max</sub>)</span> )
+
+L<sub>direct</sub> ≈ f(v, l) · L<sub>sun</sub> · (n·l) · V(l) / pdf<sub>sun</sub></div><dl class="legend"><dt>θ<sub>max</sub></dt><dd>the angular radius of the sun (δ above); every direction within θmax of SUN.dir points at the sun</dd><dt>u₁, u₂</dt><dd>uniform random numbers in [0, 1)</dd><dt>Ω</dt><dd>the solid angle of the sun: 2π(1 − cos θmax) steradians (≈ π θmax² for a small sun), the cone formula of lesson 10</dd><dt>f(v, l)</dt><dd>the BRDF for the view direction v and the sampled sun direction l</dd><dt>L<sub>sun</sub></dt><dd>the radiance of the sun (the same in every direction inside its disc)</dd><dt>V(l)</dt><dd>visibility: 1 if the shadow ray escapes to the sky, 0 if something blocks it</dd></dl><div class="cap">Picking cos θ uniformly between cos θmax and 1 gives directions that are uniform in solid angle, because equal height slices of a sphere have equal area (Archimedes' hat-box theorem). It is the uniform hemisphere of lesson 11, cos θ = u₁, squeezed into the cap between cos θmax and 1.</div></div><figure class="b-widget"><div class="w-head"><div class="w-title">Shadow rays and soft shadows</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 320px;"><canvas style="touch-action: none;"></canvas></div><div class="readout"></div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>sun angular radius</span><b>6°</b></span><input type="range" min="0.5" max="25" step="0.5"></label><label class="ctl-s"><span class="ctl-top"><span>sun height</span><b>55°</b></span><input type="range" min="20" max="85" step="1"></label></div></div><figcaption>Drag the point on the floor and the ball. Each line is one shadow ray toward a random point of the sun: green reaches it, red is blocked. The floor strip shows the fraction of the sun visible at every point: the dark core is the umbra, the gradient around it the penumbra. Make the sun bigger and the shadow softens.</figcaption></figure><aside class="b-callout k-nerd"><div class="co-k">Nerd corner</div><div class="co-t">Why uniform in the cone?</div><div class="prose"><p>Inside the sun every direction has the same radiance, so the only things that vary are f · (n·l) and visibility. For a small sun those barely change across the disc, so uniform cone sampling is close to perfect: the NEE estimate is almost noise-free wherever the sun is fully visible, and the only remaining noise is in the <button type="button" class="term" data-k="penumbra">penumbra</button>. For big area lights (a window, a ceiling panel) renderers sample points on the light's surface instead, with pdf = distance² / (area · cos θ<sub>light</sub>) converted to solid angle.</p></div></aside><aside class="b-callout k-warn"><div class="co-k">Watch out</div><div class="co-t">Shadow ray pitfalls</div><div class="prose"><p>Start the shadow ray slightly above the surface (shadow acne otherwise; the prelude already lifts the point). For a sun "infinitely far away", any hit at all means blocked; for a lamp at a finite distance, only hits <i>closer than the lamp</i> count. And check n·l &gt; 0 first: a sun below the local horizon contributes nothing, and the shadow ray would be wasted.</p></div></aside><h2 class="b-h" id="s-nee-mis-17">The double-counting trap</h2><div class="b-text prose"><p>Here is the bug almost everyone writes first. The path tracer now finds the sun in two ways: the shadow ray at each bounce, <i>and</i> the old way, when the random bounce direction happens to fly into the sun. Both are estimates of the same light. Add both and the sunlight is counted twice: the lit areas come out up to twice as bright.</p>
+<p>The two ways need names. Aiming at the sun is <b>light sampling</b>. The old way, picking the bounce direction from the material as <code>sampleCosine</code> and <code>sampleGGX</code> do, is <b><button type="button" class="term" data-k="bsdf">BSDF</button> sampling</b>. BSDF is the general word for a surface's scattering rule; for the opaque materials of this lesson it is simply the BRDF you know.</p>
+<p>The simplest fix: when a path that left a surface by BSDF sampling hits the sun, ignore the sun's radiance (but still add the sky's). The sun is now found only by NEE. One exception: after a perfect mirror bounce there was no NEE (more on this below), so then the sun must count in full.</p></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">You add next event estimation but forget to stop counting the sun when random bounces hit it. What happens?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>Nothing: the two estimates average out</span></button><button class="opt"><span class="mk">B</span><span>Directly sunlit areas get roughly twice too bright, while the image looks cleaner</span></button><button class="opt"><span class="mk">C</span><span>The image gets noisier</span></button><button class="opt"><span class="mk">D</span><span>Shadows disappear</span></button></div><div class="explain prose"></div></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">Shoot at the sun</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>The prelude contains a complete path tracer with five spheres (matte white, gold with roughness 0.05, copper 0.35, silver 0.03, and a perfect mirror), a matte floor, a dim sky and a sun 6° across (11 times wider than the real one, so the shadows are visibly soft). At every non-mirror bounce it calls your <code>directSun(scene, p, n, wo, m)</code> and adds the result (<code>p</code> is the hit point, <code>n</code> its normal, <code>wo</code> the direction back along the path, toward the viewer, <code>m</code> the material). Write it:</p>
+<ol><li><code>const wi = sampleSunDir()</code>: a random direction inside the sun.</li>
+<li>If <code>dot(n, wi) ≤ 0</code> or a shadow ray <code>intersect(scene, p, wi)</code> hits anything, return <code>[0, 0, 0]</code>. (<code>p</code> is already lifted off the surface.)</li>
+<li>Otherwise <code>const e = evalBsdf(m, n, wo, wi)</code> and return f · L<sub>sun</sub> · (n·wi) / pdf<sub>sun</sub>, using <code>e.f</code>, <code>SUN.radiance</code> and <code>SUN.pdf</code>.</li></ol>
+<p>Then fix the double counting: <code>sunHitWeight(bsdfPdf)</code> is the factor the path tracer applies when a BSDF-sampled bounce flies into the sun. Run the starter first to see the fireflies of pure BSDF sampling.</p></div><details class="cb-prelude"><summary>Code already written for you (155 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---- camera and geometry (lessons 4-6) ----</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * <span class="t-t">Math</span>.PI / <span class="t-n">360</span>) };
+}
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y) {
+  <span class="t-k">var</span> sx = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / width - <span class="t-n">1</span>) * (width / height) * cam.tanHalf;
+  <span class="t-k">var</span> sy = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / height) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, sx), <span class="t-f">mul</span>(cam.up, sy)))) };
+}
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center), b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc), t = -b - q;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + q;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, pl) {
+  <span class="t-k">var</span> den = <span class="t-f">dot</span>(d, pl.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(pl.point, o), pl.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; scene.objects.length; i++) {
+    <span class="t-k">var</span> ob = scene.objects[i];
+    <span class="t-k">var</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : <span class="t-f">hitPlane</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">var</span> n = obj.type === <span class="t-s">'sphere'</span> ? <span class="t-f">div</span>(<span class="t-f">sub</span>(p, obj.center), obj.radius) : obj.normal;
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(n, d) &gt; <span class="t-n">0</span>) n = <span class="t-f">mul</span>(n, -<span class="t-n">1</span>);
+  <span class="t-k">return</span> { t: best, p: p, n: n, obj: obj };
+}
+<span class="t-c">// ---- sampling helpers (lessons 13-15) ----</span>
+<span class="t-k">function</span> <span class="t-f">onb</span>(n) {
+  <span class="t-k">var</span> a = <span class="t-t">Math</span>.<span class="t-f">abs</span>(n[<span class="t-n">0</span>]) &gt; <span class="t-n">0.9</span> ? [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>] : [<span class="t-n">1</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">var</span> t = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(a, n));
+  <span class="t-k">return</span> [t, <span class="t-f">cross</span>(n, t)];
+}
+<span class="t-k">function</span> <span class="t-f">fromLocal</span>(n, sinT, cosT, phi) {
+  <span class="t-k">var</span> tb = <span class="t-f">onb</span>(n);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">add</span>(<span class="t-f">add</span>(<span class="t-f">mul</span>(tb[<span class="t-n">0</span>], sinT * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi)), <span class="t-f">mul</span>(tb[<span class="t-n">1</span>], sinT * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi))), <span class="t-f">mul</span>(n, cosT)));
+}
+<span class="t-k">function</span> <span class="t-f">sampleCosine</span>(n) {
+  <span class="t-k">var</span> u = <span class="t-f">random</span>();
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(n, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(u), <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-n">1</span> - u), <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">function</span> <span class="t-f">sampleGGX</span>(n, alpha) {
+  <span class="t-k">var</span> u = <span class="t-f">random</span>(), c = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>((<span class="t-n">1</span> - u) / (<span class="t-n">1</span> + (alpha * alpha - <span class="t-n">1</span>) * u));
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(n, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - c * c)), c, <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">function</span> <span class="t-f">D_ggx</span>(NoH, alpha) { <span class="t-k">var</span> a2 = alpha * alpha, d = NoH * NoH * (a2 - <span class="t-n">1</span>) + <span class="t-n">1</span>; <span class="t-k">return</span> a2 / (PI * d * d); }
+<span class="t-k">function</span> <span class="t-f">G1</span>(NoX, alpha) { <span class="t-k">var</span> a2 = alpha * alpha; <span class="t-k">return</span> <span class="t-n">2</span> * NoX / (NoX + <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(a2 + (<span class="t-n">1</span> - a2) * NoX * NoX)); }
+<span class="t-k">function</span> <span class="t-f">F_schlick</span>(F0, c) {
+  <span class="t-k">var</span> k = <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-n">1</span> - <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-n">1</span>, <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, c)), <span class="t-n">5</span>);
+  <span class="t-k">return</span> [F0[<span class="t-n">0</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">0</span>]) * k, F0[<span class="t-n">1</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">1</span>]) * k, F0[<span class="t-n">2</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">2</span>]) * k];
+}
+<span class="t-c">// ---- materials: { type: 'diffuse' | 'metal' | 'mirror', color, rough } ----</span>
+<span class="t-c">// evalBsdf returns the BRDF value f and the pdf with which sampleBsdf would pick wi.</span>
+<span class="t-k">function</span> <span class="t-f">evalBsdf</span>(m, n, wo, wi) {
+  <span class="t-k">var</span> nl = <span class="t-f">dot</span>(n, wi), nv = <span class="t-f">dot</span>(n, wo);
+  <span class="t-k">if</span> (nl &lt;= <span class="t-n">0</span> || nv &lt;= <span class="t-n">0</span>) <span class="t-k">return</span> { f: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], pdf: <span class="t-n">0</span> };
+  <span class="t-k">if</span> (m.type === <span class="t-s">'diffuse'</span>) <span class="t-k">return</span> { f: <span class="t-f">div</span>(m.color, PI), pdf: nl / PI };
+  <span class="t-k">var</span> alpha = <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+  <span class="t-k">var</span> h = <span class="t-f">normalize</span>(<span class="t-f">add</span>(wo, wi)), nh = <span class="t-f">dot</span>(n, h), vh = <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-f">dot</span>(wo, h), <span class="t-n">1e-7</span>);
+  <span class="t-k">var</span> D = <span class="t-f">D_ggx</span>(nh, alpha);
+  <span class="t-k">var</span> f = <span class="t-f">mul</span>(<span class="t-f">F_schlick</span>(m.color, vh), D * <span class="t-f">G1</span>(nl, alpha) * <span class="t-f">G1</span>(nv, alpha) / (<span class="t-n">4</span> * nl * nv));
+  <span class="t-k">return</span> { f: f, pdf: D * nh / (<span class="t-n">4</span> * vh) };
+}
+<span class="t-k">function</span> <span class="t-f">sampleBsdf</span>(m, n, wo) {
+  <span class="t-k">var</span> wi = m.type === <span class="t-s">'diffuse'</span> ? <span class="t-f">sampleCosine</span>(n) : <span class="t-f">reflect</span>(<span class="t-f">mul</span>(wo, -<span class="t-n">1</span>), <span class="t-f">sampleGGX</span>(n, <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>)));
+  <span class="t-k">return</span> <span class="t-f">dot</span>(wi, n) &gt; <span class="t-n">0</span> ? wi : <span class="t-t">null</span>;
+}
+<span class="t-c">// ---- the sun: a small disc of directions around SUN.dir ----</span>
+<span class="t-k">function</span> <span class="t-f">makeSun</span>(dir, radiusDeg, irradiance, color) {
+  <span class="t-k">var</span> cosMax = <span class="t-t">Math</span>.<span class="t-f">cos</span>(radiusDeg * PI / <span class="t-n">180</span>);
+  <span class="t-k">var</span> solidAngle = <span class="t-n">2</span> * PI * (<span class="t-n">1</span> - cosMax);
+  <span class="t-c">// radiance chosen so that a surface facing the sun receives 'irradiance'</span>
+  <span class="t-k">var</span> L = irradiance / (PI * (<span class="t-n">1</span> - cosMax * cosMax));
+  <span class="t-k">return</span> { dir: <span class="t-f">normalize</span>(dir), cosMax: cosMax, radiance: <span class="t-f">mul</span>(color, L), pdf: <span class="t-n">1</span> / solidAngle };
+}
+<span class="t-k">function</span> <span class="t-f">sampleSunDir</span>() {
+  <span class="t-k">var</span> c = <span class="t-n">1</span> - <span class="t-f">random</span>() * (<span class="t-n">1</span> - SUN.cosMax);      <span class="t-c">// uniform in solid angle inside the cone</span>
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(SUN.dir, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - c * c)), c, <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">var</span> SUN = <span class="t-f">makeSun</span>([-<span class="t-n">0.55</span>, <span class="t-n">0.5</span>, <span class="t-n">0.65</span>], <span class="t-n">3.0</span>, <span class="t-n">3.0</span>, [<span class="t-n">1.0</span>, <span class="t-n">0.92</span>, <span class="t-n">0.82</span>]);
+<span class="t-k">function</span> <span class="t-f">sky</span>(d) {
+  <span class="t-k">return</span> <span class="t-f">mix</span>([<span class="t-n">0.32</span>, <span class="t-n">0.36</span>, <span class="t-n">0.42</span>], [<span class="t-n">0.1</span>, <span class="t-n">0.18</span>, <span class="t-n">0.4</span>], <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(d[<span class="t-n">1</span>], <span class="t-n">0</span>)));
+}
+<span class="t-c">// ---- the scene ----</span>
+<span class="t-k">var</span> scene = { objects: [
+  { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.5</span>, <span class="t-n">0.5</span>, <span class="t-n">0.5</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">2.1</span>, <span class="t-n">0.45</span>, <span class="t-n">0.15</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.05</span>, <span class="t-n">0.45</span>, -<span class="t-n">0.2</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>], rough: <span class="t-n">0.05</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0</span>, <span class="t-n">0.45</span>, <span class="t-n">0.1</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.95</span>, <span class="t-n">0.64</span>, <span class="t-n">0.54</span>], rough: <span class="t-n">0.35</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.05</span>, <span class="t-n">0.45</span>, -<span class="t-n">0.2</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.97</span>, <span class="t-n">0.96</span>, <span class="t-n">0.91</span>], rough: <span class="t-n">0.03</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">2.1</span>, <span class="t-n">0.45</span>, <span class="t-n">0.15</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'mirror'</span>, color: [<span class="t-n">0.97</span>, <span class="t-n">0.96</span>, <span class="t-n">0.91</span>] } },
+] };
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0</span>, <span class="t-n">1.35</span>, <span class="t-n">4.8</span>], [<span class="t-n">0</span>, <span class="t-n">0.45</span>, <span class="t-n">0</span>], <span class="t-n">38</span>);
+
+<span class="t-c">// ---- the path tracer. It calls YOUR directSun and sunHitWeight. ----</span>
+<span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">var</span> L = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>], lastPdf = <span class="t-n">0</span>, lastDelta = <span class="t-t">true</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> depth = <span class="t-n">0</span>; depth &lt; <span class="t-n">6</span>; depth++) {
+    <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <span class="t-k">if</span> (!hit) {
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">sky</span>(d)));
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN.dir) &gt; SUN.cosMax) {
+        <span class="t-c">// the path flew into the sun by itself (BSDF sampling)</span>
+        <span class="t-k">var</span> w = lastDelta ? <span class="t-n">1</span> : <span class="t-f">sunHitWeight</span>(lastPdf);
+        L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(SUN.radiance, w)));
+      }
+      <span class="t-k">return</span> L;
+    }
+    <span class="t-k">var</span> m = hit.obj.material, n = hit.n, wo = <span class="t-f">mul</span>(d, -<span class="t-n">1</span>), p = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(n, <span class="t-n">1e-4</span>));
+    <span class="t-k">if</span> (m.type === <span class="t-s">'mirror'</span>) {
+      T = <span class="t-f">mul</span>(T, <span class="t-f">F_schlick</span>(m.color, <span class="t-f">dot</span>(n, wo)));
+      d = <span class="t-f">reflect</span>(d, n);
+      lastDelta = <span class="t-t">true</span>;
+    } <span class="t-k">else</span> {
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">directSun</span>(scene, p, n, wo, m)));   <span class="t-c">// next event estimation</span>
+      <span class="t-k">var</span> wi = <span class="t-f">sampleBsdf</span>(m, n, wo);
+      <span class="t-k">if</span> (!wi) <span class="t-k">return</span> L;
+      <span class="t-k">var</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+      <span class="t-k">if</span> (e.pdf &lt; <span class="t-n">1e-12</span>) <span class="t-k">return</span> L;
+      T = <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(e.f, <span class="t-f">dot</span>(n, wi) / e.pdf));
+      d = wi;
+      lastPdf = e.pdf;
+      lastDelta = <span class="t-t">false</span>;
+    }
+    o = p;
+    <span class="t-k">if</span> (depth &gt;= <span class="t-n">2</span>) {
+      <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(T[<span class="t-n">0</span>], T[<span class="t-n">1</span>], T[<span class="t-n">2</span>]), <span class="t-n">0.95</span>);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &gt;= q) <span class="t-k">return</span> L;
+      T = <span class="t-f">div</span>(T, q);
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+<span class="t-c">// ---- used by the checks: sunlight reflected at one point, plain NEE ----</span>
+<span class="t-k">function</span> <span class="t-f">sunLightNEE</span>(m, n, wo, N) {
+  <span class="t-k">var</span> s = <span class="t-n">0</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; N; i++) {
+    <span class="t-k">var</span> wi = <span class="t-f">sampleSunDir</span>(), nl = <span class="t-f">dot</span>(n, wi);
+    <span class="t-k">if</span> (nl &gt; <span class="t-n">0</span>) s += <span class="t-f">luminance</span>(<span class="t-f">evalBsdf</span>(m, n, wo, wi).f) * <span class="t-f">luminance</span>(SUN.radiance) * nl / SUN.pdf;
+  }
+  <span class="t-k">return</span> s / N;
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 360px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 360px; width: max(100%, 666px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">directSun</span>(scene, p, n, wo, m) {
+  <span class="t-c">// TODO: sample a sun direction, test it with a shadow ray,</span>
+  <span class="t-c">//       return f · L_sun · (n·wi) / pdf_sun</span>
+  <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+}
+
+<span class="t-k">function</span> <span class="t-f">sunHitWeight</span>(bsdfPdf) {
+  <span class="t-c">// How much of the sun counts when a random bounce flies into it?</span>
+  <span class="t-c">// (Right now NEE does nothing, so 1 is correct. After your NEE works...?)</span>
+  <span class="t-k">return</span> <span class="t-n">1</span>;
+}
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d);
+}, { frames: <span class="t-n">24</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span> });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">directSun</span>(scene, p, n, wo, m) {
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">function</span> <span class="t-f">sunHitWeight</span>(bsdfPdf) {
+  <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d);
+}, { frames: <span class="t-n">24</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span> });</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 240 × 135 · x 0…239 → right, y 0…134 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="co-t">Before and after</div><div class="prose"><p>Run the starter (pure BSDF sampling) and then your solution, both at 24 frames. Same scene, same cost per frame within a factor of two, and the noise in the lit areas drops from "unusable" to "almost done". Look at the mirror sphere: it shows the sun's reflection in both versions, because mirror paths still find the sun by themselves.</p>
+<p>Two kinds of speckle remain. The bright dots scattered over the floor are <b>caustics</b>: sunlight reflected by the mirror, silver and gold spheres onto the floor. To find them, a random floor bounce must hit exactly the right spot on a shiny sphere, which is the firefly problem one bounce later; neither strategy in this lesson fixes that (bidirectional path tracing does). The other is invisible at this size: the sun's tiny reflections in the near-mirror gold and silver spheres are 1–2 pixels that NEE alone estimates very badly. The next sections explain why, and the last exercise measures it.</p></div></aside><h2 class="b-h" id="s-nee-mis-22">Two strategies, each blind somewhere</h2><div class="b-text prose"><p>You now have two ways to find the sun from a surface point: sample the light (NEE), or sample the BSDF and hope to fly into the light. Which one is better? Shrink the whole question to one dimension: the angle around a surface point. The BSDF lobe is a bump around the mirror direction, the light is a band of angles, and the light reaching the eye is the overlap of the two.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Two strategies, one integral</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 260px;"><canvas></canvas></div><div class="readout">true value ∫f = 0.0791 · BSDF sampling: <b>2.4</b> · light sampling: <b>0.18</b> · the better one here: <b>light</b>, 13× less noisy</div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>BSDF lobe width</span><b>10°</b></span><input type="range" min="1" max="60" step="0.5"></label><label class="ctl-s"><span class="ctl-top"><span>light half-size</span><b>3°</b></span><input type="range" min="0.5" max="60" step="0.5"></label><label class="ctl-s"><span class="ctl-top"><span>light position</span><b>15°</b></span><input type="range" min="-70" max="70" step="1"></label></div></div><figcaption>Top: the BSDF pdf (blue lobe), the light pdf (orange band) and the integrand f (violet, where both overlap). Bottom: how noisy each strategy is when it spends two samples, computed exactly. Shorter is better; the bar scale is logarithmic.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>Find a setting where each strategy fails. <b>Matte surface, small light:</b> lobe 60°, light half-size 0.5°. <b>Glossy surface, big light:</b> lobe 2°, light 40°. The losing strategy is often 10 to 100 times noisier than the winner.</p></div></aside><div class="b-text prose"><p>NEE picks directions uniformly inside the light. That is perfect for a matte surface, whose BRDF is the same across the whole light. But on a glossy surface the BRDF lobe can be <i>narrower than the light</i>. Then most NEE samples land where the BRDF is nearly zero, and the few that land in the narrow lobe carry big values: fireflies again, now on the highlights.</p>
+<p>BSDF sampling is the opposite: on a glossy surface it fires almost every sample into the lobe, so if the light sits in that lobe, it finds it nearly every time. Its blind spot is the matte surface with a small light, where NEE shines.</p></div><div class="b-table"><table><thead><tr><th>Situation</th><th>Light sampling (NEE)</th><th>BSDF sampling</th></tr></thead><tbody><tr><td>Matte floor, small sun</td><td>excellent</td><td>terrible (fireflies)</td></tr><tr><td>Mirror-like metal, small sun</td><td>poor (narrow lobe missed)</td><td>good</td></tr><tr><td>Mirror-like metal, big soft light</td><td>terrible</td><td>excellent</td></tr><tr><td>Matte surface, big soft light</td><td>good</td><td>good</td></tr></tbody></table><div class="cap">Neither strategy wins everywhere. We want the best of both, per sample, automatically.</div></div><h2 class="b-h" id="s-nee-mis-28">Multiple importance sampling</h2><div class="b-text prose"><p>The idea of <button type="button" class="term" data-k="multiple importance sampling">multiple importance sampling</button> (MIS): take one sample from each strategy, and give each sample a weight that depends on <i>how likely each strategy was to produce that same direction</i>. If a direction is one that BSDF sampling would pick often but light sampling rarely, BSDF sampling is the expert there, so its sample gets most of the weight, and the light sample that happened to land there gets almost none.</p>
+<p>The simplest rule: a strategy's weight at a direction is its share of the two pdfs there. Drag the probe below and read the shares.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Two pdfs and their weights</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 360px;"><canvas style="touch-action: none;"></canvas></div><div class="readout">at 12.0°: p<sub>light</sub> = <b style="color:var(--ray)">1.910</b> · p<sub>bsdf</sub> = <b style="color:var(--nrm)">0.917</b><br>w<sub>light</sub> = p<sub>light</sub> / (p<sub>light</sub> + p<sub>bsdf</sub>) = 1.91 / (1.91 + 0.917) = <b>0.676</b> · w<sub>bsdf</sub> = <b>0.324</b> · sum 1</div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>BSDF lobe width (glossy ↔ matte)</span><b>8°</b></span><input type="range" min="1" max="60" step="0.5"></label><label class="ctl-s"><span class="ctl-top"><span>light half-size</span><b>15°</b></span><input type="range" min="1" max="60" step="0.5"></label><label class="ctl-c"><span>weights</span><select><option value="balance">share of the pdfs (balance)</option><option value="power">share of the squared pdfs (power)</option></select></label></div></div><figcaption>Top: the BSDF pdf (blue, a glossy lobe around the mirror direction at 0°) and the light pdf (orange, uniform over the light's extent). The violet area is the integrand f, nonzero only where the light is. Bottom: the MIS weight each strategy gets at each angle. Drag the probe line, or drag on the top half to move the light.</figcaption></figure><aside class="b-callout k-intuition"><div class="co-k">Intuition</div><div class="co-t">Read the weights</div><div class="prose"><p>Where the blue lobe towers over the orange box, BSDF sampling gets weight ≈ 1: it is the expert. Where the light pdf dominates (the flanks of the lobe, or everywhere if the lobe is wide), light sampling takes over. At every angle the two weights add up to 1, so every bit of light is still counted exactly once. Leave the selector on "balance" for now.</p></div></aside><div class="b-text prose"><p>Written as a formula: draw one direction x₁ by light sampling and one direction x₂ by BSDF sampling, and add their usual Monte Carlo contributions, each multiplied by its weight. The weight rule you just played with is the <button type="button" class="term" data-k="balance heuristic">balance heuristic</button>.</p></div><div class="b-math"><div class="formula">F  =  w<sub>light</sub>(x<sub>1</sub>) · f(x<sub>1</sub>) / p<sub>light</sub>(x<sub>1</sub>)  +  w<sub>bsdf</sub>(x<sub>2</sub>) · f(x<sub>2</sub>) / p<sub>bsdf</sub>(x<sub>2</sub>)
+
+balance:  w<sub>i</sub>(x) = <span class="hl">p<sub>i</sub>(x) / (p<sub>light</sub>(x) + p<sub>bsdf</sub>(x))</span></div><dl class="legend"><dt>x<sub>1</sub></dt><dd>a direction drawn by light sampling (NEE)</dd><dt>x<sub>2</sub></dt><dd>a direction drawn by BSDF sampling</dd><dt>f(x)</dt><dd>the integrand: BRDF · light radiance · cosine · visibility</dd><dt>p<sub>light</sub>(x), p<sub>bsdf</sub>(x)</dt><dd>the pdf of each strategy for the same direction x: both must be evaluated for every sample</dd><dt>w<sub>i</sub>(x)</dt><dd>the MIS weight; for every x the weights of all strategies add up to 1</dd></dl><div class="cap">Why it stays correct: the expected value is ∫ w_light f + ∫ w_bsdf f = ∫ (w_light + w_bsdf) f = ∫ f. Any weights that sum to 1 work; good weights also cut the noise.</div></div><div class="b-text prose"><p>One refinement. Switch the selector in the widget above to "power": the crossover between the two weights gets sharper. The <button type="button" class="term" data-k="power heuristic">power heuristic</button> squares the pdfs before comparing, so the expert wins more decisively, which removes the leftover noise of the weaker strategy faster. Eric Veach recommended it as the default, and it is what renderers use.</p></div><div class="b-math"><div class="formula">power:  w<sub>i</sub>(x) = <span class="hv">p<sub>i</sub>(x)² / (p<sub>light</sub>(x)² + p<sub>bsdf</sub>(x)²)</span></div><dl class="legend"><dt>p<sub>i</sub>(x)²</dt><dd>the pdf of this sample's own strategy, squared</dd><dt>p<sub>light</sub>(x)² + p<sub>bsdf</sub>(x)²</dt><dd>the same for both strategies; the weights still add up to 1</dd></dl><div class="cap">p_light = 3, p_bsdf = 1: balance gives 3/4 = 0.75, power gives 9/10 = 0.9.</div></div><figure class="b-widget"><div class="w-head"><div class="w-title">Which estimator is least noisy?</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 330px;"><canvas></canvas></div><div class="readout">true value ∫f = 0.0791 · BSDF sampling: <b>2.4</b> · light sampling: <b>0.18</b> · the better one here: <b>light</b>, 13× less noisy<br>MIS power: <b>0.25</b> = 1.39× the best single one</div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>BSDF lobe width</span><b>10°</b></span><input type="range" min="1" max="60" step="0.5"></label><label class="ctl-s"><span class="ctl-top"><span>light half-size</span><b>3°</b></span><input type="range" min="0.5" max="60" step="0.5"></label><label class="ctl-s"><span class="ctl-top"><span>light position</span><b>15°</b></span><input type="range" min="-70" max="70" step="1"></label></div></div><figcaption>The same 1D integral as before, now with MIS. Each bar is the noise (standard deviation / true value) of an estimator that spends two samples: two BSDF samples, two light samples, or one of each combined with MIS. Computed exactly by numerical integration, not by random trials. Find settings where each single strategy fails, and watch MIS stay close to the best one.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="co-t">Three settings to try</div><div class="prose"><p><b>Glossy surface, big light:</b> lobe 2°, light half-size 40°, position 0°. Light sampling is awful (2.3: most samples land where the lobe is zero), BSDF sampling is perfect here, and MIS (0.15) is 15 times better than light sampling. It is not quite as good as BSDF alone, because half of its samples were spent on the light strategy and then mostly down-weighted. <b>Matte surface, small light:</b> lobe 60°, light 0.5°. Now BSDF sampling is awful (8.2), and MIS with the power heuristic (0.20) stays within a factor 1.4 of light sampling (0.14): that factor is the price of having spent one of its two samples on the BSDF strategy. <b>In between:</b> lobe 8°, light 10°, position 8°. Both strategies are fine, and MIS lands close to the better one. That is Veach's guarantee: MIS is never much worse than the best strategy, and you do not need to know in advance which one that will be. In a real image every pixel and every bounce is a different case.</p></div></aside><aside class="b-callout k-history"><div class="co-k">History</div><div class="co-t">Eric Veach and an Oscar for a thesis</div><div class="prose"><p>Multiple importance sampling was introduced by Eric Veach and Leonidas Guibas at SIGGRAPH 1995 ("Optimally combining sampling techniques for Monte Carlo rendering") and became a chapter of Veach's 1997 Stanford PhD thesis, <i>Robust Monte Carlo Methods for Light Transport Simulation</i>. The same thesis contains bidirectional path tracing and Metropolis light transport, and the path-integral way of thinking that underlies modern renderers. Veach proved that the balance heuristic is close to optimal: no other weighting can do much better. In 2014 the Academy of Motion Picture Arts and Sciences gave him a Technical Achievement Award for this work, which is in every major film renderer (Arnold, RenderMan, Cycles, Hyperion, Manuka). By then he had long left graphics for Google, where he became one of the lead engineers of its advertising system.</p></div></aside><div class="b-text prose"><p>In a path tracer with a sun, the two strategies meet exactly at the two places you already have:</p>
+<ul><li>In <code>directSun</code> (light sampling): the direction came from <code>sampleSunDir</code> with pdf p<sub>sun</sub> = <code>SUN.pdf</code>. BSDF sampling could have produced it with p<sub>bsdf</sub> = <code>evalBsdf(...).pdf</code>. Weight: w = p<sub>sun</sub>² / (p<sub>sun</sub>² + p<sub>bsdf</sub>²).</li>
+<li>When a BSDF-sampled bounce flies into the sun: its pdf was p<sub>bsdf</sub> (the path tracer stored it in <code>lastPdf</code>), and NEE could have produced the same direction with p<sub>sun</sub>. Weight: p<sub>bsdf</sub>² / (p<sub>bsdf</sub>² + p<sub>sun</sub>²). This is what <code>sunHitWeight</code> returns.</li></ul>
+<p>The two weights for the same direction add up to exactly 1. That is the whole implementation.</p></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">A light sample lands at a direction where p_light = 4 and p_bsdf = 1. What weight does the power heuristic give it, and what weight would a BSDF sample landing at the same direction get?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>0.8 and 0.2</span></button><button class="opt"><span class="mk">B</span><span>16/17 ≈ 0.94 and 1/17 ≈ 0.06</span></button><button class="opt"><span class="mk">C</span><span>1 and 0</span></button><button class="opt"><span class="mk">D</span><span>0.94 and 0.94</span></button></div><div class="explain prose"></div></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">Mix both strategies</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Same scene. Now let both strategies count the sun, weighted by MIS. Write:</p>
+<ul><li><code>misWeight(pa, pb)</code>: the <button type="button" class="term" data-k="power heuristic">power heuristic</button> weight of strategy a, given both pdfs: pa² / (pa² + pb²).</li>
+<li><code>directSun</code>: your NEE from before, but multiply the result by <code>misWeight(SUN.pdf, e.pdf)</code>.</li>
+<li><code>sunHitWeight(bsdfPdf)</code>: <code>misWeight(bsdfPdf, SUN.pdf)</code>.</li></ul>
+<p>The check also measures the total sunlight reflected at a test point (NEE part plus BSDF part) and compares it with plain NEE: MIS must not change the answer, only the noise. At this size the picture looks almost like the NEE version; the difference hides in a few highlight pixels, which the last exercise of this lesson measures.</p></div><details class="cb-prelude"><summary>Code already written for you (168 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---- camera and geometry (lessons 4-6) ----</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * <span class="t-t">Math</span>.PI / <span class="t-n">360</span>) };
+}
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y) {
+  <span class="t-k">var</span> sx = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / width - <span class="t-n">1</span>) * (width / height) * cam.tanHalf;
+  <span class="t-k">var</span> sy = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / height) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, sx), <span class="t-f">mul</span>(cam.up, sy)))) };
+}
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center), b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc), t = -b - q;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + q;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, pl) {
+  <span class="t-k">var</span> den = <span class="t-f">dot</span>(d, pl.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(pl.point, o), pl.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; scene.objects.length; i++) {
+    <span class="t-k">var</span> ob = scene.objects[i];
+    <span class="t-k">var</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : <span class="t-f">hitPlane</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">var</span> n = obj.type === <span class="t-s">'sphere'</span> ? <span class="t-f">div</span>(<span class="t-f">sub</span>(p, obj.center), obj.radius) : obj.normal;
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(n, d) &gt; <span class="t-n">0</span>) n = <span class="t-f">mul</span>(n, -<span class="t-n">1</span>);
+  <span class="t-k">return</span> { t: best, p: p, n: n, obj: obj };
+}
+<span class="t-c">// ---- sampling helpers (lessons 13-15) ----</span>
+<span class="t-k">function</span> <span class="t-f">onb</span>(n) {
+  <span class="t-k">var</span> a = <span class="t-t">Math</span>.<span class="t-f">abs</span>(n[<span class="t-n">0</span>]) &gt; <span class="t-n">0.9</span> ? [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>] : [<span class="t-n">1</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">var</span> t = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(a, n));
+  <span class="t-k">return</span> [t, <span class="t-f">cross</span>(n, t)];
+}
+<span class="t-k">function</span> <span class="t-f">fromLocal</span>(n, sinT, cosT, phi) {
+  <span class="t-k">var</span> tb = <span class="t-f">onb</span>(n);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">add</span>(<span class="t-f">add</span>(<span class="t-f">mul</span>(tb[<span class="t-n">0</span>], sinT * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi)), <span class="t-f">mul</span>(tb[<span class="t-n">1</span>], sinT * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi))), <span class="t-f">mul</span>(n, cosT)));
+}
+<span class="t-k">function</span> <span class="t-f">sampleCosine</span>(n) {
+  <span class="t-k">var</span> u = <span class="t-f">random</span>();
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(n, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(u), <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-n">1</span> - u), <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">function</span> <span class="t-f">sampleGGX</span>(n, alpha) {
+  <span class="t-k">var</span> u = <span class="t-f">random</span>(), c = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>((<span class="t-n">1</span> - u) / (<span class="t-n">1</span> + (alpha * alpha - <span class="t-n">1</span>) * u));
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(n, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - c * c)), c, <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">function</span> <span class="t-f">D_ggx</span>(NoH, alpha) { <span class="t-k">var</span> a2 = alpha * alpha, d = NoH * NoH * (a2 - <span class="t-n">1</span>) + <span class="t-n">1</span>; <span class="t-k">return</span> a2 / (PI * d * d); }
+<span class="t-k">function</span> <span class="t-f">G1</span>(NoX, alpha) { <span class="t-k">var</span> a2 = alpha * alpha; <span class="t-k">return</span> <span class="t-n">2</span> * NoX / (NoX + <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(a2 + (<span class="t-n">1</span> - a2) * NoX * NoX)); }
+<span class="t-k">function</span> <span class="t-f">F_schlick</span>(F0, c) {
+  <span class="t-k">var</span> k = <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-n">1</span> - <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-n">1</span>, <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, c)), <span class="t-n">5</span>);
+  <span class="t-k">return</span> [F0[<span class="t-n">0</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">0</span>]) * k, F0[<span class="t-n">1</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">1</span>]) * k, F0[<span class="t-n">2</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">2</span>]) * k];
+}
+<span class="t-c">// ---- materials: { type: 'diffuse' | 'metal' | 'mirror', color, rough } ----</span>
+<span class="t-c">// evalBsdf returns the BRDF value f and the pdf with which sampleBsdf would pick wi.</span>
+<span class="t-k">function</span> <span class="t-f">evalBsdf</span>(m, n, wo, wi) {
+  <span class="t-k">var</span> nl = <span class="t-f">dot</span>(n, wi), nv = <span class="t-f">dot</span>(n, wo);
+  <span class="t-k">if</span> (nl &lt;= <span class="t-n">0</span> || nv &lt;= <span class="t-n">0</span>) <span class="t-k">return</span> { f: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], pdf: <span class="t-n">0</span> };
+  <span class="t-k">if</span> (m.type === <span class="t-s">'diffuse'</span>) <span class="t-k">return</span> { f: <span class="t-f">div</span>(m.color, PI), pdf: nl / PI };
+  <span class="t-k">var</span> alpha = <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+  <span class="t-k">var</span> h = <span class="t-f">normalize</span>(<span class="t-f">add</span>(wo, wi)), nh = <span class="t-f">dot</span>(n, h), vh = <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-f">dot</span>(wo, h), <span class="t-n">1e-7</span>);
+  <span class="t-k">var</span> D = <span class="t-f">D_ggx</span>(nh, alpha);
+  <span class="t-k">var</span> f = <span class="t-f">mul</span>(<span class="t-f">F_schlick</span>(m.color, vh), D * <span class="t-f">G1</span>(nl, alpha) * <span class="t-f">G1</span>(nv, alpha) / (<span class="t-n">4</span> * nl * nv));
+  <span class="t-k">return</span> { f: f, pdf: D * nh / (<span class="t-n">4</span> * vh) };
+}
+<span class="t-k">function</span> <span class="t-f">sampleBsdf</span>(m, n, wo) {
+  <span class="t-k">var</span> wi = m.type === <span class="t-s">'diffuse'</span> ? <span class="t-f">sampleCosine</span>(n) : <span class="t-f">reflect</span>(<span class="t-f">mul</span>(wo, -<span class="t-n">1</span>), <span class="t-f">sampleGGX</span>(n, <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>)));
+  <span class="t-k">return</span> <span class="t-f">dot</span>(wi, n) &gt; <span class="t-n">0</span> ? wi : <span class="t-t">null</span>;
+}
+<span class="t-c">// ---- the sun: a small disc of directions around SUN.dir ----</span>
+<span class="t-k">function</span> <span class="t-f">makeSun</span>(dir, radiusDeg, irradiance, color) {
+  <span class="t-k">var</span> cosMax = <span class="t-t">Math</span>.<span class="t-f">cos</span>(radiusDeg * PI / <span class="t-n">180</span>);
+  <span class="t-k">var</span> solidAngle = <span class="t-n">2</span> * PI * (<span class="t-n">1</span> - cosMax);
+  <span class="t-c">// radiance chosen so that a surface facing the sun receives 'irradiance'</span>
+  <span class="t-k">var</span> L = irradiance / (PI * (<span class="t-n">1</span> - cosMax * cosMax));
+  <span class="t-k">return</span> { dir: <span class="t-f">normalize</span>(dir), cosMax: cosMax, radiance: <span class="t-f">mul</span>(color, L), pdf: <span class="t-n">1</span> / solidAngle };
+}
+<span class="t-k">function</span> <span class="t-f">sampleSunDir</span>() {
+  <span class="t-k">var</span> c = <span class="t-n">1</span> - <span class="t-f">random</span>() * (<span class="t-n">1</span> - SUN.cosMax);      <span class="t-c">// uniform in solid angle inside the cone</span>
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(SUN.dir, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - c * c)), c, <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">var</span> SUN = <span class="t-f">makeSun</span>([-<span class="t-n">0.55</span>, <span class="t-n">0.5</span>, <span class="t-n">0.65</span>], <span class="t-n">3.0</span>, <span class="t-n">3.0</span>, [<span class="t-n">1.0</span>, <span class="t-n">0.92</span>, <span class="t-n">0.82</span>]);
+<span class="t-k">function</span> <span class="t-f">sky</span>(d) {
+  <span class="t-k">return</span> <span class="t-f">mix</span>([<span class="t-n">0.32</span>, <span class="t-n">0.36</span>, <span class="t-n">0.42</span>], [<span class="t-n">0.1</span>, <span class="t-n">0.18</span>, <span class="t-n">0.4</span>], <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(d[<span class="t-n">1</span>], <span class="t-n">0</span>)));
+}
+<span class="t-c">// ---- the scene ----</span>
+<span class="t-k">var</span> scene = { objects: [
+  { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.5</span>, <span class="t-n">0.5</span>, <span class="t-n">0.5</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">2.1</span>, <span class="t-n">0.45</span>, <span class="t-n">0.15</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.05</span>, <span class="t-n">0.45</span>, -<span class="t-n">0.2</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>], rough: <span class="t-n">0.05</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0</span>, <span class="t-n">0.45</span>, <span class="t-n">0.1</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.95</span>, <span class="t-n">0.64</span>, <span class="t-n">0.54</span>], rough: <span class="t-n">0.35</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.05</span>, <span class="t-n">0.45</span>, -<span class="t-n">0.2</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.97</span>, <span class="t-n">0.96</span>, <span class="t-n">0.91</span>], rough: <span class="t-n">0.03</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">2.1</span>, <span class="t-n">0.45</span>, <span class="t-n">0.15</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'mirror'</span>, color: [<span class="t-n">0.97</span>, <span class="t-n">0.96</span>, <span class="t-n">0.91</span>] } },
+] };
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0</span>, <span class="t-n">1.35</span>, <span class="t-n">4.8</span>], [<span class="t-n">0</span>, <span class="t-n">0.45</span>, <span class="t-n">0</span>], <span class="t-n">38</span>);
+
+<span class="t-c">// ---- the path tracer. It calls YOUR directSun and sunHitWeight. ----</span>
+<span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">var</span> L = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>], lastPdf = <span class="t-n">0</span>, lastDelta = <span class="t-t">true</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> depth = <span class="t-n">0</span>; depth &lt; <span class="t-n">6</span>; depth++) {
+    <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <span class="t-k">if</span> (!hit) {
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">sky</span>(d)));
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN.dir) &gt; SUN.cosMax) {
+        <span class="t-c">// the path flew into the sun by itself (BSDF sampling)</span>
+        <span class="t-k">var</span> w = lastDelta ? <span class="t-n">1</span> : <span class="t-f">sunHitWeight</span>(lastPdf);
+        L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(SUN.radiance, w)));
+      }
+      <span class="t-k">return</span> L;
+    }
+    <span class="t-k">var</span> m = hit.obj.material, n = hit.n, wo = <span class="t-f">mul</span>(d, -<span class="t-n">1</span>), p = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(n, <span class="t-n">1e-4</span>));
+    <span class="t-k">if</span> (m.type === <span class="t-s">'mirror'</span>) {
+      T = <span class="t-f">mul</span>(T, <span class="t-f">F_schlick</span>(m.color, <span class="t-f">dot</span>(n, wo)));
+      d = <span class="t-f">reflect</span>(d, n);
+      lastDelta = <span class="t-t">true</span>;
+    } <span class="t-k">else</span> {
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">directSun</span>(scene, p, n, wo, m)));   <span class="t-c">// next event estimation</span>
+      <span class="t-k">var</span> wi = <span class="t-f">sampleBsdf</span>(m, n, wo);
+      <span class="t-k">if</span> (!wi) <span class="t-k">return</span> L;
+      <span class="t-k">var</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+      <span class="t-k">if</span> (e.pdf &lt; <span class="t-n">1e-12</span>) <span class="t-k">return</span> L;
+      T = <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(e.f, <span class="t-f">dot</span>(n, wi) / e.pdf));
+      d = wi;
+      lastPdf = e.pdf;
+      lastDelta = <span class="t-t">false</span>;
+    }
+    o = p;
+    <span class="t-k">if</span> (depth &gt;= <span class="t-n">2</span>) {
+      <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(T[<span class="t-n">0</span>], T[<span class="t-n">1</span>], T[<span class="t-n">2</span>]), <span class="t-n">0.95</span>);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &gt;= q) <span class="t-k">return</span> L;
+      T = <span class="t-f">div</span>(T, q);
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+<span class="t-c">// ---- used by the checks: sunlight reflected at one point, plain NEE ----</span>
+<span class="t-k">function</span> <span class="t-f">sunLightNEE</span>(m, n, wo, N) {
+  <span class="t-k">var</span> s = <span class="t-n">0</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; N; i++) {
+    <span class="t-k">var</span> wi = <span class="t-f">sampleSunDir</span>(), nl = <span class="t-f">dot</span>(n, wi);
+    <span class="t-k">if</span> (nl &gt; <span class="t-n">0</span>) s += <span class="t-f">luminance</span>(<span class="t-f">evalBsdf</span>(m, n, wo, wi).f) * <span class="t-f">luminance</span>(SUN.radiance) * nl / SUN.pdf;
+  }
+  <span class="t-k">return</span> s / N;
+}
+<span class="t-c">// ---- used by the checks: NEE part + BSDF part, with your weights ----</span>
+<span class="t-k">function</span> <span class="t-f">sunLightMIS</span>(m, n, wo, N) {
+  <span class="t-k">var</span> empty = { objects: [] }, s = <span class="t-n">0</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; N; i++) {
+    s += <span class="t-f">luminance</span>(<span class="t-f">directSun</span>(empty, [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], n, wo, m));
+    <span class="t-k">var</span> wi = <span class="t-f">sampleBsdf</span>(m, n, wo);
+    <span class="t-k">if</span> (!wi || <span class="t-f">dot</span>(wi, SUN.dir) &lt;= SUN.cosMax) <span class="t-k">continue</span>;
+    <span class="t-k">var</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+    <span class="t-k">if</span> (e.pdf &lt; <span class="t-n">1e-12</span>) <span class="t-k">continue</span>;
+    s += <span class="t-f">luminance</span>(<span class="t-f">mul</span>(e.f, <span class="t-f">dot</span>(n, wi) / e.pdf)) * <span class="t-f">luminance</span>(SUN.radiance) * <span class="t-f">sunHitWeight</span>(e.pdf);
+  }
+  <span class="t-k">return</span> s / N;
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 528px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 528px; width: max(100%, 593px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">misWeight</span>(pa, pb) {
+  <span class="t-c">// TODO: power heuristic</span>
+  <span class="t-k">return</span> <span class="t-n">1</span>;
+}
+
+<span class="t-k">function</span> <span class="t-f">directSun</span>(scene, p, n, wo, m) {
+  <span class="t-k">const</span> wi = <span class="t-f">sampleSunDir</span>();
+  <span class="t-k">const</span> nl = <span class="t-f">dot</span>(n, wi);
+  <span class="t-k">if</span> (nl &lt;= <span class="t-n">0</span>) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">if</span> (<span class="t-f">intersect</span>(scene, p, wi)) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">const</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+  <span class="t-c">// TODO: multiply by the MIS weight of the light strategy</span>
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">mul</span>(e.f, SUN.radiance), nl / SUN.pdf);
+}
+
+<span class="t-k">function</span> <span class="t-f">sunHitWeight</span>(bsdfPdf) {
+  <span class="t-c">// TODO: the MIS weight of the BSDF strategy</span>
+  <span class="t-k">return</span> <span class="t-n">0</span>;
+}
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d);
+}, { frames: <span class="t-n">24</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span> });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">misWeight</span>(pa, pb) {
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">function</span> <span class="t-f">directSun</span>(scene, p, n, wo, m) {
+  <span class="t-k">const</span> wi = <span class="t-f">sampleSunDir</span>();
+  <span class="t-k">const</span> nl = <span class="t-f">dot</span>(n, wi);
+  <span class="t-k">if</span> (nl &lt;= <span class="t-n">0</span>) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">if</span> (<span class="t-f">intersect</span>(scene, p, wi)) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">const</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+  <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">function</span> <span class="t-f">sunHitWeight</span>(bsdfPdf) {
+  <button class="asm-slot empty" data-k="2"><span class="asm-n">3</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> r = <span class="t-f">cameraRay</span>(cam, x + <span class="t-f">random</span>() - <span class="t-n">0.5</span>, y + <span class="t-f">random</span>() - <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, r.o, r.d);
+}, { frames: <span class="t-n">24</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span> });</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 240 × 135 · x 0…239 → right, y 0…134 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><h2 class="b-h" id="s-nee-mis-42">Mirrors, glass and point lights: delta distributions</h2><div class="b-text prose"><p>Your path tracer skips NEE on the mirror sphere. Why? A perfect mirror reflects light from exactly <i>one</i> direction. Its BRDF is a <button type="button" class="term" data-k="delta distribution">delta distribution</button>: zero everywhere except that single direction, where it is infinite. A random point on the sun hits that exact direction with probability zero, so NEE would always return 0 (f = 0 for every sampled direction). The mirror can see the sun only through its own sampling: follow the reflected ray and see whether it lands in the sun.</p>
+<p>In MIS language: the BSDF pdf of a delta bounce is "infinite", so its weight is 1 and the light strategy's weight is 0. That is exactly the <code>lastDelta</code> flag in the prelude: after a mirror bounce, a sun hit counts in full. The same holds for perfect glass. The opposite case is the <button type="button" class="term" data-k="delta distribution">point light</button>: a light with zero size can be found only by NEE, never by a random bounce, so its MIS weight is always 1 on the NEE side.</p></div><aside class="b-callout k-warn"><div class="co-k">Watch out</div><div class="co-t">Near-delta is the dangerous case</div><div class="prose"><p>A GGX surface with roughness 0.01 is not a delta, but its pdf near the mirror direction is astronomically large. MIS handles it automatically (the BSDF weight goes to 1), which is one reason to always use MIS rather than switching strategies by hand at some roughness threshold. Without MIS, renderers had to guess where to switch, and the guess always produced visible seams somewhere.</p></div></aside><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">Why does the path tracer not call directSun on the perfect mirror sphere?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>Mirrors are never lit by the sun</span></button><button class="opt"><span class="mk">B</span><span>To save time; it would give the same answer</span></button><button class="opt"><span class="mk">C</span><span>Its BRDF is a delta: a random sun direction matches the single reflection direction with probability zero, so NEE would always return 0</span></button></div><div class="explain prose"></div></div><h2 class="b-h" id="s-nee-mis-46">Measuring the difference</h2><div class="b-text prose"><p>"Looks less noisy" is not engineering. Let us measure. The noise of a pixel is the standard deviation of its estimate: render the same pixel many times with N samples each, and see how much the results scatter. For an <button type="button" class="term" data-k="unbiased">unbiased</button> estimator the <button type="button" class="term" data-k="variance">variance</button> falls as 1/N, so the standard deviation falls as 1/√N. On a log–log chart (each step along either axis multiplies the value, as in lessons 10 and 13) that is a straight line with slope −1/2: four times the samples, half the noise. A better strategy is the same line shifted down.</p></div><div class="b-math"><div class="formula">mean  m = (x₁ + … + x<sub>K</sub>) / K
+
+std  σ = √( ((x₁ − m)² + … + (x<sub>K</sub> − m)²) / K )</div><dl class="legend"><dt>x<sub>k</sub></dt><dd>the k-th independent estimate of the pixel (each the average of N samples)</dd><dt>K</dt><dd>how many independent estimates we make (64 below)</dd><dt>σ</dt><dd>the standard deviation: the typical size of the error of one estimate</dd></dl></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">Noise versus samples, three strategies</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>The prelude has the full renderer with all three strategies: <code>samplePixel(px, py, mode)</code> returns one sample (an <code>[r, g, b]</code> colour) of pixel (px, py) of the 240×135 image, with mode <code>'bsdf'</code> (no NEE), <code>'nee'</code> (NEE only) or <code>'mis'</code>. <code>PIXELS</code> lists six test pixels: lit floor on the left and right, the white sphere, and the sun's reflection in the gold, copper and silver spheres.</p>
+<p>Write <code>stdDev(xs)</code> (population standard deviation: divide by K) and finish <code>noiseCurve(mode)</code>: for N = 1, 2, 4, 8, 16, 32, make 64 independent estimates of each test pixel, each the average <code>luminance</code> of N samples. The pixels differ in brightness by a factor of 500, so the curve uses the <b>relative</b> noise std / mean, averaged over the six pixels. The code below charts all three strategies on log–log axes.</p></div><details class="cb-prelude"><summary>Code already written for you (171 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---- camera and geometry (lessons 4-6) ----</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * <span class="t-t">Math</span>.PI / <span class="t-n">360</span>) };
+}
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y) {
+  <span class="t-k">var</span> sx = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / width - <span class="t-n">1</span>) * (width / height) * cam.tanHalf;
+  <span class="t-k">var</span> sy = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / height) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, sx), <span class="t-f">mul</span>(cam.up, sy)))) };
+}
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center), b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc), t = -b - q;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + q;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, pl) {
+  <span class="t-k">var</span> den = <span class="t-f">dot</span>(d, pl.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(pl.point, o), pl.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; scene.objects.length; i++) {
+    <span class="t-k">var</span> ob = scene.objects[i];
+    <span class="t-k">var</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : <span class="t-f">hitPlane</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">var</span> n = obj.type === <span class="t-s">'sphere'</span> ? <span class="t-f">div</span>(<span class="t-f">sub</span>(p, obj.center), obj.radius) : obj.normal;
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(n, d) &gt; <span class="t-n">0</span>) n = <span class="t-f">mul</span>(n, -<span class="t-n">1</span>);
+  <span class="t-k">return</span> { t: best, p: p, n: n, obj: obj };
+}
+<span class="t-c">// ---- sampling helpers (lessons 13-15) ----</span>
+<span class="t-k">function</span> <span class="t-f">onb</span>(n) {
+  <span class="t-k">var</span> a = <span class="t-t">Math</span>.<span class="t-f">abs</span>(n[<span class="t-n">0</span>]) &gt; <span class="t-n">0.9</span> ? [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>] : [<span class="t-n">1</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">var</span> t = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(a, n));
+  <span class="t-k">return</span> [t, <span class="t-f">cross</span>(n, t)];
+}
+<span class="t-k">function</span> <span class="t-f">fromLocal</span>(n, sinT, cosT, phi) {
+  <span class="t-k">var</span> tb = <span class="t-f">onb</span>(n);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">add</span>(<span class="t-f">add</span>(<span class="t-f">mul</span>(tb[<span class="t-n">0</span>], sinT * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi)), <span class="t-f">mul</span>(tb[<span class="t-n">1</span>], sinT * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi))), <span class="t-f">mul</span>(n, cosT)));
+}
+<span class="t-k">function</span> <span class="t-f">sampleCosine</span>(n) {
+  <span class="t-k">var</span> u = <span class="t-f">random</span>();
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(n, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(u), <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-n">1</span> - u), <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">function</span> <span class="t-f">sampleGGX</span>(n, alpha) {
+  <span class="t-k">var</span> u = <span class="t-f">random</span>(), c = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>((<span class="t-n">1</span> - u) / (<span class="t-n">1</span> + (alpha * alpha - <span class="t-n">1</span>) * u));
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(n, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - c * c)), c, <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">function</span> <span class="t-f">D_ggx</span>(NoH, alpha) { <span class="t-k">var</span> a2 = alpha * alpha, d = NoH * NoH * (a2 - <span class="t-n">1</span>) + <span class="t-n">1</span>; <span class="t-k">return</span> a2 / (PI * d * d); }
+<span class="t-k">function</span> <span class="t-f">G1</span>(NoX, alpha) { <span class="t-k">var</span> a2 = alpha * alpha; <span class="t-k">return</span> <span class="t-n">2</span> * NoX / (NoX + <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(a2 + (<span class="t-n">1</span> - a2) * NoX * NoX)); }
+<span class="t-k">function</span> <span class="t-f">F_schlick</span>(F0, c) {
+  <span class="t-k">var</span> k = <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-n">1</span> - <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-n">1</span>, <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, c)), <span class="t-n">5</span>);
+  <span class="t-k">return</span> [F0[<span class="t-n">0</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">0</span>]) * k, F0[<span class="t-n">1</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">1</span>]) * k, F0[<span class="t-n">2</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">2</span>]) * k];
+}
+<span class="t-c">// ---- materials: { type: 'diffuse' | 'metal' | 'mirror', color, rough } ----</span>
+<span class="t-c">// evalBsdf returns the BRDF value f and the pdf with which sampleBsdf would pick wi.</span>
+<span class="t-k">function</span> <span class="t-f">evalBsdf</span>(m, n, wo, wi) {
+  <span class="t-k">var</span> nl = <span class="t-f">dot</span>(n, wi), nv = <span class="t-f">dot</span>(n, wo);
+  <span class="t-k">if</span> (nl &lt;= <span class="t-n">0</span> || nv &lt;= <span class="t-n">0</span>) <span class="t-k">return</span> { f: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], pdf: <span class="t-n">0</span> };
+  <span class="t-k">if</span> (m.type === <span class="t-s">'diffuse'</span>) <span class="t-k">return</span> { f: <span class="t-f">div</span>(m.color, PI), pdf: nl / PI };
+  <span class="t-k">var</span> alpha = <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+  <span class="t-k">var</span> h = <span class="t-f">normalize</span>(<span class="t-f">add</span>(wo, wi)), nh = <span class="t-f">dot</span>(n, h), vh = <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-f">dot</span>(wo, h), <span class="t-n">1e-7</span>);
+  <span class="t-k">var</span> D = <span class="t-f">D_ggx</span>(nh, alpha);
+  <span class="t-k">var</span> f = <span class="t-f">mul</span>(<span class="t-f">F_schlick</span>(m.color, vh), D * <span class="t-f">G1</span>(nl, alpha) * <span class="t-f">G1</span>(nv, alpha) / (<span class="t-n">4</span> * nl * nv));
+  <span class="t-k">return</span> { f: f, pdf: D * nh / (<span class="t-n">4</span> * vh) };
+}
+<span class="t-k">function</span> <span class="t-f">sampleBsdf</span>(m, n, wo) {
+  <span class="t-k">var</span> wi = m.type === <span class="t-s">'diffuse'</span> ? <span class="t-f">sampleCosine</span>(n) : <span class="t-f">reflect</span>(<span class="t-f">mul</span>(wo, -<span class="t-n">1</span>), <span class="t-f">sampleGGX</span>(n, <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>)));
+  <span class="t-k">return</span> <span class="t-f">dot</span>(wi, n) &gt; <span class="t-n">0</span> ? wi : <span class="t-t">null</span>;
+}
+<span class="t-c">// ---- the sun: a small disc of directions around SUN.dir ----</span>
+<span class="t-k">function</span> <span class="t-f">makeSun</span>(dir, radiusDeg, irradiance, color) {
+  <span class="t-k">var</span> cosMax = <span class="t-t">Math</span>.<span class="t-f">cos</span>(radiusDeg * PI / <span class="t-n">180</span>);
+  <span class="t-k">var</span> solidAngle = <span class="t-n">2</span> * PI * (<span class="t-n">1</span> - cosMax);
+  <span class="t-c">// radiance chosen so that a surface facing the sun receives 'irradiance'</span>
+  <span class="t-k">var</span> L = irradiance / (PI * (<span class="t-n">1</span> - cosMax * cosMax));
+  <span class="t-k">return</span> { dir: <span class="t-f">normalize</span>(dir), cosMax: cosMax, radiance: <span class="t-f">mul</span>(color, L), pdf: <span class="t-n">1</span> / solidAngle };
+}
+<span class="t-k">function</span> <span class="t-f">sampleSunDir</span>() {
+  <span class="t-k">var</span> c = <span class="t-n">1</span> - <span class="t-f">random</span>() * (<span class="t-n">1</span> - SUN.cosMax);      <span class="t-c">// uniform in solid angle inside the cone</span>
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(SUN.dir, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - c * c)), c, <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">var</span> SUN = <span class="t-f">makeSun</span>([-<span class="t-n">0.55</span>, <span class="t-n">0.5</span>, <span class="t-n">0.65</span>], <span class="t-n">3.0</span>, <span class="t-n">3.0</span>, [<span class="t-n">1.0</span>, <span class="t-n">0.92</span>, <span class="t-n">0.82</span>]);
+<span class="t-k">function</span> <span class="t-f">sky</span>(d) {
+  <span class="t-k">return</span> <span class="t-f">mix</span>([<span class="t-n">0.32</span>, <span class="t-n">0.36</span>, <span class="t-n">0.42</span>], [<span class="t-n">0.1</span>, <span class="t-n">0.18</span>, <span class="t-n">0.4</span>], <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(d[<span class="t-n">1</span>], <span class="t-n">0</span>)));
+}
+<span class="t-c">// ---- the scene ----</span>
+<span class="t-k">var</span> scene = { objects: [
+  { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.5</span>, <span class="t-n">0.5</span>, <span class="t-n">0.5</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">2.1</span>, <span class="t-n">0.45</span>, <span class="t-n">0.15</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.05</span>, <span class="t-n">0.45</span>, -<span class="t-n">0.2</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>], rough: <span class="t-n">0.05</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0</span>, <span class="t-n">0.45</span>, <span class="t-n">0.1</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.95</span>, <span class="t-n">0.64</span>, <span class="t-n">0.54</span>], rough: <span class="t-n">0.35</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.05</span>, <span class="t-n">0.45</span>, -<span class="t-n">0.2</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.97</span>, <span class="t-n">0.96</span>, <span class="t-n">0.91</span>], rough: <span class="t-n">0.03</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">2.1</span>, <span class="t-n">0.45</span>, <span class="t-n">0.15</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'mirror'</span>, color: [<span class="t-n">0.97</span>, <span class="t-n">0.96</span>, <span class="t-n">0.91</span>] } },
+] };
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0</span>, <span class="t-n">1.35</span>, <span class="t-n">4.8</span>], [<span class="t-n">0</span>, <span class="t-n">0.45</span>, <span class="t-n">0</span>], <span class="t-n">38</span>);
+<span class="t-c">// ---- three strategies for the sun: 'bsdf', 'nee' or 'mis' ----</span>
+<span class="t-k">var</span> MODE = <span class="t-s">'mis'</span>;
+<span class="t-k">function</span> <span class="t-f">misWeight</span>(pa, pb) { <span class="t-k">return</span> pa * pa / (pa * pa + pb * pb); }
+<span class="t-k">function</span> <span class="t-f">directSun</span>(scene, p, n, wo, m) {
+  <span class="t-k">if</span> (MODE === <span class="t-s">'bsdf'</span>) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">var</span> wi = <span class="t-f">sampleSunDir</span>(), nl = <span class="t-f">dot</span>(n, wi);
+  <span class="t-k">if</span> (nl &lt;= <span class="t-n">0</span> || <span class="t-f">intersect</span>(scene, p, wi)) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">var</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+  <span class="t-k">var</span> w = MODE === <span class="t-s">'mis'</span> ? <span class="t-f">misWeight</span>(SUN.pdf, e.pdf) : <span class="t-n">1</span>;
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">mul</span>(e.f, SUN.radiance), nl / SUN.pdf * w);
+}
+<span class="t-k">function</span> <span class="t-f">sunHitWeight</span>(bsdfPdf) {
+  <span class="t-k">if</span> (MODE === <span class="t-s">'bsdf'</span>) <span class="t-k">return</span> <span class="t-n">1</span>;
+  <span class="t-k">if</span> (MODE === <span class="t-s">'nee'</span>) <span class="t-k">return</span> <span class="t-n">0</span>;
+  <span class="t-k">return</span> <span class="t-f">misWeight</span>(bsdfPdf, SUN.pdf);
+}
+<span class="t-c">// ---- the path tracer. It calls YOUR directSun and sunHitWeight. ----</span>
+<span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">var</span> L = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>], lastPdf = <span class="t-n">0</span>, lastDelta = <span class="t-t">true</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> depth = <span class="t-n">0</span>; depth &lt; <span class="t-n">6</span>; depth++) {
+    <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <span class="t-k">if</span> (!hit) {
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">sky</span>(d)));
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN.dir) &gt; SUN.cosMax) {
+        <span class="t-c">// the path flew into the sun by itself (BSDF sampling)</span>
+        <span class="t-k">var</span> w = lastDelta ? <span class="t-n">1</span> : <span class="t-f">sunHitWeight</span>(lastPdf);
+        L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(SUN.radiance, w)));
+      }
+      <span class="t-k">return</span> L;
+    }
+    <span class="t-k">var</span> m = hit.obj.material, n = hit.n, wo = <span class="t-f">mul</span>(d, -<span class="t-n">1</span>), p = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(n, <span class="t-n">1e-4</span>));
+    <span class="t-k">if</span> (m.type === <span class="t-s">'mirror'</span>) {
+      T = <span class="t-f">mul</span>(T, <span class="t-f">F_schlick</span>(m.color, <span class="t-f">dot</span>(n, wo)));
+      d = <span class="t-f">reflect</span>(d, n);
+      lastDelta = <span class="t-t">true</span>;
+    } <span class="t-k">else</span> {
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">directSun</span>(scene, p, n, wo, m)));   <span class="t-c">// next event estimation</span>
+      <span class="t-k">var</span> wi = <span class="t-f">sampleBsdf</span>(m, n, wo);
+      <span class="t-k">if</span> (!wi) <span class="t-k">return</span> L;
+      <span class="t-k">var</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+      <span class="t-k">if</span> (e.pdf &lt; <span class="t-n">1e-12</span>) <span class="t-k">return</span> L;
+      T = <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(e.f, <span class="t-f">dot</span>(n, wi) / e.pdf));
+      d = wi;
+      lastPdf = e.pdf;
+      lastDelta = <span class="t-t">false</span>;
+    }
+    o = p;
+    <span class="t-k">if</span> (depth &gt;= <span class="t-n">2</span>) {
+      <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(T[<span class="t-n">0</span>], T[<span class="t-n">1</span>], T[<span class="t-n">2</span>]), <span class="t-n">0.95</span>);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &gt;= q) <span class="t-k">return</span> L;
+      T = <span class="t-f">div</span>(T, q);
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+<span class="t-c">// one sample of pixel (px, py) of a 240 x 135 image, with a given strategy</span>
+<span class="t-k">function</span> <span class="t-f">samplePixel</span>(px, py, mode) {
+  MODE = mode;
+  <span class="t-k">var</span> sx = (<span class="t-n">2</span> * (px + <span class="t-f">random</span>()) / <span class="t-n">240</span> - <span class="t-n">1</span>) * (<span class="t-n">240</span> / <span class="t-n">135</span>) * cam.tanHalf;
+  <span class="t-k">var</span> sy = (<span class="t-n">1</span> - <span class="t-n">2</span> * (py + <span class="t-f">random</span>()) / <span class="t-n">135</span>) * cam.tanHalf;
+  <span class="t-k">var</span> d = <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, sx), <span class="t-f">mul</span>(cam.up, sy))));
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, cam.pos, d);
+}
+<span class="t-c">// test pixels: lit floor (left and right), the white sphere, the gold, copper and silver highlights</span>
+<span class="t-k">var</span> PIXELS = [[<span class="t-n">30</span>, <span class="t-n">118</span>], [<span class="t-n">200</span>, <span class="t-n">110</span>], [<span class="t-n">18</span>, <span class="t-n">62</span>], [<span class="t-n">72</span>, <span class="t-n">62</span>], [<span class="t-n">114</span>, <span class="t-n">64</span>], [<span class="t-n">156</span>, <span class="t-n">62</span>]];</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 528px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 528px; width: max(100%, 1113px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">stdDev</span>(xs) {
+  <span class="t-c">// TODO: population standard deviation</span>
+  <span class="t-k">return</span> <span class="t-n">0</span>;
+}
+
+<span class="t-k">function</span> <span class="t-f">noiseCurve</span>(mode) {
+  <span class="t-k">const</span> points = [];
+  <span class="t-k">for</span> (<span class="t-k">const</span> N <span class="t-k">of</span> [<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">4</span>, <span class="t-n">8</span>, <span class="t-n">16</span>, <span class="t-n">32</span>]) {
+    <span class="t-k">let</span> noise = <span class="t-n">0</span>;
+    <span class="t-k">for</span> (<span class="t-k">const</span> [px, py] <span class="t-k">of</span> PIXELS) {
+      <span class="t-k">const</span> estimates = [];
+      <span class="t-c">// TODO: 64 times: push the average luminance of N samples of this pixel</span>
+      <span class="t-k">const</span> mean = estimates.<span class="t-f">reduce</span>((a, b) =&gt; a + b, <span class="t-n">0</span>) / estimates.length;
+      noise += <span class="t-f">stdDev</span>(estimates) / mean;
+    }
+    points.<span class="t-f">push</span>([N, noise / PIXELS.length]);
+  }
+  <span class="t-k">return</span> points;
+}
+
+<span class="t-k">const</span> lines = [[<span class="t-s">'bsdf'</span>, <span class="t-s">'BSDF only'</span>], [<span class="t-s">'nee'</span>, <span class="t-s">'NEE only'</span>], [<span class="t-s">'mis'</span>, <span class="t-s">'MIS'</span>]].<span class="t-f">map</span>(([m, label]) =&gt; ({ label, points: <span class="t-f">noiseCurve</span>(m) }));
+<span class="t-k">for</span> (<span class="t-k">const</span> l <span class="t-k">of</span> lines) <span class="t-f">log</span>(l.label + <span class="t-s">': '</span> + l.points.<span class="t-f">map</span>(p =&gt; p[<span class="t-n">1</span>].<span class="t-f">toFixed</span>(<span class="t-n">3</span>)).<span class="t-f">join</span>(<span class="t-s">'  '</span>));
+lines.<span class="t-f">push</span>({ label: <span class="t-s">'1/√N'</span>, dash: <span class="t-t">true</span>, color: <span class="t-s">'#888'</span>, points: [<span class="t-n">1</span>, <span class="t-n">32</span>].<span class="t-f">map</span>(N =&gt; [N, lines[<span class="t-n">2</span>].points[<span class="t-n">0</span>][<span class="t-n">1</span>] / <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(N)]) });
+<span class="t-f">chart</span>({ lines, logx: <span class="t-t">true</span>, logy: <span class="t-t">true</span>, xlabel: <span class="t-s">'samples per pixel'</span>, ylabel: <span class="t-s">'relative noise (std / mean)'</span> });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">stdDev</span>(xs) {
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">function</span> <span class="t-f">noiseCurve</span>(mode) {
+  <span class="t-k">const</span> points = [];
+  <span class="t-k">for</span> (<span class="t-k">const</span> N <span class="t-k">of</span> [<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">4</span>, <span class="t-n">8</span>, <span class="t-n">16</span>, <span class="t-n">32</span>]) {
+    <span class="t-k">let</span> noise = <span class="t-n">0</span>;
+    <span class="t-k">for</span> (<span class="t-k">const</span> [px, py] <span class="t-k">of</span> PIXELS) {
+      <span class="t-k">const</span> estimates = [];
+      <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+      <span class="t-k">const</span> mean = estimates.<span class="t-f">reduce</span>((a, b) =&gt; a + b, <span class="t-n">0</span>) / estimates.length;
+      noise += <span class="t-f">stdDev</span>(estimates) / mean;
+    }
+    points.<span class="t-f">push</span>([N, noise / PIXELS.length]);
+  }
+  <span class="t-k">return</span> points;
+}
+
+<span class="t-k">const</span> lines = [[<span class="t-s">'bsdf'</span>, <span class="t-s">'BSDF only'</span>], [<span class="t-s">'nee'</span>, <span class="t-s">'NEE only'</span>], [<span class="t-s">'mis'</span>, <span class="t-s">'MIS'</span>]].<span class="t-f">map</span>(([m, label]) =&gt; ({ label, points: <span class="t-f">noiseCurve</span>(m) }));
+<span class="t-k">for</span> (<span class="t-k">const</span> l <span class="t-k">of</span> lines) <span class="t-f">log</span>(l.label + <span class="t-s">': '</span> + l.points.<span class="t-f">map</span>(p =&gt; p[<span class="t-n">1</span>].<span class="t-f">toFixed</span>(<span class="t-n">3</span>)).<span class="t-f">join</span>(<span class="t-s">'  '</span>));
+lines.<span class="t-f">push</span>({ label: <span class="t-s">'1/√N'</span>, dash: <span class="t-t">true</span>, color: <span class="t-s">'#888'</span>, points: [<span class="t-n">1</span>, <span class="t-n">32</span>].<span class="t-f">map</span>(N =&gt; [N, lines[<span class="t-n">2</span>].points[<span class="t-n">0</span>][<span class="t-n">1</span>] / <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(N)]) });
+<span class="t-f">chart</span>({ lines, logx: <span class="t-t">true</span>, logy: <span class="t-t">true</span>, xlabel: <span class="t-s">'samples per pixel'</span>, ylabel: <span class="t-s">'relative noise (std / mean)'</span> });</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 320 × 180 · x 0…319 → right, y 0…179 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (2 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="co-t">Read your chart</div><div class="prose"><p>The MIS curve falls along the dashed 1/√N line and lies far below the others: several times lower at N = 1, and 10 times or more at N = 32. A curve shifted down by 10× is worth 100× more samples. BSDF-only is high because of the floor and the white sphere (the sun is a lottery there); NEE-only because of the sun's reflection in the near-mirror gold and silver (the uniform cone almost never lands in their needle-thin lobes).</p>
+<p>Now the surprise: the BSDF and NEE curves fall much more slowly than 1/√N, and the BSDF one may even rise. That is not a bug. When a sample hits the jackpot with probability 1/700 (a floor bounce finding this sun), a test with 64 estimates of a few samples each usually sees no jackpot at all and <i>underestimates</i> the noise; with more samples it starts catching them and the measured noise climbs toward the truth. Fireflies hide from measurement as well as from averaging, until N is much larger than 1/P. Run it twice: those two curves jump around. The MIS curve is far steadier; when it does show a bump, a floor pixel caught one of the caustic paths you met after the first exercise, the one firefly source this lesson does not cure.</p></div></aside><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">Bonus: the three strategies side by side</b><span class="cb-state">optional</span></div><div class="cb-task prose"><p>The same view rendered three times with the same number of samples: top BSDF sampling only, middle NEE only, bottom MIS. Look at the floor and the white sphere (top fails) and at the sun's tiny reflections in gold and silver (middle flickers). Then try a much bigger, softer sun, which favours BSDF sampling on the glossy spheres: add <code>SUN = makeSun([-0.55, 0.5, 0.65], 15, 3, [1, 0.92, 0.82]);</code> as the first line.</p></div><details class="cb-prelude"><summary>Code already written for you (171 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---- camera and geometry (lessons 4-6) ----</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * <span class="t-t">Math</span>.PI / <span class="t-n">360</span>) };
+}
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y) {
+  <span class="t-k">var</span> sx = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / width - <span class="t-n">1</span>) * (width / height) * cam.tanHalf;
+  <span class="t-k">var</span> sy = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / height) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, sx), <span class="t-f">mul</span>(cam.up, sy)))) };
+}
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center), b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc), t = -b - q;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + q;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, pl) {
+  <span class="t-k">var</span> den = <span class="t-f">dot</span>(d, pl.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(den) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(pl.point, o), pl.normal) / den;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, obj = <span class="t-t">null</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; scene.objects.length; i++) {
+    <span class="t-k">var</span> ob = scene.objects[i];
+    <span class="t-k">var</span> t = ob.type === <span class="t-s">'sphere'</span> ? <span class="t-f">hitSphere</span>(o, d, ob) : <span class="t-f">hitPlane</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; best) { best = t; obj = ob; }
+  }
+  <span class="t-k">if</span> (!obj) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, best));
+  <span class="t-k">var</span> n = obj.type === <span class="t-s">'sphere'</span> ? <span class="t-f">div</span>(<span class="t-f">sub</span>(p, obj.center), obj.radius) : obj.normal;
+  <span class="t-k">if</span> (<span class="t-f">dot</span>(n, d) &gt; <span class="t-n">0</span>) n = <span class="t-f">mul</span>(n, -<span class="t-n">1</span>);
+  <span class="t-k">return</span> { t: best, p: p, n: n, obj: obj };
+}
+<span class="t-c">// ---- sampling helpers (lessons 13-15) ----</span>
+<span class="t-k">function</span> <span class="t-f">onb</span>(n) {
+  <span class="t-k">var</span> a = <span class="t-t">Math</span>.<span class="t-f">abs</span>(n[<span class="t-n">0</span>]) &gt; <span class="t-n">0.9</span> ? [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>] : [<span class="t-n">1</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">var</span> t = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(a, n));
+  <span class="t-k">return</span> [t, <span class="t-f">cross</span>(n, t)];
+}
+<span class="t-k">function</span> <span class="t-f">fromLocal</span>(n, sinT, cosT, phi) {
+  <span class="t-k">var</span> tb = <span class="t-f">onb</span>(n);
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">add</span>(<span class="t-f">add</span>(<span class="t-f">mul</span>(tb[<span class="t-n">0</span>], sinT * <span class="t-t">Math</span>.<span class="t-f">cos</span>(phi)), <span class="t-f">mul</span>(tb[<span class="t-n">1</span>], sinT * <span class="t-t">Math</span>.<span class="t-f">sin</span>(phi))), <span class="t-f">mul</span>(n, cosT)));
+}
+<span class="t-k">function</span> <span class="t-f">sampleCosine</span>(n) {
+  <span class="t-k">var</span> u = <span class="t-f">random</span>();
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(n, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(u), <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-n">1</span> - u), <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">function</span> <span class="t-f">sampleGGX</span>(n, alpha) {
+  <span class="t-k">var</span> u = <span class="t-f">random</span>(), c = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>((<span class="t-n">1</span> - u) / (<span class="t-n">1</span> + (alpha * alpha - <span class="t-n">1</span>) * u));
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(n, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - c * c)), c, <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">function</span> <span class="t-f">D_ggx</span>(NoH, alpha) { <span class="t-k">var</span> a2 = alpha * alpha, d = NoH * NoH * (a2 - <span class="t-n">1</span>) + <span class="t-n">1</span>; <span class="t-k">return</span> a2 / (PI * d * d); }
+<span class="t-k">function</span> <span class="t-f">G1</span>(NoX, alpha) { <span class="t-k">var</span> a2 = alpha * alpha; <span class="t-k">return</span> <span class="t-n">2</span> * NoX / (NoX + <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(a2 + (<span class="t-n">1</span> - a2) * NoX * NoX)); }
+<span class="t-k">function</span> <span class="t-f">F_schlick</span>(F0, c) {
+  <span class="t-k">var</span> k = <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-n">1</span> - <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-n">1</span>, <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, c)), <span class="t-n">5</span>);
+  <span class="t-k">return</span> [F0[<span class="t-n">0</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">0</span>]) * k, F0[<span class="t-n">1</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">1</span>]) * k, F0[<span class="t-n">2</span>] + (<span class="t-n">1</span> - F0[<span class="t-n">2</span>]) * k];
+}
+<span class="t-c">// ---- materials: { type: 'diffuse' | 'metal' | 'mirror', color, rough } ----</span>
+<span class="t-c">// evalBsdf returns the BRDF value f and the pdf with which sampleBsdf would pick wi.</span>
+<span class="t-k">function</span> <span class="t-f">evalBsdf</span>(m, n, wo, wi) {
+  <span class="t-k">var</span> nl = <span class="t-f">dot</span>(n, wi), nv = <span class="t-f">dot</span>(n, wo);
+  <span class="t-k">if</span> (nl &lt;= <span class="t-n">0</span> || nv &lt;= <span class="t-n">0</span>) <span class="t-k">return</span> { f: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], pdf: <span class="t-n">0</span> };
+  <span class="t-k">if</span> (m.type === <span class="t-s">'diffuse'</span>) <span class="t-k">return</span> { f: <span class="t-f">div</span>(m.color, PI), pdf: nl / PI };
+  <span class="t-k">var</span> alpha = <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+  <span class="t-k">var</span> h = <span class="t-f">normalize</span>(<span class="t-f">add</span>(wo, wi)), nh = <span class="t-f">dot</span>(n, h), vh = <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-f">dot</span>(wo, h), <span class="t-n">1e-7</span>);
+  <span class="t-k">var</span> D = <span class="t-f">D_ggx</span>(nh, alpha);
+  <span class="t-k">var</span> f = <span class="t-f">mul</span>(<span class="t-f">F_schlick</span>(m.color, vh), D * <span class="t-f">G1</span>(nl, alpha) * <span class="t-f">G1</span>(nv, alpha) / (<span class="t-n">4</span> * nl * nv));
+  <span class="t-k">return</span> { f: f, pdf: D * nh / (<span class="t-n">4</span> * vh) };
+}
+<span class="t-k">function</span> <span class="t-f">sampleBsdf</span>(m, n, wo) {
+  <span class="t-k">var</span> wi = m.type === <span class="t-s">'diffuse'</span> ? <span class="t-f">sampleCosine</span>(n) : <span class="t-f">reflect</span>(<span class="t-f">mul</span>(wo, -<span class="t-n">1</span>), <span class="t-f">sampleGGX</span>(n, <span class="t-t">Math</span>.<span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>)));
+  <span class="t-k">return</span> <span class="t-f">dot</span>(wi, n) &gt; <span class="t-n">0</span> ? wi : <span class="t-t">null</span>;
+}
+<span class="t-c">// ---- the sun: a small disc of directions around SUN.dir ----</span>
+<span class="t-k">function</span> <span class="t-f">makeSun</span>(dir, radiusDeg, irradiance, color) {
+  <span class="t-k">var</span> cosMax = <span class="t-t">Math</span>.<span class="t-f">cos</span>(radiusDeg * PI / <span class="t-n">180</span>);
+  <span class="t-k">var</span> solidAngle = <span class="t-n">2</span> * PI * (<span class="t-n">1</span> - cosMax);
+  <span class="t-c">// radiance chosen so that a surface facing the sun receives 'irradiance'</span>
+  <span class="t-k">var</span> L = irradiance / (PI * (<span class="t-n">1</span> - cosMax * cosMax));
+  <span class="t-k">return</span> { dir: <span class="t-f">normalize</span>(dir), cosMax: cosMax, radiance: <span class="t-f">mul</span>(color, L), pdf: <span class="t-n">1</span> / solidAngle };
+}
+<span class="t-k">function</span> <span class="t-f">sampleSunDir</span>() {
+  <span class="t-k">var</span> c = <span class="t-n">1</span> - <span class="t-f">random</span>() * (<span class="t-n">1</span> - SUN.cosMax);      <span class="t-c">// uniform in solid angle inside the cone</span>
+  <span class="t-k">return</span> <span class="t-f">fromLocal</span>(SUN.dir, <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-n">1</span> - c * c)), c, <span class="t-n">2</span> * PI * <span class="t-f">random</span>());
+}
+<span class="t-k">var</span> SUN = <span class="t-f">makeSun</span>([-<span class="t-n">0.55</span>, <span class="t-n">0.5</span>, <span class="t-n">0.65</span>], <span class="t-n">3.0</span>, <span class="t-n">3.0</span>, [<span class="t-n">1.0</span>, <span class="t-n">0.92</span>, <span class="t-n">0.82</span>]);
+<span class="t-k">function</span> <span class="t-f">sky</span>(d) {
+  <span class="t-k">return</span> <span class="t-f">mix</span>([<span class="t-n">0.32</span>, <span class="t-n">0.36</span>, <span class="t-n">0.42</span>], [<span class="t-n">0.1</span>, <span class="t-n">0.18</span>, <span class="t-n">0.4</span>], <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(d[<span class="t-n">1</span>], <span class="t-n">0</span>)));
+}
+<span class="t-c">// ---- the scene ----</span>
+<span class="t-k">var</span> scene = { objects: [
+  { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.5</span>, <span class="t-n">0.5</span>, <span class="t-n">0.5</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">2.1</span>, <span class="t-n">0.45</span>, <span class="t-n">0.15</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'diffuse'</span>, color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.05</span>, <span class="t-n">0.45</span>, -<span class="t-n">0.2</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>], rough: <span class="t-n">0.05</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0</span>, <span class="t-n">0.45</span>, <span class="t-n">0.1</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.95</span>, <span class="t-n">0.64</span>, <span class="t-n">0.54</span>], rough: <span class="t-n">0.35</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.05</span>, <span class="t-n">0.45</span>, -<span class="t-n">0.2</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'metal'</span>, color: [<span class="t-n">0.97</span>, <span class="t-n">0.96</span>, <span class="t-n">0.91</span>], rough: <span class="t-n">0.03</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">2.1</span>, <span class="t-n">0.45</span>, <span class="t-n">0.15</span>], radius: <span class="t-n">0.45</span>, material: { type: <span class="t-s">'mirror'</span>, color: [<span class="t-n">0.97</span>, <span class="t-n">0.96</span>, <span class="t-n">0.91</span>] } },
+] };
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0</span>, <span class="t-n">1.35</span>, <span class="t-n">4.8</span>], [<span class="t-n">0</span>, <span class="t-n">0.45</span>, <span class="t-n">0</span>], <span class="t-n">38</span>);
+<span class="t-c">// ---- three strategies for the sun: 'bsdf', 'nee' or 'mis' ----</span>
+<span class="t-k">var</span> MODE = <span class="t-s">'mis'</span>;
+<span class="t-k">function</span> <span class="t-f">misWeight</span>(pa, pb) { <span class="t-k">return</span> pa * pa / (pa * pa + pb * pb); }
+<span class="t-k">function</span> <span class="t-f">directSun</span>(scene, p, n, wo, m) {
+  <span class="t-k">if</span> (MODE === <span class="t-s">'bsdf'</span>) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">var</span> wi = <span class="t-f">sampleSunDir</span>(), nl = <span class="t-f">dot</span>(n, wi);
+  <span class="t-k">if</span> (nl &lt;= <span class="t-n">0</span> || <span class="t-f">intersect</span>(scene, p, wi)) <span class="t-k">return</span> [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>];
+  <span class="t-k">var</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+  <span class="t-k">var</span> w = MODE === <span class="t-s">'mis'</span> ? <span class="t-f">misWeight</span>(SUN.pdf, e.pdf) : <span class="t-n">1</span>;
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">mul</span>(e.f, SUN.radiance), nl / SUN.pdf * w);
+}
+<span class="t-k">function</span> <span class="t-f">sunHitWeight</span>(bsdfPdf) {
+  <span class="t-k">if</span> (MODE === <span class="t-s">'bsdf'</span>) <span class="t-k">return</span> <span class="t-n">1</span>;
+  <span class="t-k">if</span> (MODE === <span class="t-s">'nee'</span>) <span class="t-k">return</span> <span class="t-n">0</span>;
+  <span class="t-k">return</span> <span class="t-f">misWeight</span>(bsdfPdf, SUN.pdf);
+}
+<span class="t-c">// ---- the path tracer. It calls YOUR directSun and sunHitWeight. ----</span>
+<span class="t-k">function</span> <span class="t-f">radiance</span>(scene, o, d) {
+  <span class="t-k">var</span> L = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], T = [<span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>], lastPdf = <span class="t-n">0</span>, lastDelta = <span class="t-t">true</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> depth = <span class="t-n">0</span>; depth &lt; <span class="t-n">6</span>; depth++) {
+    <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+    <span class="t-k">if</span> (!hit) {
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">sky</span>(d)));
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN.dir) &gt; SUN.cosMax) {
+        <span class="t-c">// the path flew into the sun by itself (BSDF sampling)</span>
+        <span class="t-k">var</span> w = lastDelta ? <span class="t-n">1</span> : <span class="t-f">sunHitWeight</span>(lastPdf);
+        L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(SUN.radiance, w)));
+      }
+      <span class="t-k">return</span> L;
+    }
+    <span class="t-k">var</span> m = hit.obj.material, n = hit.n, wo = <span class="t-f">mul</span>(d, -<span class="t-n">1</span>), p = <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(n, <span class="t-n">1e-4</span>));
+    <span class="t-k">if</span> (m.type === <span class="t-s">'mirror'</span>) {
+      T = <span class="t-f">mul</span>(T, <span class="t-f">F_schlick</span>(m.color, <span class="t-f">dot</span>(n, wo)));
+      d = <span class="t-f">reflect</span>(d, n);
+      lastDelta = <span class="t-t">true</span>;
+    } <span class="t-k">else</span> {
+      L = <span class="t-f">add</span>(L, <span class="t-f">mul</span>(T, <span class="t-f">directSun</span>(scene, p, n, wo, m)));   <span class="t-c">// next event estimation</span>
+      <span class="t-k">var</span> wi = <span class="t-f">sampleBsdf</span>(m, n, wo);
+      <span class="t-k">if</span> (!wi) <span class="t-k">return</span> L;
+      <span class="t-k">var</span> e = <span class="t-f">evalBsdf</span>(m, n, wo, wi);
+      <span class="t-k">if</span> (e.pdf &lt; <span class="t-n">1e-12</span>) <span class="t-k">return</span> L;
+      T = <span class="t-f">mul</span>(T, <span class="t-f">mul</span>(e.f, <span class="t-f">dot</span>(n, wi) / e.pdf));
+      d = wi;
+      lastPdf = e.pdf;
+      lastDelta = <span class="t-t">false</span>;
+    }
+    o = p;
+    <span class="t-k">if</span> (depth &gt;= <span class="t-n">2</span>) {
+      <span class="t-k">var</span> q = <span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(T[<span class="t-n">0</span>], T[<span class="t-n">1</span>], T[<span class="t-n">2</span>]), <span class="t-n">0.95</span>);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &gt;= q) <span class="t-k">return</span> L;
+      T = <span class="t-f">div</span>(T, q);
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+<span class="t-c">// one sample of pixel (px, py) of a 240 x 135 image, with a given strategy</span>
+<span class="t-k">function</span> <span class="t-f">samplePixel</span>(px, py, mode) {
+  MODE = mode;
+  <span class="t-k">var</span> sx = (<span class="t-n">2</span> * (px + <span class="t-f">random</span>()) / <span class="t-n">240</span> - <span class="t-n">1</span>) * (<span class="t-n">240</span> / <span class="t-n">135</span>) * cam.tanHalf;
+  <span class="t-k">var</span> sy = (<span class="t-n">1</span> - <span class="t-n">2</span> * (py + <span class="t-f">random</span>()) / <span class="t-n">135</span>) * cam.tanHalf;
+  <span class="t-k">var</span> d = <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, sx), <span class="t-f">mul</span>(cam.up, sy))));
+  <span class="t-k">return</span> <span class="t-f">radiance</span>(scene, cam.pos, d);
+}
+<span class="t-c">// test pixels: lit floor (left and right), the white sphere, the gold, copper and silver highlights</span>
+<span class="t-k">var</span> PIXELS = [[<span class="t-n">30</span>, <span class="t-n">118</span>], [<span class="t-n">200</span>, <span class="t-n">110</span>], [<span class="t-n">18</span>, <span class="t-n">62</span>], [<span class="t-n">72</span>, <span class="t-n">62</span>], [<span class="t-n">114</span>, <span class="t-n">64</span>], [<span class="t-n">156</span>, <span class="t-n">62</span>]];</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 234px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 234px; width: max(100%, 756px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">const</span> MODES = [<span class="t-s">'bsdf'</span>, <span class="t-s">'nee'</span>, <span class="t-s">'mis'</span>];
+<span class="t-f">progressive</span>((x, y) =&gt; {
+  <span class="t-k">const</span> row = <span class="t-t">Math</span>.<span class="t-f">floor</span>(y / <span class="t-n">135</span>);
+  <span class="t-k">return</span> <span class="t-f">samplePixel</span>(x, y - <span class="t-n">135</span> * row, MODES[row]);
+}, { frames: <span class="t-n">16</span>, tonemap: <span class="t-s">'aces'</span>, gamma: <span class="t-t">true</span> });
+<span class="t-f">draw</span>((ctx, w, h) =&gt; {
+  ctx.font = <span class="t-s">'12px sans-serif'</span>;
+  ctx.fillStyle = <span class="t-s">'#fff'</span>;
+  [<span class="t-s">'BSDF only'</span>, <span class="t-s">'NEE only'</span>, <span class="t-s">'MIS'</span>].<span class="t-f">forEach</span>((t, i) =&gt; ctx.<span class="t-f">fillText</span>(t, <span class="t-n">6</span>, <span class="t-n">16</span> + <span class="t-n">135</span> * i));
+});
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 240 × 405 · x 0…239 → right, y 0…404 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-nerd"><div class="co-k">Nerd corner</div><div class="co-t">Find it in the demo renderer</div><div class="prose"><p>The <a href="demo.html" target="_blank">demo path tracer</a> (<code>demo.html</code>, function <code>radiance</code>) does exactly what you just wrote, in GLSL:</p>
+<ul><li><code>float sunPdf = 1.0 / (2.0 * PI * (1.0 - uSunCos));</code>: the cone pdf, with <code>uSunCos</code> = cos θmax.</li>
+<li><code>vec3 ld = sampleCone(uSunDir, uSunCos);</code> then a shadow ray <code>trace(p + n * EPS, ld, sh)</code>: next event estimation.</li>
+<li><code>float w = sunPdf * sunPdf / (sunPdf * sunPdf + pb * pb); L += T * f * uSunRad * NoL / sunPdf * w;</code>: your <code>directSun</code> with the power heuristic, where <code>pb</code> comes from <code>evalBsdf</code>.</li>
+<li>When a path misses everything and lands inside the sun: <code>w = lastNEE ? lastPdf * lastPdf / (lastPdf * lastPdf + sunPdf * sunPdf) : 1.0</code>. That is your <code>sunHitWeight</code>; <code>lastNEE</code> is false after glass and perfect-mirror bounces, the delta case, so the sun then counts in full.</li></ul></div></aside><div class="b-recap"><div class="co-k">What you now know</div><ul><li>A random bounce hits a sun of angular radius δ with probability sin²δ · cos θs: 1 in tens of thousands for the real sun. Rare, huge samples are <button type="button" class="term" data-k="firefly">fireflies</button>.</li><li><button type="button" class="term" data-k="next event estimation">Next event estimation</button>: at each bounce, sample a direction in the sun's cone (pdf 1 / (2π(1 − cos θmax))), cast a <button type="button" class="term" data-k="shadow ray">shadow ray</button>, add f · L · cos / pdf.</li><li>Every light must be counted exactly once: with NEE, BSDF-sampled sun hits must be removed or down-weighted.</li><li><button type="button" class="term" data-k="multiple importance sampling">MIS</button>: weight each strategy's sample by its pdf relative to the others (balance pᵢ/Σp, power pᵢ²/Σp²). Weights sum to 1, so the result stays <button type="button" class="term" data-k="unbiased">unbiased</button>, and each strategy covers the other's blind spot.</li><li><button type="button" class="term" data-k="delta distribution">Delta</button> bounces (mirrors, glass) and point lights have only one usable strategy; give it weight 1.</li><li>Noise is measurable: standard deviation over repeated renders falls as 1/√N; better strategies shift the curve down.</li></ul></div><div class="b-text prose"><p><b>Next:</b> you now have every ingredient of a real physically based path tracer: microfacet materials, importance sampling, next event estimation and MIS. They are also exactly what the demo renderer runs. The only problem is speed: a few hundred thousand paths per second on the CPU. In lesson 17 you move all of it to the <button type="button" class="term" data-k="gpu">GPU</button>, where the same code runs hundreds of millions of paths per second, and the image converges while you drag the camera.</p></div><div class="l-nav"><a class="btn" href="lessons/ggx-sampling/">← 15. Sampling glossy surfaces</a><span class="l-prog">0 / 6 done</span><a class="btn pri" href="lessons/gpu/">17. The GPU: a million tiny painters →</a></div></article></main><div class="pop" hidden=""></div>
+
+
+<i style="position: absolute; width: 0px; height: 0px; overflow: hidden; pointer-events: none; color: var(--panel);"></i>
+<script>window.BOOK_SITE={"route":{"kind":"lesson","id":"nee-mis"}};</script>
+<script src="assets/book.js?v=e34a7d0d21"></script>
+<script>Course.boot();</script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<title>Lesson 19. A real camera: edges, focus and film — Light by Hand</title>
+<script>if(/\.github\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-M6NPD649';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());}</script>
+<meta name="google-site-verification" content="D7VQWYTaBgmdngYfN_KKd0q25vsst70jBnUuf95q4PQ">
+<meta name="description" content="Your renders look computer-made: hard jagged edges, everything sharp, and light simply cut off at 1.0. Real cameras average over each pixel, focus through a lens, and compress light like film. You add all three.">
+<link rel="canonical" href="https://baronets-turk.github.io/light-by-hand/lessons/camera-effects/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Light by Hand">
+<meta property="og:title" content="Lesson 19. A real camera: edges, focus and film — Light by Hand">
+<meta property="og:description" content="Your renders look computer-made: hard jagged edges, everything sharp, and light simply cut off at 1.0. Real cameras average over each pixel, focus through a lens, and compress light like film. You add all three.">
+<meta property="og:url" content="https://baronets-turk.github.io/light-by-hand/lessons/camera-effects/">
+<meta property="og:image" content="https://baronets-turk.github.io/light-by-hand/assets/og.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23ffd2a8'/%3E%3Cstop offset='.45' stop-color='%23f26b21'/%3E%3Cstop offset='1' stop-color='%23a33a08'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('lightbyhand.v1.theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/book.css?v=e2ac6abcab">
+</head>
+<body>
+<header class="topbar"><button class="btn ghost" id="navBtn">☰ Lessons</button><a href="./" class="brand"><span class="dot"></span>Light by Hand</a></header><nav class="side">
+    <a class="brand" href="./"><span class="dot"></span>Light by Hand</a>
+    <div class="overall"><div class="bar"><i style="width:0.0%"></i></div><span>0 / 140 exercises and quizzes</span><div id="syncState" class="sync s-local">Progress saved in this browser</div></div>
+    <div class="part"><div class="pn">Start here</div><a class="li" href="lessons/welcome/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">0</span><span class="t">What rendering really is</span></a></div><div class="part"><div class="pn">Foundations</div><a class="li" href="lessons/pixels/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">1</span><span class="t">Pixels, colour and light</span></a><a class="li" href="lessons/vectors/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">2</span><span class="t">Vectors: arrows that do math</span></a><a class="li" href="lessons/dot-cross/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">3</span><span class="t">Dot and cross: angles, light and frames</span></a></div><div class="part"><div class="pn">Ray tracing</div><a class="li" href="lessons/camera/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">4</span><span class="t">Rays and a camera made of them</span></a><a class="li" href="lessons/sphere/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">5</span><span class="t">Hitting a sphere</span></a><a class="li" href="lessons/shapes/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">6</span><span class="t">Planes, boxes and a whole scene</span></a><a class="li" href="lessons/shading/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">7</span><span class="t">Light and shadow</span></a><a class="li" href="lessons/mirrors-glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">8</span><span class="t">Mirrors and recursion</span></a><a class="li" href="lessons/glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">9</span><span class="t">Glass</span></a></div><div class="part"><div class="pn">The physics of light</div><a class="li" href="lessons/radiometry/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">10</span><span class="t">Measuring light: watts, steradians and radiance</span></a><a class="li" href="lessons/monte-carlo/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">11</span><span class="t">Monte Carlo: integrals by rolling dice</span></a><a class="li" href="lessons/path-tracing/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">12</span><span class="t">Path tracing: the rendering equation, solved by dice</span></a><a class="li" href="lessons/sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">13</span><span class="t">Smarter samples: cosine weighting, Russian roulette, strata</span></a><a class="li" href="lessons/microfacets/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">14</span><span class="t">Microfacets: metals, plastic and everything glossy</span></a><a class="li" href="lessons/ggx-sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">15</span><span class="t">Sampling glossy surfaces</span></a><a class="li" href="lessons/nee-mis/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">16</span><span class="t">Less noise: aim at the light, then mix strategies</span></a></div><div class="part"><div class="pn">The GPU</div><a class="li" href="lessons/gpu/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">17</span><span class="t">The GPU: a million tiny painters</span></a><a class="li" href="lessons/gpu-path-tracer/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">18</span><span class="t">A path tracer on the GPU</span></a><a class="li on" href="lessons/camera-effects/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">19</span><span class="t">A real camera: edges, focus and film</span></a><a class="li" href="lessons/spectral/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">20</span><span class="t">Rainbows: spectral rendering, and reading your own demo</span></a></div><div class="part"><div class="pn">Going pro</div><a class="li" href="lessons/going-pro/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">21</span><span class="t">Going pro: triangles, BVHs, textures and denoising</span></a><a class="li" href="lessons/playground/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">22</span><span class="t">The playground</span></a><a class="li" href="lessons/cheatsheet/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">23</span><span class="t">Cheat sheet: every formula on one page</span></a></div>
+    <div class="part"><div class="pn">Extras</div><a class="li" href="glossary/"><span class="n">Aa</span><span class="t">Glossary (190 terms)</span></a></div>
+    <div class="side-foot"><button class="btn ghost" id="themeBtn">Theme: auto</button></div></nav><div class="scrim"></div><main class="main"><article class="lesson"><header class="l-head"><div class="l-num"><span>Lesson · The GPU · about 60 min</span>19</div><h1>A real camera: edges, focus and film</h1></header><p class="l-sum">Your renders look computer-made: hard jagged edges, everything sharp, and light simply cut off at 1.0. Real cameras average over each pixel, focus through a lens, and compress light like film. You add all three.</p><div class="l-goals"><div class="co-k">By the end you will</div><ul><li>explain <button type="button" class="term" data-k="anti-aliasing">anti-aliasing</button> as an average over the pixel area, and get it for free with <button type="button" class="term" data-k="jitter">jitter</button></li><li>add <button type="button" class="term" data-k="depth of field">depth of field</button> with a <button type="button" class="term" data-k="thin lens">thin lens</button>: <button type="button" class="term" data-k="aperture">aperture</button>, focus distance, <button type="button" class="term" data-k="circle of confusion">circle of confusion</button></li><li>measure <button type="button" class="term" data-k="exposure">exposure</button> in <button type="button" class="term" data-k="stop">stops</button> and turn <button type="button" class="term" data-k="hdr">HDR</button> light into screen values with <button type="button" class="term" data-k="tone mapping">tone mapping</button> (Reinhard, <button type="button" class="term" data-k="aces">ACES</button>)</li><li>apply the <button type="button" class="term" data-k="srgb">sRGB</button> encoding at the very end, and know why the order of these steps matters</li></ul></div><nav class="l-toc"><span>On this page</span><a href="lessons/camera-effects/" data-to="s-camera-effects-0">A pixel is a little square, not a point</a><a href="lessons/camera-effects/" data-to="s-camera-effects-7">Depth of field with a thin lens</a><a href="lessons/camera-effects/" data-to="s-camera-effects-18">Exposure: counting light in stops</a><a href="lessons/camera-effects/" data-to="s-camera-effects-24">HDR and tone mapping</a><a href="lessons/camera-effects/" data-to="s-camera-effects-32">sRGB: the very last step</a><a href="lessons/camera-effects/" data-to="s-camera-effects-41">From simulation to photograph</a></nav><h2 class="b-h" id="s-camera-effects-0">A pixel is a little square, not a point</h2><div class="b-text prose"><p>The GPU path tracer of lesson 18 shoots every ray through the pixel’s exact centre. A pixel near the edge of a sphere is then either fully “sphere” or fully “floor”, nothing in between, and edges become staircases. A camera sensor does not work like that: each sensor cell collects all the light that falls on its little square. Its value is the <b>average</b> of the image over the pixel’s area.</p>
+<p>You have met the cure before. <a href="?lesson=sampling">Lesson 13</a> called it <button type="button" class="term" data-k="anti-aliasing">anti-aliasing</button>, and your CPU path tracers since lesson 12 already aimed each ray at <code>x + random() - 0.5</code>. Here is why that one line is enough. An average over an area is an integral, and you compute integrals with Monte Carlo: pick random points inside the pixel, trace a ray through each, average. Our renderer is <i>already</i> averaging many samples per pixel over time. If every frame shoots through a different random point of the pixel (<button type="button" class="term" data-k="jitter">jitter</button>), anti-aliasing comes for free, with zero extra cost.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Coverage of a pixel</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 300px;"><canvas style="touch-action: none;"></canvas></div><div class="readout">average |estimated − true coverage| per pixel: <b>0.047</b> · 1 sample per pixel<br>Hover a pixel to see its samples counted.</div><div class="ctl"><label class="ctl-c"><span>Samples</span><select><option value="centre">one ray through the centre</option><option value="grid">regular grid</option><option value="jitter">random (jittered)</option></select></label><label class="ctl-s"><span class="ctl-top"><span>samples per pixel</span><b>16</b></span><input type="range" min="1" max="64" step="1"></label><button class="btn">New random samples</button></div></div><figcaption>A magnified 10 × 6 pixel patch with a dark shape whose edge you can drag (the two handles). Each pixel’s grey level is its estimated coverage. Dots show where the samples landed: orange when they hit the shape. Hover a pixel to read its numbers. Compare one centre sample with many jittered ones.</figcaption></figure><aside class="b-callout k-intuition"><div class="co-k">Intuition</div><div class="co-t">Why random beats a regular grid</div><div class="prose"><p>A regular grid of 4 × 4 samples gives 17 possible coverage values, and for edges that line up with the grid it can still be visibly wrong in a repeating pattern. Random positions trade that pattern for noise, which keeps falling as samples accumulate and which the eye forgives much more easily. Production renderers use the stratified points of lesson 13 (one random point per grid cell, which that lesson also called “jittered”) or low-discrepancy points: random, but spread evenly. In this lesson “jitter” means only the plain random offset inside the pixel.</p></div></aside><div class="b-text prose"><p>What the widget counted, written as a formula: a pixel’s value is the average of the image over its little square, and we estimate that average with random points inside it. Each sample needs two fresh random numbers between 0 and 1, u₁ and u₂ as in lesson 11, one per axis. Subtracting ½ turns each into an offset between −½ and +½, centred on the pixel.</p></div><div class="b-math"><div class="formula">pixel = (1 / area) ∫<sub>pixel</sub> L(x, y) dx dy  ≈  (1/N) Σ L(x<sub>c</sub> + <span class="hl">u₁ − ½</span>, y<sub>c</sub> + <span class="hl">u₂ − ½</span>)</div><dl class="legend"><dt>L(x, y)</dt><dd>the radiance seen through the image point (x, y)</dd><dt>∫<sub>pixel</sub> … dx dy</dt><dd>add up over every point of the pixel’s square (an integral over an area, like the square you threw darts at in lesson 11)</dd><dt>area</dt><dd>the pixel’s area: 1 in pixel units, so dividing by it changes nothing here</dd><dt>x<sub>c</sub>, y<sub>c</sub></dt><dd>the pixel’s centre, which is what fragCoord holds (for example 32.5, 8.5)</dd><dt>u₁, u₂</dt><dd>two fresh random numbers in [0, 1) per sample, so the offset is in [−½, ½)</dd><dt>Σ, N</dt><dd>the sum over all samples, and their number: the frames accumulated so far</dd></dl></div><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">Jittered pixels</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>The whole path tracer from lesson 18 is in the read-only code, plus a <code>Camera</code> struct (<code>pos</code>, <code>forward</code>, <code>right</code>, <code>up</code>, <code>tanHalf</code>) and <code>orbitCamera()</code>. Add <button type="button" class="term" data-k="anti-aliasing">anti-aliasing</button>: before computing <code>p</code>, add a random offset in [−0.5, 0.5) to both coordinates of <code>fragCoord</code>.</p>
+<p>The bottom-left corner shows a small test strip: an edge at x = 32.25 pixels, white on its left. Pixel column 32 covers x from 32 to 33, so a quarter of it is white. Without jitter its centre (32.5) is on the dark side and the column is black. With jitter it settles at coverage 0.25. Zoom in on the strip, then look at the edges of the balls.</p></div><details class="cb-prelude"><summary>Shader code already written for you (150 lines)</summary><pre class="hl"><span class="t-k">const</span> <span class="t-t">float</span> INF = <span class="t-n">1e30</span>;
+<span class="t-k">const</span> <span class="t-t">float</span> EPS = <span class="t-n">1e-3</span>;
+<span class="t-k">struct</span> Hit { <span class="t-t">float</span> t; <span class="t-t">vec3</span> p; <span class="t-t">vec3</span> n; <span class="t-t">int</span> mat; };
+<span class="t-k">struct</span> Material { <span class="t-t">vec3</span> color; <span class="t-t">int</span> type; <span class="t-t">float</span> rough; <span class="t-t">float</span> ior; };
+
+<span class="t-t">float</span> <span class="t-f">hitSphere</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d, <span class="t-t">vec3</span> center, <span class="t-t">float</span> radius) {
+  <span class="t-t">vec3</span> oc = o - center;
+  <span class="t-t">float</span> b = <span class="t-f">dot</span>(oc, d);
+  <span class="t-t">float</span> c = <span class="t-f">dot</span>(oc, oc) - radius * radius;
+  <span class="t-t">float</span> h = b * b - c;
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0.0</span>) <span class="t-k">return</span> INF;
+  h = <span class="t-f">sqrt</span>(h);
+  <span class="t-t">float</span> t = -b - h;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : INF;
+}
+<span class="t-k">const</span> <span class="t-t">int</span> NSPH = <span class="t-n">4</span>;
+<span class="t-k">const</span> <span class="t-t">vec4</span> SPHERES[NSPH] = <span class="t-t">vec4</span>[NSPH](
+  <span class="t-t">vec4</span>( <span class="t-n">0.0</span>, <span class="t-n">1.0</span>,  <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-t">vec4</span>(-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>, <span class="t-n">0.6</span>, <span class="t-n">0.7</span>), <span class="t-t">vec4</span>(<span class="t-n">2.1</span>, <span class="t-n">0.6</span>, <span class="t-n">0.8</span>, <span class="t-n">0.6</span>), <span class="t-t">vec4</span>(<span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.0</span>, <span class="t-n">0.35</span>));
+Hit <span class="t-f">intersect</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  Hit h;
+  h.t = INF; h.n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>); h.mat = -<span class="t-n">1</span>;
+  <span class="t-k">if</span> (d.y &lt; <span class="t-n">0.0</span>) { <span class="t-t">float</span> t = -o.y / d.y; <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) { h.t = t; h.mat = <span class="t-n">0</span>; } }
+  <span class="t-k">for</span> (<span class="t-t">int</span> i = <span class="t-n">0</span>; i &lt; NSPH; i++) {
+    <span class="t-t">float</span> t = <span class="t-f">hitSphere</span>(o, d, SPHERES[i].xyz, SPHERES[i].w);
+    <span class="t-k">if</span> (t &lt; h.t) { h.t = t; h.mat = i + <span class="t-n">1</span>; h.n = (o + t * d - SPHERES[i].xyz) / SPHERES[i].w; }
+  }
+  h.p = o + h.t * d;
+  <span class="t-k">return</span> h;
+}
+Material <span class="t-f">getMaterial</span>(<span class="t-t">int</span> id, <span class="t-t">vec3</span> p) {
+  Material m;
+  m.type = <span class="t-n">0</span>; m.rough = <span class="t-n">1.0</span>; m.ior = <span class="t-n">1.5</span>;
+  <span class="t-k">if</span> (id == <span class="t-n">0</span>) { <span class="t-t">float</span> k = <span class="t-f">mod</span>(<span class="t-f">floor</span>(p.x) + <span class="t-f">floor</span>(p.z), <span class="t-n">2.0</span>); m.color = <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.6</span>), <span class="t-t">vec3</span>(<span class="t-n">0.38</span>), k); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">1</span>) { m.type = <span class="t-n">2</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">2</span>) { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>); m.rough = <span class="t-n">0.25</span>; }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">3</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.75</span>, <span class="t-n">0.1</span>, <span class="t-n">0.08</span>);
+  <span class="t-k">else</span> { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.93</span>); m.rough = <span class="t-n">0.02</span>; }
+  <span class="t-k">return</span> m;
+}
+<span class="t-t">void</span> <span class="t-f">onb</span>(<span class="t-t">vec3</span> n, <span class="t-k">out</span> <span class="t-t">vec3</span> t, <span class="t-k">out</span> <span class="t-t">vec3</span> b) {
+  <span class="t-t">float</span> s = n.z &gt;= <span class="t-n">0.0</span> ? <span class="t-n">1.0</span> : -<span class="t-n">1.0</span>;
+  <span class="t-t">float</span> a = -<span class="t-n">1.0</span> / (s + n.z);
+  <span class="t-t">float</span> c = n.x * n.y * a;
+  t = <span class="t-t">vec3</span>(<span class="t-n">1.0</span> + s * n.x * n.x * a, s * c, -s * n.x);
+  b = <span class="t-t">vec3</span>(c, s + n.y * n.y * a, -n.y);
+}
+<span class="t-t">vec3</span> <span class="t-f">toWorld</span>(<span class="t-t">vec3</span> v, <span class="t-t">vec3</span> n) { <span class="t-t">vec3</span> t, b; <span class="t-f">onb</span>(n, t, b); <span class="t-k">return</span> v.x * t + v.y * b + v.z * n; }
+<span class="t-t">vec3</span> <span class="t-f">sampleCosine</span>(<span class="t-t">vec3</span> n) {
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>(), r = <span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2.0</span> * PI * u2;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(r * <span class="t-f">cos</span>(phi), r * <span class="t-f">sin</span>(phi), <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - u1))), n));
+}
+<span class="t-t">vec3</span> <span class="t-f">sampleGGX</span>(<span class="t-t">vec3</span> n, <span class="t-t">float</span> alpha) {
+  <span class="t-t">float</span> a2 = alpha * alpha, u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>((<span class="t-n">1.0</span> - u2) / (<span class="t-n">1.0</span> + (a2 - <span class="t-n">1.0</span>) * u2)), st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct)), phi = <span class="t-n">2.0</span> * PI * u1;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(st * <span class="t-f">cos</span>(phi), st * <span class="t-f">sin</span>(phi), ct), n));
+}
+<span class="t-t">vec3</span> <span class="t-f">sampleCone</span>(<span class="t-t">vec3</span> dir, <span class="t-t">float</span> cosMax) {
+  <span class="t-t">float</span> ct = <span class="t-n">1.0</span> - <span class="t-f">random</span>() * (<span class="t-n">1.0</span> - cosMax), st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct)), phi = <span class="t-n">2.0</span> * PI * <span class="t-f">random</span>();
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(st * <span class="t-f">cos</span>(phi), st * <span class="t-f">sin</span>(phi), ct), dir));
+}
+<span class="t-t">float</span> <span class="t-f">G1</span>(<span class="t-t">float</span> NoX, <span class="t-t">float</span> alpha) { <span class="t-t">float</span> a2 = alpha * alpha; <span class="t-k">return</span> <span class="t-n">2.0</span> * NoX / (NoX + <span class="t-f">sqrt</span>(a2 + (<span class="t-n">1.0</span> - a2) * NoX * NoX)); }
+<span class="t-t">vec3</span> <span class="t-f">F_schlick</span>(<span class="t-t">vec3</span> f0, <span class="t-t">float</span> c) { <span class="t-k">return</span> f0 + (<span class="t-n">1.0</span> - f0) * <span class="t-f">pow</span>(<span class="t-f">clamp</span>(<span class="t-n">1.0</span> - c, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-n">5.0</span>); }
+<span class="t-t">float</span> <span class="t-f">fresnelDielectric</span>(<span class="t-t">float</span> ci, <span class="t-t">float</span> eta) {
+  <span class="t-t">float</span> s2 = eta * eta * (<span class="t-n">1.0</span> - ci * ci);
+  <span class="t-k">if</span> (s2 &gt;= <span class="t-n">1.0</span>) <span class="t-k">return</span> <span class="t-n">1.0</span>;
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>(<span class="t-n">1.0</span> - s2);
+  <span class="t-t">float</span> rs = (eta * ci - ct) / (eta * ci + ct), rp = (ci - eta * ct) / (ci + eta * ct);
+  <span class="t-k">return</span> <span class="t-n">0.5</span> * (rs * rs + rp * rp);
+}
+<span class="t-t">vec3</span> <span class="t-f">sky</span>(<span class="t-t">vec3</span> d) { <span class="t-t">float</span> y = <span class="t-f">max</span>(d.y, <span class="t-n">0.0</span>); <span class="t-k">return</span> <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.22</span>, <span class="t-n">0.27</span>, <span class="t-n">0.36</span>), <span class="t-t">vec3</span>(<span class="t-n">0.04</span>, <span class="t-n">0.1</span>, <span class="t-n">0.3</span>), <span class="t-f">sqrt</span>(y)); }
+<span class="t-k">const</span> <span class="t-t">vec3</span> SUN_DIR = <span class="t-t">vec3</span>(-<span class="t-n">0.5500</span>, <span class="t-n">0.5736</span>, <span class="t-n">0.6070</span>);
+<span class="t-k">const</span> <span class="t-t">float</span> SUN_COS = <span class="t-n">0.99939</span>;
+<span class="t-k">const</span> <span class="t-t">vec3</span> SUN_RAD = <span class="t-t">vec3</span>(<span class="t-n">800.0</span>, <span class="t-n">740.0</span>, <span class="t-n">640.0</span>);
+
+<span class="t-c">// Lesson 18's path tracer: diffuse + GGX metal + glass, sun via NEE and MIS.</span>
+<span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-t">float</span> sunPdf = <span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * PI * (<span class="t-n">1.0</span> - SUN_COS)), lastPdf = <span class="t-n">0.0</span>;
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) {
+      <span class="t-t">vec3</span> env = <span class="t-f">sky</span>(d);
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) env += SUN_RAD * (lastPdf &gt; <span class="t-n">0.0</span> ? lastPdf * lastPdf / (lastPdf * lastPdf + sunPdf * sunPdf) : <span class="t-n">1.0</span>);
+      L += T * env;
+      <span class="t-k">break</span>;
+    }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n, wo = -d;
+    <span class="t-k">if</span> (m.type == <span class="t-n">0</span>) {
+      <span class="t-t">vec3</span> l = <span class="t-f">sampleCone</span>(SUN_DIR, SUN_COS);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, l);
+      <span class="t-k">if</span> (NoL &gt; <span class="t-n">0.0</span> &amp;&amp; <span class="t-f">intersect</span>(h.p + EPS * n, l).mat &lt; <span class="t-n">0</span>) {
+        <span class="t-t">float</span> bp = NoL / PI;
+        L += T * (m.color / PI) * SUN_RAD * NoL / sunPdf * (sunPdf * sunPdf / (sunPdf * sunPdf + bp * bp));
+      }
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      lastPdf = <span class="t-f">dot</span>(n, d) / PI;
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha), wi = <span class="t-f">reflect</span>(d, hv);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo), NoH = <span class="t-f">dot</span>(n, hv), VoH = <span class="t-f">dot</span>(wo, hv);
+      <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0.0</span> || VoH &lt;= <span class="t-n">0.0</span>) <span class="t-k">break</span>;
+      T *= <span class="t-f">F_schlick</span>(m.color, VoH) * <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) * VoH / (NoV * NoH);
+      d = wi; o = h.p + EPS * n; lastPdf = <span class="t-n">0.0</span>;
+    } <span class="t-k">else</span> {
+      <span class="t-t">float</span> eta = front ? <span class="t-n">1.0</span> / m.ior : m.ior;
+      <span class="t-t">float</span> F = <span class="t-f">fresnelDielectric</span>(<span class="t-f">dot</span>(wo, n), eta);
+      <span class="t-t">vec3</span> wt = <span class="t-f">refract</span>(d, n, eta);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &lt; F || <span class="t-f">dot</span>(wt, wt) == <span class="t-n">0.0</span>) { d = <span class="t-f">reflect</span>(d, n); o = h.p + EPS * n; }
+      <span class="t-k">else</span> { d = wt; o = h.p - EPS * n; }
+      lastPdf = <span class="t-n">0.0</span>;
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-c">// Lesson 4's makeCamera, in GLSL.</span>
+<span class="t-k">struct</span> Camera { <span class="t-t">vec3</span> pos; <span class="t-t">vec3</span> forward; <span class="t-t">vec3</span> right; <span class="t-t">vec3</span> up; <span class="t-t">float</span> tanHalf; };
+Camera <span class="t-f">makeCamera</span>(<span class="t-t">vec3</span> pos, <span class="t-t">vec3</span> lookAt, <span class="t-t">float</span> fovDeg) {
+  Camera c;
+  c.pos = pos;
+  c.forward = <span class="t-f">normalize</span>(lookAt - pos);
+  c.right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(c.forward, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>)));
+  c.up = <span class="t-f">cross</span>(c.right, c.forward);
+  c.tanHalf = <span class="t-f">tan</span>(<span class="t-f">radians</span>(fovDeg) * <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> c;
+}
+<span class="t-c">// Lesson 18's orbit camera (drag the image).</span>
+Camera <span class="t-f">orbitCamera</span>() {
+  <span class="t-t">float</span> yaw = <span class="t-n">0.5</span>, pitch = <span class="t-n">0.25</span>;
+  <span class="t-k">if</span> (iMouse.x &gt; <span class="t-n">0.0</span> || iMouse.y &gt; <span class="t-n">0.0</span>) {
+    yaw = <span class="t-n">2.0</span> * PI * (iMouse.x / iResolution.x) - PI;
+    pitch = <span class="t-n">0.05</span> + <span class="t-n">1.3</span> * (iMouse.y / iResolution.y);
+  }
+  <span class="t-t">vec3</span> target = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">makeCamera</span>(target + <span class="t-n">7.0</span> * <span class="t-t">vec3</span>(<span class="t-f">sin</span>(yaw) * <span class="t-f">cos</span>(pitch), <span class="t-f">sin</span>(pitch), <span class="t-f">cos</span>(yaw) * <span class="t-f">cos</span>(pitch)), target, <span class="t-n">40.0</span>);
+}
+
+<span class="t-t">vec3</span> <span class="t-f">clampFireflies</span>(<span class="t-t">vec3</span> c) {
+  <span class="t-t">float</span> lum = <span class="t-f">dot</span>(c, <span class="t-t">vec3</span>(<span class="t-n">0.2126</span>, <span class="t-n">0.7152</span>, <span class="t-n">0.0722</span>));
+  <span class="t-k">return</span> lum &gt; <span class="t-n">50.0</span> ? c * (<span class="t-n">50.0</span> / lum) : c;
+}
+<span class="t-c">// A test strip for anti-aliasing: a vertical edge at x = 32.25 pixels, white on the left.</span>
+<span class="t-c">// It cuts pixel column 32 (which spans 32.0 .. 33.0) at one quarter of its width.</span>
+<span class="t-t">vec3</span> <span class="t-f">edgeTest</span>(<span class="t-t">vec2</span> px) { <span class="t-k">return</span> <span class="t-t">vec3</span>(px.x &lt; <span class="t-n">32.25</span> ? <span class="t-n">1.0</span> : <span class="t-n">0.0</span>); }</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 318px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 318px; width: max(100%, 821px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  Camera cam = <span class="t-f">orbitCamera</span>();
+
+  <span class="t-c">// TODO: jitter: add a random offset in [-0.5, 0.5) to both coordinates</span>
+  <span class="t-t">vec2</span> px = fragCoord;
+
+  <span class="t-k">if</span> (fragCoord.x &lt; <span class="t-n">64.0</span> &amp;&amp; fragCoord.y &lt; <span class="t-n">16.0</span>) {   <span class="t-c">// the test strip in the bottom-left corner</span>
+    fragColor = <span class="t-t">vec4</span>(<span class="t-f">edgeTest</span>(px), <span class="t-n">1.0</span>);
+    <span class="t-k">return</span>;
+  }
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * px - iResolution.xy) / iResolution.y;
+  <span class="t-t">vec3</span> d = <span class="t-f">normalize</span>(cam.forward + cam.tanHalf * (p.x * cam.right + p.y * cam.up));
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">clampFireflies</span>(<span class="t-f">radiance</span>(cam.pos, d)), <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  Camera cam = <span class="t-f">orbitCamera</span>();
+
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+
+  <span class="t-k">if</span> (fragCoord.x &lt; <span class="t-n">64.0</span> &amp;&amp; fragCoord.y &lt; <span class="t-n">16.0</span>) {   <span class="t-c">// the test strip in the bottom-left corner</span>
+    fragColor = <span class="t-t">vec4</span>(<span class="t-f">edgeTest</span>(px), <span class="t-n">1.0</span>);
+    <span class="t-k">return</span>;
+  }
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * px - iResolution.xy) / iResolution.y;
+  <span class="t-t">vec3</span> d = <span class="t-f">normalize</span>(cam.forward + cam.tanHalf * (p.x * cam.right + p.y * cam.up));
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">clampFireflies</span>(<span class="t-f">radiance</span>(cam.pos, d)), <span class="t-n">1.0</span>);
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 480 × 270 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div><label class="cb-expo">Exposure <input type="range" min="-3" max="3" step="0.1"></label></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (2 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><h2 class="b-h" id="s-camera-effects-7">Depth of field with a thin lens</h2><div class="b-text prose"><p>A pinhole camera sees everything sharp. Real cameras gather light through a lens with a finite opening, the <button type="button" class="term" data-k="aperture">aperture</button>, and only one distance, the focus distance, is perfectly sharp. A point nearer or farther is smeared into a little disc, the <button type="button" class="term" data-k="circle of confusion">circle of confusion</button>. That is <button type="button" class="term" data-k="depth of field">depth of field</button>, and it is the single strongest cue that tells your eye “this is a photograph”.</p>
+<p>The <button type="button" class="term" data-k="thin lens">thin lens</button> model gives a simple rule for a path tracer: all rays that leave from anywhere on the lens and pass through the same point of the <b>focus plane</b> belong to the same pixel. Look at it from the side before any code.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Thin lens, side view</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 300px;"><canvas style="touch-action: none;"></canvas></div><div class="readout">pixel height p.y = 0.50 → pinhole direction d = normalize(forward + tanHalf·p.y·up) = (0.984, 0.179)<br>dot(d, forward) = <b>0.984</b>: each unit along d moves only that much forward · FOCUS / dot(d, forward) = 5.4 / 0.984 = <b>5.489</b> units along d<br>focusPoint = pos + d·5.489 = (<b>5.40</b>, 0.98): its forward distance is exactly FOCUS. The 5 lens rays start at different heights and all pass through it.</div><div class="ctl"><label class="ctl-c"><span>Show</span><select><option value="pixel">one pixel’s rays</option><option value="object">one object point</option></select></label><label class="ctl-s"><span class="ctl-top"><span>pixel height p.y</span><b>0.50</b></span><input type="range" min="-1" max="1" step="0.01"></label><label class="ctl-s"><span class="ctl-top"><span>aperture a</span><b>0.15</b></span><input type="range" min="0" max="0.5" step="0.01"></label><label class="ctl-s"><span class="ctl-top"><span>focus distance F</span><b>5.4</b></span><input type="range" min="1" max="13" step="0.1"></label></div></div><figcaption>The lens is on the left, the dashed line is the focus plane. “One pixel’s rays”: the dashed ray is the pinhole ray of one pixel; every lens ray of that pixel passes through the same focus point. “One object point”: drag the point; the orange bar on the focus plane is its blur disc. Vertical scale is exaggerated so the lens is visible.</figcaption></figure><div class="b-text prose"><figure class="tfig" data-fig="focus-distance"><svg viewBox="8 12 212 186" role="img" aria-label="Side view: a ray d leaves the camera tilted 30 degrees from forward; a unit step along d advances only dot(d, forward) forward, so reaching the focus plane at forward distance FOCUS takes FOCUS divided by dot(d, forward) along d.">
+<line x1="190" y1="22" x2="190" y2="150" stroke="var(--mute)" stroke-width="1.25" stroke-dasharray="5 4"></line>
+<line x1="20" y1="150" x2="201" y2="150" stroke="var(--ink)" stroke-width="1.5"></line>
+<path d="M208 150L200 146.5V153.5Z" fill="var(--ink)"></path>
+<line x1="20" y1="150" x2="190" y2="51.85" stroke="var(--ray)" stroke-width="1.25"></line>
+<line x1="80.62" y1="115" x2="80.62" y2="150" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3"></line>
+<line x1="20" y1="150" x2="80.62" y2="150" stroke="var(--nrm)" stroke-width="2.5"></line>
+<line x1="20" y1="150" x2="73.69" y2="119" stroke="var(--ray)" stroke-width="2"></line>
+<path d="M80.62 115L75.44 122.03L71.94 115.97Z" fill="var(--ray)"></path>
+<circle cx="20" cy="150" r="3" fill="var(--ink)"></circle>
+<circle cx="190" cy="51.85" r="3.5" fill="var(--vio)"></circle>
+<path d="M20 180H190M20 175V185M190 175V185" stroke="var(--mute)" stroke-width="1"></path>
+<text class="halo" x="105" y="184" text-anchor="middle">FOCUS</text>
+<text x="74" y="110" text-anchor="end">d</text>
+<text class="halo strong" x="126" y="80" text-anchor="end">FOCUS / dot(d, fwd)</text>
+<text x="50" y="165" text-anchor="middle">dot(d, fwd)</text>
+<text x="208" y="166" text-anchor="end">forward</text>
+</svg><figcaption><b>Figure 19.1.</b> A step of length 1 along the tilted ray d (thick orange) moves you only dot(d, forward) (blue) towards the focus plane (dashed). The plane is FOCUS away in the forward direction, so the ray must run FOCUS / dot(d, forward) to reach it, at the focus point (violet).</figcaption></figure>
+<p>Move the pixel up and down: the further from the centre, the more d tilts away from <code>forward</code>. A step of length 1 along d then gets you only <code>dot(d, forward)</code> closer to the focus plane, so you must travel longer along d to reach it: <code>FOCUS / dot(d, forward)</code> <span class="nw">(see <button type="button" class="figref" data-fig="focus-distance">Figure 19.1</button>).</span> That is the one formula of the recipe. So, for each sample:</p></div><div class="b-steps"><div class="st-title">One thin-lens camera ray</div><div class="st-nav"><button class="st-pill on"><span>1</span>Pinhole direction</button><button class="st-pill"><span>2</span>Focus point</button><button class="st-pill"><span>3</span>Point on the lens</button><button class="st-pill"><span>4</span>New ray</button></div><div class="st-body prose"><h4>Pinhole direction</h4><p>Compute the usual ray <code>d</code> through the (jittered) pixel, as if the camera were a pinhole at <code>cam.pos</code>.</p></div><div class="st-foot"><button class="btn" disabled="">← Back</button><button class="btn pri">Next →</button></div></div><div class="b-text prose"><p>How blurry does an object get? Switch the widget above to “one object point” and drag the point nearer and farther. The orange bar on the focus plane is the blur: zero when the point sits on the plane, growing on both sides. Similar triangles give its size:</p></div><div class="b-math"><div class="formula">blur radius on the focus plane:  b = <span class="hl">a</span> · |s − <span class="hb">F</span>| / s
+in pixels:  b · H / (2 · F · tan(fov/2))</div><dl class="legend"><dt>a</dt><dd>aperture: the lens radius (APERTURE)</dd><dt>F</dt><dd>focus distance (FOCUS), measured along forward</dd><dt>s</dt><dd>distance of the object point from the lens, also measured along forward</dd><dt>|s − F|</dt><dd>how far the object is from the focus plane; the bars mean “drop the sign”</dd><dt>b</dt><dd>radius of the blur disc, measured on the focus plane: the <button type="button" class="term" data-k="circle of confusion">circle of confusion</button> of our virtual camera</dd><dt>H, fov</dt><dd>image height in pixels and vertical field of view: at distance F the image is 2 · F · tan(fov/2) units tall (lesson 4), shared by H pixels</dd></dl><div class="cap">Derivation: two rays from the lens edges (heights +a and −a) through the object point at distance s reach the focus plane at heights that differ by 2a · |1 − F/s|, by similar triangles; b is half of that. Behind the focus plane the blur never exceeds the aperture (b approaches a for objects at infinity). In front of it there is no limit: at s = F/4 the blur is already 3a.</div></div><aside class="b-callout k-nerd"><div class="co-k">Nerd corner</div><div class="co-t">And a real camera?</div><div class="prose"><p>A real lens with focal length f focuses an object at distance s onto a sensor at distance v behind it, with <code>1/f = 1/s + 1/v</code> (the thin lens equation). The f-number is f divided by the aperture <i>diameter</i>: f/2.8 means a big opening and shallow focus, f/16 a small one and nearly everything sharp. Our “focus plane” model gives exactly the same blur pattern as that sensor geometry, scaled; we just skip the sensor and the image flip. Your demo’s aperture slider prints an approximate f-number for this reason.</p></div></aside><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">A thin lens</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Your jitter is already in <code>mainImage</code>, and so is step 1 of the recipe above, the pinhole direction <code>d</code>. Now add <button type="button" class="term" data-k="depth of field">depth of field</button> with steps 2 to 4:</p>
+<ol><li>Compute <code>focusPoint</code>, where the pinhole ray <code>d</code> meets the plane at distance <code>FOCUS</code>.</li>
+<li>Choose a uniform random point on the lens disc of radius <code>APERTURE</code>, in the plane of <code>cam.right</code> and <code>cam.up</code>. That is the new origin <code>o</code>.</li>
+<li>Aim the new ray from <code>o</code> through <code>focusPoint</code>.</li></ol>
+<p><code>FOCUS = 5.4</code> is the distance of the small silver ball: it should stay crisp while the glass ball, the gold ball and the horizon go soft. The checks compare edges that only blur with a working lens.</p></div><details class="cb-prelude"><summary>Shader code already written for you (147 lines)</summary><pre class="hl"><span class="t-k">const</span> <span class="t-t">float</span> INF = <span class="t-n">1e30</span>;
+<span class="t-k">const</span> <span class="t-t">float</span> EPS = <span class="t-n">1e-3</span>;
+<span class="t-k">struct</span> Hit { <span class="t-t">float</span> t; <span class="t-t">vec3</span> p; <span class="t-t">vec3</span> n; <span class="t-t">int</span> mat; };
+<span class="t-k">struct</span> Material { <span class="t-t">vec3</span> color; <span class="t-t">int</span> type; <span class="t-t">float</span> rough; <span class="t-t">float</span> ior; };
+
+<span class="t-t">float</span> <span class="t-f">hitSphere</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d, <span class="t-t">vec3</span> center, <span class="t-t">float</span> radius) {
+  <span class="t-t">vec3</span> oc = o - center;
+  <span class="t-t">float</span> b = <span class="t-f">dot</span>(oc, d);
+  <span class="t-t">float</span> c = <span class="t-f">dot</span>(oc, oc) - radius * radius;
+  <span class="t-t">float</span> h = b * b - c;
+  <span class="t-k">if</span> (h &lt; <span class="t-n">0.0</span>) <span class="t-k">return</span> INF;
+  h = <span class="t-f">sqrt</span>(h);
+  <span class="t-t">float</span> t = -b - h;
+  <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t;
+  t = -b + h;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : INF;
+}
+<span class="t-k">const</span> <span class="t-t">int</span> NSPH = <span class="t-n">4</span>;
+<span class="t-k">const</span> <span class="t-t">vec4</span> SPHERES[NSPH] = <span class="t-t">vec4</span>[NSPH](
+  <span class="t-t">vec4</span>( <span class="t-n">0.0</span>, <span class="t-n">1.0</span>,  <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-t">vec4</span>(-<span class="t-n">2.2</span>, <span class="t-n">0.7</span>, <span class="t-n">0.6</span>, <span class="t-n">0.7</span>), <span class="t-t">vec4</span>(<span class="t-n">2.1</span>, <span class="t-n">0.6</span>, <span class="t-n">0.8</span>, <span class="t-n">0.6</span>), <span class="t-t">vec4</span>(<span class="t-n">0.9</span>, <span class="t-n">0.35</span>, <span class="t-n">2.0</span>, <span class="t-n">0.35</span>));
+Hit <span class="t-f">intersect</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  Hit h;
+  h.t = INF; h.n = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>); h.mat = -<span class="t-n">1</span>;
+  <span class="t-k">if</span> (d.y &lt; <span class="t-n">0.0</span>) { <span class="t-t">float</span> t = -o.y / d.y; <span class="t-k">if</span> (t &gt; <span class="t-n">1e-4</span>) { h.t = t; h.mat = <span class="t-n">0</span>; } }
+  <span class="t-k">for</span> (<span class="t-t">int</span> i = <span class="t-n">0</span>; i &lt; NSPH; i++) {
+    <span class="t-t">float</span> t = <span class="t-f">hitSphere</span>(o, d, SPHERES[i].xyz, SPHERES[i].w);
+    <span class="t-k">if</span> (t &lt; h.t) { h.t = t; h.mat = i + <span class="t-n">1</span>; h.n = (o + t * d - SPHERES[i].xyz) / SPHERES[i].w; }
+  }
+  h.p = o + h.t * d;
+  <span class="t-k">return</span> h;
+}
+Material <span class="t-f">getMaterial</span>(<span class="t-t">int</span> id, <span class="t-t">vec3</span> p) {
+  Material m;
+  m.type = <span class="t-n">0</span>; m.rough = <span class="t-n">1.0</span>; m.ior = <span class="t-n">1.5</span>;
+  <span class="t-k">if</span> (id == <span class="t-n">0</span>) { <span class="t-t">float</span> k = <span class="t-f">mod</span>(<span class="t-f">floor</span>(p.x) + <span class="t-f">floor</span>(p.z), <span class="t-n">2.0</span>); m.color = <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.6</span>), <span class="t-t">vec3</span>(<span class="t-n">0.38</span>), k); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">1</span>) { m.type = <span class="t-n">2</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>); }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">2</span>) { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>, <span class="t-n">0.78</span>, <span class="t-n">0.34</span>); m.rough = <span class="t-n">0.25</span>; }
+  <span class="t-k">else</span> <span class="t-k">if</span> (id == <span class="t-n">3</span>) m.color = <span class="t-t">vec3</span>(<span class="t-n">0.75</span>, <span class="t-n">0.1</span>, <span class="t-n">0.08</span>);
+  <span class="t-k">else</span> { m.type = <span class="t-n">1</span>; m.color = <span class="t-t">vec3</span>(<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.93</span>); m.rough = <span class="t-n">0.02</span>; }
+  <span class="t-k">return</span> m;
+}
+<span class="t-t">void</span> <span class="t-f">onb</span>(<span class="t-t">vec3</span> n, <span class="t-k">out</span> <span class="t-t">vec3</span> t, <span class="t-k">out</span> <span class="t-t">vec3</span> b) {
+  <span class="t-t">float</span> s = n.z &gt;= <span class="t-n">0.0</span> ? <span class="t-n">1.0</span> : -<span class="t-n">1.0</span>;
+  <span class="t-t">float</span> a = -<span class="t-n">1.0</span> / (s + n.z);
+  <span class="t-t">float</span> c = n.x * n.y * a;
+  t = <span class="t-t">vec3</span>(<span class="t-n">1.0</span> + s * n.x * n.x * a, s * c, -s * n.x);
+  b = <span class="t-t">vec3</span>(c, s + n.y * n.y * a, -n.y);
+}
+<span class="t-t">vec3</span> <span class="t-f">toWorld</span>(<span class="t-t">vec3</span> v, <span class="t-t">vec3</span> n) { <span class="t-t">vec3</span> t, b; <span class="t-f">onb</span>(n, t, b); <span class="t-k">return</span> v.x * t + v.y * b + v.z * n; }
+<span class="t-t">vec3</span> <span class="t-f">sampleCosine</span>(<span class="t-t">vec3</span> n) {
+  <span class="t-t">float</span> u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>(), r = <span class="t-f">sqrt</span>(u1), phi = <span class="t-n">2.0</span> * PI * u2;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(r * <span class="t-f">cos</span>(phi), r * <span class="t-f">sin</span>(phi), <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - u1))), n));
+}
+<span class="t-t">vec3</span> <span class="t-f">sampleGGX</span>(<span class="t-t">vec3</span> n, <span class="t-t">float</span> alpha) {
+  <span class="t-t">float</span> a2 = alpha * alpha, u1 = <span class="t-f">random</span>(), u2 = <span class="t-f">random</span>();
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>((<span class="t-n">1.0</span> - u2) / (<span class="t-n">1.0</span> + (a2 - <span class="t-n">1.0</span>) * u2)), st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct)), phi = <span class="t-n">2.0</span> * PI * u1;
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(st * <span class="t-f">cos</span>(phi), st * <span class="t-f">sin</span>(phi), ct), n));
+}
+<span class="t-t">vec3</span> <span class="t-f">sampleCone</span>(<span class="t-t">vec3</span> dir, <span class="t-t">float</span> cosMax) {
+  <span class="t-t">float</span> ct = <span class="t-n">1.0</span> - <span class="t-f">random</span>() * (<span class="t-n">1.0</span> - cosMax), st = <span class="t-f">sqrt</span>(<span class="t-f">max</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span> - ct * ct)), phi = <span class="t-n">2.0</span> * PI * <span class="t-f">random</span>();
+  <span class="t-k">return</span> <span class="t-f">normalize</span>(<span class="t-f">toWorld</span>(<span class="t-t">vec3</span>(st * <span class="t-f">cos</span>(phi), st * <span class="t-f">sin</span>(phi), ct), dir));
+}
+<span class="t-t">float</span> <span class="t-f">G1</span>(<span class="t-t">float</span> NoX, <span class="t-t">float</span> alpha) { <span class="t-t">float</span> a2 = alpha * alpha; <span class="t-k">return</span> <span class="t-n">2.0</span> * NoX / (NoX + <span class="t-f">sqrt</span>(a2 + (<span class="t-n">1.0</span> - a2) * NoX * NoX)); }
+<span class="t-t">vec3</span> <span class="t-f">F_schlick</span>(<span class="t-t">vec3</span> f0, <span class="t-t">float</span> c) { <span class="t-k">return</span> f0 + (<span class="t-n">1.0</span> - f0) * <span class="t-f">pow</span>(<span class="t-f">clamp</span>(<span class="t-n">1.0</span> - c, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>), <span class="t-n">5.0</span>); }
+<span class="t-t">float</span> <span class="t-f">fresnelDielectric</span>(<span class="t-t">float</span> ci, <span class="t-t">float</span> eta) {
+  <span class="t-t">float</span> s2 = eta * eta * (<span class="t-n">1.0</span> - ci * ci);
+  <span class="t-k">if</span> (s2 &gt;= <span class="t-n">1.0</span>) <span class="t-k">return</span> <span class="t-n">1.0</span>;
+  <span class="t-t">float</span> ct = <span class="t-f">sqrt</span>(<span class="t-n">1.0</span> - s2);
+  <span class="t-t">float</span> rs = (eta * ci - ct) / (eta * ci + ct), rp = (ci - eta * ct) / (ci + eta * ct);
+  <span class="t-k">return</span> <span class="t-n">0.5</span> * (rs * rs + rp * rp);
+}
+<span class="t-t">vec3</span> <span class="t-f">sky</span>(<span class="t-t">vec3</span> d) { <span class="t-t">float</span> y = <span class="t-f">max</span>(d.y, <span class="t-n">0.0</span>); <span class="t-k">return</span> <span class="t-f">mix</span>(<span class="t-t">vec3</span>(<span class="t-n">0.22</span>, <span class="t-n">0.27</span>, <span class="t-n">0.36</span>), <span class="t-t">vec3</span>(<span class="t-n">0.04</span>, <span class="t-n">0.1</span>, <span class="t-n">0.3</span>), <span class="t-f">sqrt</span>(y)); }
+<span class="t-k">const</span> <span class="t-t">vec3</span> SUN_DIR = <span class="t-t">vec3</span>(-<span class="t-n">0.5500</span>, <span class="t-n">0.5736</span>, <span class="t-n">0.6070</span>);
+<span class="t-k">const</span> <span class="t-t">float</span> SUN_COS = <span class="t-n">0.99939</span>;
+<span class="t-k">const</span> <span class="t-t">vec3</span> SUN_RAD = <span class="t-t">vec3</span>(<span class="t-n">800.0</span>, <span class="t-n">740.0</span>, <span class="t-n">640.0</span>);
+
+<span class="t-c">// Lesson 18's path tracer: diffuse + GGX metal + glass, sun via NEE and MIS.</span>
+<span class="t-t">vec3</span> <span class="t-f">radiance</span>(<span class="t-t">vec3</span> o, <span class="t-t">vec3</span> d) {
+  <span class="t-t">vec3</span> L = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>), T = <span class="t-t">vec3</span>(<span class="t-n">1.0</span>);
+  <span class="t-t">float</span> sunPdf = <span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * PI * (<span class="t-n">1.0</span> - SUN_COS)), lastPdf = <span class="t-n">0.0</span>;
+  <span class="t-k">for</span> (<span class="t-t">int</span> bounce = <span class="t-n">0</span>; bounce &lt; <span class="t-n">10</span>; bounce++) {
+    Hit h = <span class="t-f">intersect</span>(o, d);
+    <span class="t-k">if</span> (h.mat &lt; <span class="t-n">0</span>) {
+      <span class="t-t">vec3</span> env = <span class="t-f">sky</span>(d);
+      <span class="t-k">if</span> (<span class="t-f">dot</span>(d, SUN_DIR) &gt; SUN_COS) env += SUN_RAD * (lastPdf &gt; <span class="t-n">0.0</span> ? lastPdf * lastPdf / (lastPdf * lastPdf + sunPdf * sunPdf) : <span class="t-n">1.0</span>);
+      L += T * env;
+      <span class="t-k">break</span>;
+    }
+    Material m = <span class="t-f">getMaterial</span>(h.mat, h.p);
+    <span class="t-t">bool</span> front = <span class="t-f">dot</span>(d, h.n) &lt; <span class="t-n">0.0</span>;
+    <span class="t-t">vec3</span> n = front ? h.n : -h.n, wo = -d;
+    <span class="t-k">if</span> (m.type == <span class="t-n">0</span>) {
+      <span class="t-t">vec3</span> l = <span class="t-f">sampleCone</span>(SUN_DIR, SUN_COS);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, l);
+      <span class="t-k">if</span> (NoL &gt; <span class="t-n">0.0</span> &amp;&amp; <span class="t-f">intersect</span>(h.p + EPS * n, l).mat &lt; <span class="t-n">0</span>) {
+        <span class="t-t">float</span> bp = NoL / PI;
+        L += T * (m.color / PI) * SUN_RAD * NoL / sunPdf * (sunPdf * sunPdf / (sunPdf * sunPdf + bp * bp));
+      }
+      T *= m.color;
+      d = <span class="t-f">sampleCosine</span>(n);
+      lastPdf = <span class="t-f">dot</span>(n, d) / PI;
+      o = h.p + EPS * n;
+    } <span class="t-k">else</span> <span class="t-k">if</span> (m.type == <span class="t-n">1</span>) {
+      <span class="t-t">float</span> alpha = <span class="t-f">max</span>(m.rough * m.rough, <span class="t-n">1e-3</span>);
+      <span class="t-t">vec3</span> hv = <span class="t-f">sampleGGX</span>(n, alpha), wi = <span class="t-f">reflect</span>(d, hv);
+      <span class="t-t">float</span> NoL = <span class="t-f">dot</span>(n, wi), NoV = <span class="t-f">dot</span>(n, wo), NoH = <span class="t-f">dot</span>(n, hv), VoH = <span class="t-f">dot</span>(wo, hv);
+      <span class="t-k">if</span> (NoL &lt;= <span class="t-n">0.0</span> || VoH &lt;= <span class="t-n">0.0</span>) <span class="t-k">break</span>;
+      T *= <span class="t-f">F_schlick</span>(m.color, VoH) * <span class="t-f">G1</span>(NoL, alpha) * <span class="t-f">G1</span>(NoV, alpha) * VoH / (NoV * NoH);
+      d = wi; o = h.p + EPS * n; lastPdf = <span class="t-n">0.0</span>;
+    } <span class="t-k">else</span> {
+      <span class="t-t">float</span> eta = front ? <span class="t-n">1.0</span> / m.ior : m.ior;
+      <span class="t-t">float</span> F = <span class="t-f">fresnelDielectric</span>(<span class="t-f">dot</span>(wo, n), eta);
+      <span class="t-t">vec3</span> wt = <span class="t-f">refract</span>(d, n, eta);
+      <span class="t-k">if</span> (<span class="t-f">random</span>() &lt; F || <span class="t-f">dot</span>(wt, wt) == <span class="t-n">0.0</span>) { d = <span class="t-f">reflect</span>(d, n); o = h.p + EPS * n; }
+      <span class="t-k">else</span> { d = wt; o = h.p - EPS * n; }
+      lastPdf = <span class="t-n">0.0</span>;
+    }
+  }
+  <span class="t-k">return</span> L;
+}
+
+<span class="t-c">// Lesson 4's makeCamera, in GLSL.</span>
+<span class="t-k">struct</span> Camera { <span class="t-t">vec3</span> pos; <span class="t-t">vec3</span> forward; <span class="t-t">vec3</span> right; <span class="t-t">vec3</span> up; <span class="t-t">float</span> tanHalf; };
+Camera <span class="t-f">makeCamera</span>(<span class="t-t">vec3</span> pos, <span class="t-t">vec3</span> lookAt, <span class="t-t">float</span> fovDeg) {
+  Camera c;
+  c.pos = pos;
+  c.forward = <span class="t-f">normalize</span>(lookAt - pos);
+  c.right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(c.forward, <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">1.0</span>, <span class="t-n">0.0</span>)));
+  c.up = <span class="t-f">cross</span>(c.right, c.forward);
+  c.tanHalf = <span class="t-f">tan</span>(<span class="t-f">radians</span>(fovDeg) * <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> c;
+}
+<span class="t-c">// Lesson 18's orbit camera (drag the image).</span>
+Camera <span class="t-f">orbitCamera</span>() {
+  <span class="t-t">float</span> yaw = <span class="t-n">0.5</span>, pitch = <span class="t-n">0.25</span>;
+  <span class="t-k">if</span> (iMouse.x &gt; <span class="t-n">0.0</span> || iMouse.y &gt; <span class="t-n">0.0</span>) {
+    yaw = <span class="t-n">2.0</span> * PI * (iMouse.x / iResolution.x) - PI;
+    pitch = <span class="t-n">0.05</span> + <span class="t-n">1.3</span> * (iMouse.y / iResolution.y);
+  }
+  <span class="t-t">vec3</span> target = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>, <span class="t-n">0.7</span>, <span class="t-n">0.5</span>);
+  <span class="t-k">return</span> <span class="t-f">makeCamera</span>(target + <span class="t-n">7.0</span> * <span class="t-t">vec3</span>(<span class="t-f">sin</span>(yaw) * <span class="t-f">cos</span>(pitch), <span class="t-f">sin</span>(pitch), <span class="t-f">cos</span>(yaw) * <span class="t-f">cos</span>(pitch)), target, <span class="t-n">40.0</span>);
+}
+
+<span class="t-t">vec3</span> <span class="t-f">clampFireflies</span>(<span class="t-t">vec3</span> c) {
+  <span class="t-t">float</span> lum = <span class="t-f">dot</span>(c, <span class="t-t">vec3</span>(<span class="t-n">0.2126</span>, <span class="t-n">0.7152</span>, <span class="t-n">0.0722</span>));
+  <span class="t-k">return</span> lum &gt; <span class="t-n">50.0</span> ? c * (<span class="t-n">50.0</span> / lum) : c;
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 381px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 381px; width: max(100%, 886px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">const</span> <span class="t-t">float</span> APERTURE = <span class="t-n">0.15</span>;   <span class="t-c">// lens radius, in scene units</span>
+<span class="t-k">const</span> <span class="t-t">float</span> FOCUS = <span class="t-n">5.4</span>;        <span class="t-c">// distance (along forward) of the plane that is sharp: the silver ball</span>
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  Camera cam = <span class="t-f">orbitCamera</span>();
+
+  <span class="t-t">vec2</span> px = fragCoord + <span class="t-t">vec2</span>(<span class="t-f">random</span>(), <span class="t-f">random</span>()) - <span class="t-n">0.5</span>;   <span class="t-c">// jitter (done)</span>
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * px - iResolution.xy) / iResolution.y;
+  <span class="t-t">vec3</span> d = <span class="t-f">normalize</span>(cam.forward + cam.tanHalf * (p.x * cam.right + p.y * cam.up));
+  <span class="t-t">vec3</span> o = cam.pos;
+
+  <span class="t-c">// TODO (depth of field): find where this pinhole ray meets the focus plane,</span>
+  <span class="t-c">//   pick a random point on the lens disc (radius APERTURE, in the right/up plane),</span>
+  <span class="t-c">//   and shoot from there through the focus point.</span>
+
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">clampFireflies</span>(<span class="t-f">radiance</span>(o, d)), <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">const</span> <span class="t-t">float</span> APERTURE = <span class="t-n">0.15</span>;   <span class="t-c">// lens radius, in scene units</span>
+<span class="t-k">const</span> <span class="t-t">float</span> FOCUS = <span class="t-n">5.4</span>;        <span class="t-c">// distance (along forward) of the plane that is sharp: the silver ball</span>
+
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  Camera cam = <span class="t-f">orbitCamera</span>();
+
+  <span class="t-t">vec2</span> px = fragCoord + <span class="t-t">vec2</span>(<span class="t-f">random</span>(), <span class="t-f">random</span>()) - <span class="t-n">0.5</span>;   <span class="t-c">// jitter (done)</span>
+  <span class="t-t">vec2</span> p = (<span class="t-n">2.0</span> * px - iResolution.xy) / iResolution.y;
+  <span class="t-t">vec3</span> d = <span class="t-f">normalize</span>(cam.forward + cam.tanHalf * (p.x * cam.right + p.y * cam.up));
+  <span class="t-t">vec3</span> o = cam.pos;
+
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+
+  fragColor = <span class="t-t">vec4</span>(<span class="t-f">clampFireflies</span>(<span class="t-f">radiance</span>(o, d)), <span class="t-n">1.0</span>);
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 480 × 270 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div><label class="cb-expo">Exposure <input type="range" min="-3" max="3" step="0.1"></label></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (2 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="co-t">Experiments</div><div class="prose"><p>Set <code>FOCUS = 7.9</code> to focus on the gold ball, or <code>3.0</code> for a macro shot of the floor in front. Push <code>APERTURE</code> to 0.5 and look at the sun’s reflection in the silver ball when it is out of focus: it becomes a bright disc, the shape of the lens. That is <b>bokeh</b>. Replace the disc by a hexagon and the bokeh turns hexagonal, like a real lens with six aperture blades.</p></div></aside><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">You double <code>APERTURE</code>. What happens to the blur of a ball that is twice as far away as the focus plane?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>Nothing: only the focus distance matters</span></button><button class="opt"><span class="mk">B</span><span>Its blur radius doubles</span></button><button class="opt"><span class="mk">C</span><span>It quadruples, because the lens area quadruples</span></button><button class="opt"><span class="mk">D</span><span>It becomes sharp</span></button></div><div class="explain prose"></div></div><h2 class="b-h" id="s-camera-effects-18">Exposure: counting light in stops</h2><div class="b-text prose"><p>The rest of this lesson returns to the end of <a href="?lesson=pixels">lesson 1</a>, where exposure, tone mapping and sRGB were a slider and two formulas. Now your own renderer produces the light, so you build that chain yourself.</p>
+<p>The numbers your path tracer produces are physical: radiance in some unit. The sky here is about 0.2, a sunlit floor 0.4, the sun itself 800. A screen shows 0 to 1. Something must decide which scene value becomes “white”. A photographer calls that <button type="button" class="term" data-k="exposure">exposure</button>.</p>
+<p>Exposure is a single multiplication, but people measure it in <button type="button" class="term" data-k="stop">stops</button>, powers of two, because our eyes respond to ratios, not differences: going from 1 to 2 looks like the same step as going from 100 to 200. One stop doubles the light.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Which scene values fit on the screen?</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 220px;"><canvas></canvas></div><div class="readout">shadow: 0.05 × 2<sup>0.0</sup> = 0.0500 → shown at 0.050<br>sky: 0.2 × 2<sup>0.0</sup> = 0.2000 → shown at 0.200<br>sunlit floor: 0.4 × 2<sup>0.0</sup> = 0.4000 → shown at 0.400<br>sun on gold: 40 × 2<sup>0.0</sup> = 40 → <b>clipped to white</b><br>sun disc: 800 × 2<sup>0.0</sup> = 800 → <b>clipped to white</b></div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>exposure EV (stops)</span><b>0.0</b></span><input type="range" min="-10" max="4" step="0.5"></label></div></div><figcaption>Scene values from your renderer on a doubling scale: each grid step is one stop, ×2. The orange window is what a screen can show after exposure: values that land above 1 clip to white, values far below it are black. Slide the exposure and watch the window move.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>Find an exposure where the sun disc is no longer clipped: about −10 stops. Now look at the shadow. No single setting shows both: that is the problem the next sections solve.</p></div></aside><div class="b-math"><div class="formula">c<sub>exposed</sub> = c · 2<sup><span class="hl">EV</span></sup></div><dl class="legend"><dt>c</dt><dd>the HDR colour from the renderer (linear RGB)</dd><dt>EV</dt><dd>exposure value in stops: +1 doubles, −1 halves, +3 multiplies by 8</dd></dl><div class="cap">The exposure slider under every accumulating exercise in this course is exactly this, applied after averaging and before the display curve.</div></div><div class="b-text prose"><p>Exposure alone does not solve the problem. A real scene can span 15 stops or more, from the inside of a shadow to a reflection of the sun. Scale it so the shadows are visible and the bright parts exceed 1; scale it so nothing exceeds 1 and everything else is black. Values above 1 are <button type="button" class="term" data-k="hdr">HDR</button>, and simply clipping them throws away detail and, as you will see, colour.</p></div><h2 class="b-h" id="s-camera-effects-24">HDR and tone mapping</h2><div class="b-text prose"><p><button type="button" class="term" data-k="tone mapping">Tone mapping</button> is a curve that takes any light value, however large, and returns a screen value between 0 and 1. It leaves dark and middle values almost unchanged and gently compresses the bright ones, so they approach white without ever hitting a wall. Film did this chemically; digital cameras and renderers do it with a formula. Compare three curves before reading them: plain clipping, Reinhard’s and the film-like ACES curve.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Three tone curves and what they do to colour</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 380px;"><canvas style="touch-action: none;"></canvas></div><div class="readout">x = 2.00 → clip: min(x, 1) = <b>1.000</b> · Reinhard: x / (1 + x) = 2.00 / 3.00 = <b>0.667</b> · ACES fit: <b>0.915</b></div><div class="ctl"><label class="ctl-c"><span>Colour</span><select><option value="flame">orange flame</option><option value="sky">deep blue</option><option value="skin">skin tone</option><option value="green">green laser</option></select></label><label class="ctl-s"><span class="ctl-top"><span>exposure (stops)</span><b>0.0</b></span><input type="range" min="-3" max="3" step="0.1"></label></div></div><figcaption>Top: the curves, with scene value on a logarithmic axis (each grid line is one stop); drag the marker along the axis to read all three at one value. Bottom: a strip of one colour getting brighter and brighter, shown through each curve (and then sRGB-encoded for your screen). Watch the bright end of the clipped strip change hue.</figcaption></figure><aside class="b-callout k-try"><div class="co-k">Try this</div><div class="prose"><p>Drag the marker on the curve plot to x = 1: clipping gives 1, Reinhard 0.5, ACES about 0.8. Then drag far right: clipping has been stuck at 1 for a while, Reinhard creeps towards 1, ACES reaches it smoothly. In the strips, pick the orange flame and push the exposure up.</p></div></aside><div class="b-text prose"><p>The three curves you just compared, as formulas. Each takes an exposed linear value x and returns a screen value in 0..1:</p></div><div class="b-math"><div class="formula">clip(x)     = min(x, 1)
+Reinhard(x) = x / (1 + x)
+ACES fit(x) = x(2.51x + 0.03) / (x(2.43x + 0.59) + 0.14)</div><dl class="legend"><dt>x</dt><dd>an exposed linear value, applied per channel (or to luminance, see below)</dd><dt>clip</dt><dd>what you get with no tone mapping: everything above 1 is lost</dd><dt>Reinhard</dt><dd>the curve of lesson 1 (Erik Reinhard et al., 2002): 0.5 becomes 0.33, 1 becomes 0.5, and no input ever reaches 1</dd><dt>ACES fit</dt><dd>Krzysztof Narkowicz’s 2016 fit of the ACES filmic curve: a toe that deepens shadows, a shoulder that rolls off highlights</dd></dl></div><aside class="b-callout k-warn"><div class="co-k">Watch out</div><div class="co-t">Per-channel curves shift hue</div><div class="prose"><p>Clip an orange (1.0, 0.35, 0.06) at 8× brightness: red clips first, green follows, blue is still rising, so the colour drifts orange → yellow → white. Per-channel Reinhard drifts more gently but also desaturates bright colours. That is why tone mapping a fire or a sunset is hard. One fix is to tone map the <b>luminance</b> only and scale the colour by the same factor; another is ACES, which was designed by colour scientists to roll bright colours towards white the way film does.</p></div></aside><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">Exposure and two Reinhard curves</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Write three functions on <code>[r, g, b]</code> arrays:</p>
+<ol><li><code>exposure(c, ev)</code>: multiply every channel by 2<sup>ev</sup>.</li>
+<li><code>reinhard(c)</code>: <code>x / (1 + x)</code> on each channel.</li>
+<li><code>reinhardLum(c)</code>: compute the luminance <code>L = luminance(c)</code> (built in: 0.2126 r + 0.7152 g + 0.0722 b), its tone-mapped value <code>Lt = L / (1 + L)</code>, and scale the whole colour by <code>Lt / L</code>. Return black for black input (no division by zero).</li></ol>
+<p>The code at the bottom renders the HDR chart from the read-only code (grey, orange and blue rows, −4 to +8 stops left to right) with <code>reinhardLum</code>. Change it to <code>reinhard</code> and compare the bright orange.</p></div><details class="cb-prelude"><summary>Code already written for you (8 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// An HDR test chart: x from 0 to width spans exposures from -4 to +8 stops around middle grey 0.18.</span>
+<span class="t-c">// Rows: neutral grey, a saturated orange flame, a sky blue. Values go far above 1.</span>
+<span class="t-k">function</span> <span class="t-f">hdrChart</span>(x, y, h) {
+  <span class="t-k">var</span> ev = -<span class="t-n">4</span> + <span class="t-n">12</span> * x / width;
+  <span class="t-k">var</span> base = [[<span class="t-n">0.18</span>, <span class="t-n">0.18</span>, <span class="t-n">0.18</span>], [<span class="t-n">0.3853</span>, <span class="t-n">0.1349</span>, <span class="t-n">0.0231</span>], [<span class="t-n">0.07</span>, <span class="t-n">0.17</span>, <span class="t-n">0.62</span>]][<span class="t-t">Math</span>.<span class="t-f">min</span>(<span class="t-n">2</span>, <span class="t-t">Math</span>.<span class="t-f">floor</span>(<span class="t-n">3</span> * y / h))];
+  <span class="t-k">var</span> k = <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-n">2</span>, ev);
+  <span class="t-k">return</span> [base[<span class="t-n">0</span>] * k, base[<span class="t-n">1</span>] * k, base[<span class="t-n">2</span>] * k];
+}</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 360px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 360px; width: max(100%, 658px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">exposure</span>(c, ev) {
+  <span class="t-c">// TODO: multiply by 2 to the power ev</span>
+  <span class="t-k">return</span> c;
+}
+
+<span class="t-k">function</span> <span class="t-f">reinhard</span>(c) {
+  <span class="t-c">// TODO: x / (1 + x) for each channel</span>
+  <span class="t-k">return</span> c;
+}
+
+<span class="t-k">function</span> <span class="t-f">reinhardLum</span>(c) {
+  <span class="t-c">// TODO: tone map the luminance, keep the colour ratios</span>
+  <span class="t-k">return</span> c;
+}
+
+<span class="t-f">render</span>((x, y) =&gt; <span class="t-f">toSRGB</span>(<span class="t-f">reinhardLum</span>(<span class="t-f">exposure</span>(<span class="t-f">hdrChart</span>(x, y, height), <span class="t-n">0</span>))));
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">exposure</span>(c, ev) {
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">function</span> <span class="t-f">reinhard</span>(c) {
+  <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">function</span> <span class="t-f">reinhardLum</span>(c) {
+  <button class="asm-slot empty" data-k="2"><span class="asm-n">3</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-f">render</span>((x, y) =&gt; <span class="t-f">toSRGB</span>(<span class="t-f">reinhardLum</span>(<span class="t-f">exposure</span>(<span class="t-f">hdrChart</span>(x, y, height), <span class="t-n">0</span>))));</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 360 × 180 · x 0…359 → right, y 0…179 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><h2 class="b-h" id="s-camera-effects-32">sRGB: the very last step</h2><div class="b-text prose"><p>One more conversion remains, and you wrote it yourself in <a href="?lesson=pixels">lesson 1</a>. Screens do not expect <button type="button" class="term" data-k="linear rgb">linear</button> values: they expect values encoded with the <button type="button" class="term" data-k="srgb">sRGB</button> curve, roughly a power of 1/2.2, which spends more of the 256 levels on dark tones, where our eyes are most sensitive. Linear 0.5 (half the light) is stored as 0.735. Forget the encoding and the image looks too dark and too contrasty; apply it twice and everything looks washed out.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Linear light vs encoded values</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="fig" style="height: 200px;"><canvas></canvas></div><div class="readout">linear 0.500 → sRGB 0.735 → byte 188</div><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>linear value</span><b>0.500</b></span><input type="range" min="0" max="1" step="0.005"></label></div></div><figcaption>The same eleven linear light levels (0, 0.1, …, 1). Top row: sent to the screen without encoding, as if they were sRGB values: the darks are crushed. Bottom row: correctly encoded. Drag the slider to read the curve.</figcaption></figure><div class="b-text prose"><p>The curve you just read, written out. It is a power curve with a tiny straight piece near black:</p></div><div class="b-math"><div class="formula">sRGB(c) = 12.92 · c                     if c ≤ 0.0031308
+          1.055 · c<sup>1/2.4</sup> − 0.055       otherwise</div><dl class="legend"><dt>c</dt><dd>a linear value in 0..1, after exposure and tone mapping</dd><dt>12.92 · c</dt><dd>a short straight segment near black, which avoids the infinite slope of a pure power curve at 0</dd><dt>1/2.4</dt><dd>the exponent of the main segment; with the offset it behaves like a pure power of about 1/2.2 overall</dd></dl></div><div class="b-text prose"><p>So the full pipeline from light to screen, in this order, is:</p><pre style="background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0">1. average the samples           (linear radiance, HDR)
+2. multiply by 2^EV               (exposure)
+3. tone map                        (HDR -&gt; 0..1, still linear)
+4. encode with sRGB                (linear -&gt; display values)
+5. write 8-bit values to the screen</pre>
+<p>The course engine’s <code>display: 'aces'</code> mode does steps 2 to 4 for you, with a slightly more accurate ACES fit (by Stephen Hill) and the input scaled by 1/0.6, exactly like the display shader of your demo. With <code>display: 'raw'</code> the engine only clamps, and the shader must do everything itself. That is the next exercise.</p></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">Why does the engine tone map <b>after</b> averaging all samples, instead of tone mapping each sample in the shader?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>It is faster</span></button><button class="opt"><span class="mk">B</span><span>Tone mapping is not linear, so the average of tone-mapped samples is not the tone-mapped average: bright samples would be squashed before they count</span></button><button class="opt"><span class="mk">C</span><span>Because sRGB must come first</span></button></div><div class="explain prose"></div></div><div class="b-code"><div class="cb-head"><span class="cb-lang">GLSL · GPU</span><b class="cb-title">A tone-mapping test chart on the GPU</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>This shader draws a test chart: exposure from −4 to +6 stops left to right, and three bands (bottom: ACES, middle: Reinhard, top: plain clipping), each with orange in its lower half and grey in its upper half. The display mode is <code>raw</code>, so your shader must output final screen values. Implement:</p>
+<ol><li><code>tonemapReinhard(x)</code>: <code>x / (1 + x)</code>.</li>
+<li><code>tonemapACES(x)</code>: the Narkowicz fit, clamped to 0..1.</li>
+<li><code>toSRGB(c)</code>: the piecewise sRGB encoding (clamp first). Hint: <code>mix(lo, hi, step(0.0031308, c))</code> picks per channel without an <code>if</code>.</li></ol>
+<p>Then compare the three bands at the right end. The checks read several patches and compare them with the exact formulas.</p></div><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 801px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div><div>32</div><div>33</div><div>34</div><div>35</div><div>36</div><div>37</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 801px; width: max(100%, 894px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-c">// TODO: x / (1 + x), per channel</span>
+<span class="t-t">vec3</span> <span class="t-f">tonemapReinhard</span>(<span class="t-t">vec3</span> x) {
+  <span class="t-k">return</span> x;
+}
+
+<span class="t-c">// TODO: Narkowicz's ACES fit: (x (2.51 x + 0.03)) / (x (2.43 x + 0.59) + 0.14), clamped to 0..1</span>
+<span class="t-t">vec3</span> <span class="t-f">tonemapACES</span>(<span class="t-t">vec3</span> x) {
+  <span class="t-k">return</span> x;
+}
+
+<span class="t-c">// TODO: sRGB encoding: 12.92 c below 0.0031308, else 1.055 c^(1/2.4) - 0.055 (clamp c to 0..1 first)</span>
+<span class="t-t">vec3</span> <span class="t-f">toSRGB</span>(<span class="t-t">vec3</span> c) {
+  <span class="t-k">return</span> c;
+}
+
+<span class="t-k">const</span> <span class="t-t">float</span> EXPOSURE = <span class="t-n">0.0</span>;    <span class="t-c">// extra stops for the whole chart: try -2.0 and +2.0</span>
+
+<span class="t-c">// The test chart: x = exposure from -4 to +6 stops around middle grey (0.18).</span>
+<span class="t-c">// Three bands, bottom to top: ACES, Reinhard, plain clipping. Each band: orange below, grey above.</span>
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec2</span> uv = fragCoord / iResolution.xy;
+  <span class="t-t">float</span> ev = <span class="t-f">mix</span>(-<span class="t-n">4.0</span>, <span class="t-n">6.0</span>, uv.x) + EXPOSURE;
+  <span class="t-t">int</span> band = <span class="t-t">int</span>(uv.y * <span class="t-n">3.0</span>);
+  <span class="t-t">float</span> inBand = <span class="t-f">fract</span>(uv.y * <span class="t-n">3.0</span>);
+  <span class="t-t">vec3</span> base = inBand &gt; <span class="t-n">0.5</span> ? <span class="t-t">vec3</span>(<span class="t-n">0.18</span>) : <span class="t-t">vec3</span>(<span class="t-n">0.3853</span>, <span class="t-n">0.1349</span>, <span class="t-n">0.0231</span>);   <span class="t-c">// both have luminance 0.18</span>
+  <span class="t-t">vec3</span> hdr = base * <span class="t-f">exp2</span>(ev);
+
+  <span class="t-t">vec3</span> c;
+  <span class="t-k">if</span> (band == <span class="t-n">2</span>) c = <span class="t-f">clamp</span>(hdr, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>);
+  <span class="t-k">else</span> <span class="t-k">if</span> (band == <span class="t-n">1</span>) c = <span class="t-f">tonemapReinhard</span>(hdr);
+  <span class="t-k">else</span> c = <span class="t-f">tonemapACES</span>(hdr);
+  c = <span class="t-f">toSRGB</span>(c);
+
+  <span class="t-k">if</span> (inBand &lt; <span class="t-n">0.015</span> || inBand &gt; <span class="t-n">0.985</span>) c = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>);                      <span class="t-c">// band separators</span>
+  <span class="t-k">if</span> (inBand &lt; <span class="t-n">0.08</span> &amp;&amp; <span class="t-f">abs</span>(<span class="t-f">fract</span>(ev + <span class="t-n">0.5</span>) - <span class="t-n">0.5</span>) &lt; <span class="t-n">0.02</span>) c = <span class="t-t">vec3</span>(<span class="t-n">0.5</span>);   <span class="t-c">// a tick at every whole stop</span>
+  fragColor = <span class="t-t">vec4</span>(c, <span class="t-n">1.0</span>);
+}
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<button class="asm-slot empty" data-k="2"><span class="asm-n">3</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-k">const</span> <span class="t-t">float</span> EXPOSURE = <span class="t-n">0.0</span>;    <span class="t-c">// extra stops for the whole chart: try -2.0 and +2.0</span>
+
+<span class="t-c">// The test chart: x = exposure from -4 to +6 stops around middle grey (0.18).</span>
+<span class="t-c">// Three bands, bottom to top: ACES, Reinhard, plain clipping. Each band: orange below, grey above.</span>
+<span class="t-t">void</span> <span class="t-f">mainImage</span>(<span class="t-k">out</span> <span class="t-t">vec4</span> fragColor, <span class="t-k">in</span> <span class="t-t">vec2</span> fragCoord) {
+  <span class="t-t">vec2</span> uv = fragCoord / iResolution.xy;
+  <span class="t-t">float</span> ev = <span class="t-f">mix</span>(-<span class="t-n">4.0</span>, <span class="t-n">6.0</span>, uv.x) + EXPOSURE;
+  <span class="t-t">int</span> band = <span class="t-t">int</span>(uv.y * <span class="t-n">3.0</span>);
+  <span class="t-t">float</span> inBand = <span class="t-f">fract</span>(uv.y * <span class="t-n">3.0</span>);
+  <span class="t-t">vec3</span> base = inBand &gt; <span class="t-n">0.5</span> ? <span class="t-t">vec3</span>(<span class="t-n">0.18</span>) : <span class="t-t">vec3</span>(<span class="t-n">0.3853</span>, <span class="t-n">0.1349</span>, <span class="t-n">0.0231</span>);   <span class="t-c">// both have luminance 0.18</span>
+  <span class="t-t">vec3</span> hdr = base * <span class="t-f">exp2</span>(ev);
+
+  <span class="t-t">vec3</span> c;
+  <span class="t-k">if</span> (band == <span class="t-n">2</span>) c = <span class="t-f">clamp</span>(hdr, <span class="t-n">0.0</span>, <span class="t-n">1.0</span>);
+  <span class="t-k">else</span> <span class="t-k">if</span> (band == <span class="t-n">1</span>) c = <span class="t-f">tonemapReinhard</span>(hdr);
+  <span class="t-k">else</span> c = <span class="t-f">tonemapACES</span>(hdr);
+  c = <span class="t-f">toSRGB</span>(c);
+
+  <span class="t-k">if</span> (inBand &lt; <span class="t-n">0.015</span> || inBand &gt; <span class="t-n">0.985</span>) c = <span class="t-t">vec3</span>(<span class="t-n">0.0</span>);                      <span class="t-c">// band separators</span>
+  <span class="t-k">if</span> (inBand &lt; <span class="t-n">0.08</span> &amp;&amp; <span class="t-f">abs</span>(<span class="t-f">fract</span>(ev + <span class="t-n">0.5</span>) - <span class="t-n">0.5</span>) &lt; <span class="t-n">0.02</span>) c = <span class="t-t">vec3</span>(<span class="t-n">0.5</span>);   <span class="t-c">// a tick at every whole stop</span>
+  fragColor = <span class="t-t">vec4</span>(c, <span class="t-n">1.0</span>);
+}</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 480 × 270 · fragCoord starts at the bottom-left · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter) to compile on the GPU.</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><aside class="b-callout k-nerd"><div class="co-k">Nerd corner</div><div class="co-t">Why the demo uses c / 0.6</div><div class="prose"><p>Narkowicz’s formula has a brightness boost of 1/0.6 built in: he notes that multiplying the input by 0.6 first gives back the original ACES curve. Hill’s more accurate fit (which the engine and your demo use) has no such boost, so both divide the input by 0.6 to land at a similar brightness. Hill’s version also includes the two colour matrices of ACES; Narkowicz’s is the curve alone, applied per channel. These factors are taste, not physics: they decide which scene value looks like mid grey on screen. That is exactly what the exposure slider adjusts.</p></div></aside><h2 class="b-h" id="s-camera-effects-41">From simulation to photograph</h2><div class="b-text prose"><p>Go back to the lens exercise and play with its exposure slider: at −2 stops the sun’s highlights on the metals keep their detail, at +2 the shadows open up and the sky burns to white, and ACES makes both look like film instead of like a computer. Every image you have ever seen from a modern renderer went through this same chain: average, expose, tone map, encode.</p></div><div class="b-recap"><div class="co-k">What you now know</div><ul><li>A pixel’s value is the average over its area; <button type="button" class="term" data-k="jitter">jittering</button> the ray inside the pixel every frame gives <button type="button" class="term" data-k="anti-aliasing">anti-aliasing</button> for free in a progressive renderer.</li><li>A <button type="button" class="term" data-k="thin lens">thin lens</button>: shoot from a random point on the <button type="button" class="term" data-k="aperture">aperture</button> disc through the point where the pinhole ray meets the focus plane.</li><li>The blur radius on the focus plane is b = a·|s − F|/s: linear in the aperture, zero at the focus distance, at most a behind the focus plane, unlimited close to the lens.</li><li><button type="button" class="term" data-k="exposure">Exposure</button> multiplies by 2<sup>EV</sup>; one <button type="button" class="term" data-k="stop">stop</button> = a factor of 2.</li><li><button type="button" class="term" data-k="tone mapping">Tone mapping</button> compresses <button type="button" class="term" data-k="hdr">HDR</button> into 0..1: clip loses detail and shifts hue, Reinhard x/(1+x) is gentle, <button type="button" class="term" data-k="aces">ACES</button> looks like film.</li><li>The order is fixed: average → exposure → tone map → <button type="button" class="term" data-k="srgb">sRGB</button> encode. Non-linear steps after averaging, sRGB last.</li></ul></div><div class="b-text prose"><p><b>Next: colour itself.</b> So far “red”, “green” and “blue” were just three numbers. Real light is a spectrum of wavelengths, and glass bends each one differently. In the last lesson of this part you make a glass ball split sunlight into a rainbow, and then you read your own demo’s source code from top to bottom.</p></div><div class="l-nav"><a class="btn" href="lessons/gpu-path-tracer/">← 18. A path tracer on the GPU</a><span class="l-prog">0 / 6 done</span><a class="btn pri" href="lessons/spectral/">20. Rainbows: spectral rendering, and reading your own demo →</a></div></article></main><div class="pop" hidden=""></div>
+
+
+<i style="position: absolute; width: 0px; height: 0px; overflow: hidden; pointer-events: none; color: var(--panel);"></i>
+<script>window.BOOK_SITE={"route":{"kind":"lesson","id":"camera-effects"}};</script>
+<script src="assets/book.js?v=e34a7d0d21"></script>
+<script>Course.boot();</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<title>Lesson 8. Mirrors and recursion — Light by Hand</title>
+<script>if(/\.github\.io$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-M6NPD649';document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());}</script>
+<meta name="google-site-verification" content="D7VQWYTaBgmdngYfN_KKd0q25vsst70jBnUuf95q4PQ">
+<meta name="description" content="The mirror formula, and a shading function that calls itself: a mirror ball over a checkerboard that reflects the whole scene.">
+<link rel="canonical" href="https://baronets-turk.github.io/light-by-hand/lessons/mirrors-glass/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Light by Hand">
+<meta property="og:title" content="Lesson 8. Mirrors and recursion — Light by Hand">
+<meta property="og:description" content="The mirror formula, and a shading function that calls itself: a mirror ball over a checkerboard that reflects the whole scene.">
+<meta property="og:url" content="https://baronets-turk.github.io/light-by-hand/lessons/mirrors-glass/">
+<meta property="og:image" content="https://baronets-turk.github.io/light-by-hand/assets/og.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23ffd2a8'/%3E%3Cstop offset='.45' stop-color='%23f26b21'/%3E%3Cstop offset='1' stop-color='%23a33a08'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('lightbyhand.v1.theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/book.css?v=e2ac6abcab">
+</head>
+<body>
+<header class="topbar"><button class="btn ghost" id="navBtn">☰ Lessons</button><a href="./" class="brand"><span class="dot"></span>Light by Hand</a></header><nav class="side">
+    <a class="brand" href="./"><span class="dot"></span>Light by Hand</a>
+    <div class="overall"><div class="bar"><i style="width:0.0%"></i></div><span>0 / 140 exercises and quizzes</span><div id="syncState" class="sync s-local">Progress saved in this browser</div></div>
+    <div class="part"><div class="pn">Start here</div><a class="li" href="lessons/welcome/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">0</span><span class="t">What rendering really is</span></a></div><div class="part"><div class="pn">Foundations</div><a class="li" href="lessons/pixels/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">1</span><span class="t">Pixels, colour and light</span></a><a class="li" href="lessons/vectors/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">2</span><span class="t">Vectors: arrows that do math</span></a><a class="li" href="lessons/dot-cross/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">3</span><span class="t">Dot and cross: angles, light and frames</span></a></div><div class="part"><div class="pn">Ray tracing</div><a class="li" href="lessons/camera/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">4</span><span class="t">Rays and a camera made of them</span></a><a class="li" href="lessons/sphere/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">5</span><span class="t">Hitting a sphere</span></a><a class="li" href="lessons/shapes/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">6</span><span class="t">Planes, boxes and a whole scene</span></a><a class="li" href="lessons/shading/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">7</span><span class="t">Light and shadow</span></a><a class="li on" href="lessons/mirrors-glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">8</span><span class="t">Mirrors and recursion</span></a><a class="li" href="lessons/glass/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">9</span><span class="t">Glass</span></a></div><div class="part"><div class="pn">The physics of light</div><a class="li" href="lessons/radiometry/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">10</span><span class="t">Measuring light: watts, steradians and radiance</span></a><a class="li" href="lessons/monte-carlo/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">11</span><span class="t">Monte Carlo: integrals by rolling dice</span></a><a class="li" href="lessons/path-tracing/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">12</span><span class="t">Path tracing: the rendering equation, solved by dice</span></a><a class="li" href="lessons/sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">13</span><span class="t">Smarter samples: cosine weighting, Russian roulette, strata</span></a><a class="li" href="lessons/microfacets/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">14</span><span class="t">Microfacets: metals, plastic and everything glossy</span></a><a class="li" href="lessons/ggx-sampling/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">15</span><span class="t">Sampling glossy surfaces</span></a><a class="li" href="lessons/nee-mis/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">16</span><span class="t">Less noise: aim at the light, then mix strategies</span></a></div><div class="part"><div class="pn">The GPU</div><a class="li" href="lessons/gpu/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">17</span><span class="t">The GPU: a million tiny painters</span></a><a class="li" href="lessons/gpu-path-tracer/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">18</span><span class="t">A path tracer on the GPU</span></a><a class="li" href="lessons/camera-effects/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">19</span><span class="t">A real camera: edges, focus and film</span></a><a class="li" href="lessons/spectral/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">20</span><span class="t">Rainbows: spectral rendering, and reading your own demo</span></a></div><div class="part"><div class="pn">Going pro</div><a class="li" href="lessons/going-pro/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">21</span><span class="t">Going pro: triangles, BVHs, textures and denoising</span></a><a class="li" href="lessons/playground/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">22</span><span class="t">The playground</span></a><a class="li" href="lessons/cheatsheet/"><svg class="ring" viewBox="0 0 18 18" width="18" height="18"><circle cx="9" cy="9" r="7" class="r0"></circle><circle cx="9" cy="9" r="7" class="r1" stroke-dasharray="0.00 43.98" transform="rotate(-90 9 9)"></circle></svg><span class="n">23</span><span class="t">Cheat sheet: every formula on one page</span></a></div>
+    <div class="part"><div class="pn">Extras</div><a class="li" href="glossary/"><span class="n">Aa</span><span class="t">Glossary (190 terms)</span></a></div>
+    <div class="side-foot"><button class="btn ghost" id="themeBtn">Theme: auto</button></div></nav><div class="scrim"></div><main class="main"><article class="lesson"><header class="l-head"><div class="l-num"><span>Lesson · Ray tracing · about 40 min</span>8</div><h1>Mirrors and recursion</h1></header><p class="l-sum">The mirror formula, and a shading function that calls itself: a mirror ball over a checkerboard that reflects the whole scene.</p><div class="l-goals"><div class="co-k">By the end you will</div><ul><li>derive and code the mirror formula r = d − 2(d · n)n</li><li>trace rays recursively and explain why a depth limit is needed</li><li>blend a surface's own colour with what its mirror ray sees</li></ul></div><div class="b-text prose"><p>In the last lesson every ray died at the first surface it touched: shade, done. That is enough for chalk and paint. It is useless for a mirror, because a mirror has no colour of its own: <b>what you see in a mirror is whatever its reflected ray sees</b>.</p>
+<p>So the trick of this lesson is tiny in code and huge in effect: when a ray hits a mirror, the shading function calls <i>itself</i> with a new ray. The next lesson uses the same trick for glass.</p></div><h2 class="b-h" id="s-mirrors-glass-1">The mirror formula</h2><div class="b-text prose"><p>A flat mirror obeys one rule you learned in school: <b>angle in = angle out</b>, measured from the <button type="button" class="term" data-k="surface normal">surface normal</button>. In vector form, think of the incoming direction <b>d</b> as two pieces: a part sliding <i>along</i> the surface, and a part going <i>into</i> it. The mirror keeps the sliding part and flips the into part. That is all a mirror does.</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Take a ray apart</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>mirror tilt</span><b>0°</b></span><input type="range" min="-30" max="30" step="1"></label></div><div class="readout">d = <b>(0.77, -0.64)</b> · n = <b>(0.00, 1.00)</b> · d · n = <b>-0.643</b> · (d·n)n = <b>(0.00, -0.64)</b> · r = d − 2(d·n)n = <b>(0.77, 0.64)</b> · |r| = <b>1.000</b> · angle in = angle out = <b>50°</b></div><div class="fig" style="height: 340px;"><canvas style="touch-action: none;"></canvas></div></div><figcaption>Drag the orange knob to change the incoming ray; tilt the mirror with the slider. Green: the part of d along the surface (kept). Violet: the part of d along the normal (flipped). The reflected ray r is green + flipped violet.</figcaption></figure><div class="b-steps"><div class="st-title">Deriving r = d − 2(d · n)n</div><div class="st-nav"><button class="st-pill on"><span>1</span>Split d in two</button><button class="st-pill"><span>2</span>The mirror rule</button><button class="st-pill"><span>3</span>Substitute</button><button class="st-pill"><span>4</span>Check with numbers</button></div><div class="st-body prose"><h4>Split d in two</h4><p>The part of <b>d</b> along the normal is <code>(d · n) n</code>: the dot product says <i>how much</i> of d points along n (a negative number here, since d goes into the surface), and multiplying by n turns that amount back into a vector. Call it <b>d⊥</b> (the mark ⊥ means "perpendicular to the surface"; this is the violet arrow in the widget). What is left, <b>d∥ = d − d⊥</b> (∥ means "parallel to the surface"; the green arrow), slides along the surface.</p></div><div class="st-foot"><button class="btn" disabled="">← Back</button><button class="btn pri">Next →</button></div></div><div class="b-math"><div class="formula">r = d − 2 <span class="hl">(d · n)</span> n</div><dl class="legend"><dt>d</dt><dd>the incoming ray direction (unit vector, pointing <i>towards</i> the surface)</dd><dt>n</dt><dd>the unit <button type="button" class="term" data-k="surface normal">surface normal</button> at the hit point</dd><dt>d · n</dt><dd>how much of d points along the normal (negative when d goes into the surface)</dd><dt>r</dt><dd>the reflected direction; also a unit vector</dd></dl><div class="cap">The reflection formula. It works with either orientation of n (try replacing n by −n: the two minus signs cancel).</div></div><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">Write reflect()</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Write <code>reflect(d, n)</code> returning <code>d − 2 (d · n) n</code>. (The runtime has a built-in <code>reflect</code>; yours replaces it.)</p>
+<p>The render code below shows a "still lake": the ground is a perfect mirror. For each ray that hits it, the code reflects the ray once and shows what the reflected ray sees. With the placeholder <code>reflect</code> (which returns <code>d</code> unchanged), the ray just carries on into the ground.</p></div><details class="cb-prelude"><summary>Code already written for you (118 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---------- camera (lesson 4) ----------</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * PI / <span class="t-n">360</span>) };
+}
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y) {
+  <span class="t-k">var</span> u = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / width - <span class="t-n">1</span>) * cam.tanHalf * (width / height);
+  <span class="t-k">var</span> v = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / height) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, u), <span class="t-f">mul</span>(cam.up, v)))) };
+}
+
+<span class="t-c">// ---------- shapes (lessons 5 and 6) ----------</span>
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center);
+  <span class="t-k">var</span> b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> sq = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc);
+  <span class="t-k">if</span> (-b - sq &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b - sq;
+  <span class="t-k">if</span> (-b + sq &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b + sq;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, pl) {
+  <span class="t-k">var</span> denom = <span class="t-f">dot</span>(d, pl.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(denom) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(pl.point, o), pl.normal) / denom;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitBox</span>(o, d, b) {
+  <span class="t-k">var</span> t0 = -<span class="t-t">Infinity</span>, t1 = <span class="t-t">Infinity</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> ta = (b.min[i] - o[i]) / d[i], tb = (b.max[i] - o[i]) / d[i];
+    <span class="t-k">if</span> (ta &gt; tb) { <span class="t-k">var</span> s = ta; ta = tb; tb = s; }
+    <span class="t-k">if</span> (ta &gt; t0) t0 = ta;
+    <span class="t-k">if</span> (tb &lt; t1) t1 = tb;
+  }
+  <span class="t-k">if</span> (t0 &gt; t1) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">if</span> (t0 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t0;
+  <span class="t-k">if</span> (t1 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t1;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">boxNormal</span>(b, p) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, n = [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>];
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> lo = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - b.min[i]), hi = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - b.max[i]);
+    <span class="t-k">if</span> (lo &lt; best) { best = lo; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = -<span class="t-n">1</span>; }
+    <span class="t-k">if</span> (hi &lt; best) { best = hi; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = <span class="t-n">1</span>; }
+  }
+  <span class="t-k">return</span> n;
+}
+<span class="t-c">// nearest hit: { t, p, n, obj, front }; n always faces against d,</span>
+<span class="t-c">// front = true when the ray hit the OUTSIDE of the object (entering it)</span>
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">null</span>, bt = <span class="t-t">Infinity</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; scene.objects.length; i++) {
+    <span class="t-k">var</span> ob = scene.objects[i], t = <span class="t-t">Infinity</span>;
+    <span class="t-k">if</span> (ob.type === <span class="t-s">'sphere'</span>) t = <span class="t-f">hitSphere</span>(o, d, ob);
+    <span class="t-k">else</span> <span class="t-k">if</span> (ob.type === <span class="t-s">'plane'</span>) t = <span class="t-f">hitPlane</span>(o, d, ob);
+    <span class="t-k">else</span> <span class="t-k">if</span> (ob.type === <span class="t-s">'box'</span>) t = <span class="t-f">hitBox</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; bt) { bt = t; best = ob; }
+  }
+  <span class="t-k">if</span> (!best) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, bt));
+  <span class="t-k">var</span> n = best.type === <span class="t-s">'sphere'</span> ? <span class="t-f">div</span>(<span class="t-f">sub</span>(p, best.center), best.radius)
+        : best.type === <span class="t-s">'plane'</span> ? best.normal : <span class="t-f">boxNormal</span>(best, p);
+  <span class="t-k">var</span> front = <span class="t-f">dot</span>(n, d) &lt; <span class="t-n">0</span>;
+  <span class="t-k">return</span> { t: bt, p: p, n: front ? n : <span class="t-f">mul</span>(n, -<span class="t-n">1</span>), obj: best, front: front };
+}
+
+<span class="t-c">// ---------- lighting from lesson 7 ----------</span>
+<span class="t-k">var</span> EPS = <span class="t-n">1e-3</span>;
+<span class="t-k">var</span> MAX_DEPTH = <span class="t-n">5</span>;
+<span class="t-k">var</span> SUN_DIR = <span class="t-f">normalize</span>([-<span class="t-n">0.5</span>, <span class="t-n">0.75</span>, -<span class="t-n">0.35</span>]);
+<span class="t-k">function</span> <span class="t-f">sky</span>(d) {
+  <span class="t-k">var</span> c = <span class="t-f">mix</span>([<span class="t-n">0.85</span>, <span class="t-n">0.88</span>, <span class="t-n">0.95</span>], [<span class="t-n">0.3</span>, <span class="t-n">0.5</span>, <span class="t-n">0.9</span>], <span class="t-f">clamp</span>(d[<span class="t-n">1</span>] * <span class="t-n">1.6</span> + <span class="t-n">0.1</span>));
+  <span class="t-k">return</span> <span class="t-f">add</span>(c, <span class="t-f">mul</span>([<span class="t-n">1</span>, <span class="t-n">0.9</span>, <span class="t-n">0.7</span>], <span class="t-n">8</span> * <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-f">dot</span>(d, SUN_DIR)), <span class="t-n">800</span>)));
+}
+<span class="t-k">function</span> <span class="t-f">albedoAt</span>(obj, p) {
+  <span class="t-k">var</span> m = obj.material;
+  <span class="t-k">if</span> (m.checker) {
+    <span class="t-k">var</span> s = <span class="t-t">Math</span>.<span class="t-f">floor</span>(p[<span class="t-n">0</span>] / m.checker) + <span class="t-t">Math</span>.<span class="t-f">floor</span>(p[<span class="t-n">2</span>] / m.checker);
+    <span class="t-k">return</span> (s &amp; <span class="t-n">1</span>) ? m.color2 : m.color;
+  }
+  <span class="t-k">return</span> m.color;
+}
+<span class="t-k">function</span> <span class="t-f">inShadow</span>(scene, p, n, toLight, maxDist) {
+  <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, <span class="t-f">add</span>(p, <span class="t-f">mul</span>(n, EPS)), toLight);
+  <span class="t-k">return</span> hit !== <span class="t-t">null</span> &amp;&amp; hit.t &lt; maxDist;
+}
+<span class="t-k">function</span> <span class="t-f">lightAt</span>(light, p) {
+  <span class="t-k">if</span> (light.dir) <span class="t-k">return</span> { toL: light.dir, dist: <span class="t-t">Infinity</span>, E: light.color };
+  <span class="t-k">var</span> v = <span class="t-f">sub</span>(light.pos, p), dist = <span class="t-f">length</span>(v);
+  <span class="t-k">return</span> { toL: <span class="t-f">div</span>(v, dist), dist: dist, E: <span class="t-f">div</span>(light.power, dist * dist) };
+}
+<span class="t-c">// Lambert + shadows + ambient: the whole of lesson 7 in one function</span>
+<span class="t-k">function</span> <span class="t-f">directLight</span>(scene, hit) {
+  <span class="t-k">var</span> total = scene.ambient.<span class="t-f">slice</span>();
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; scene.lights.length; i++) {
+    <span class="t-k">var</span> L = <span class="t-f">lightAt</span>(scene.lights[i], hit.p);
+    <span class="t-k">var</span> cosine = <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-f">dot</span>(hit.n, L.toL));
+    <span class="t-k">if</span> (cosine &gt; <span class="t-n">0</span> &amp;&amp; !<span class="t-f">inShadow</span>(scene, hit.p, hit.n, L.toL, L.dist)) total = <span class="t-f">add</span>(total, <span class="t-f">mul</span>(L.E, cosine));
+  }
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">albedoAt</span>(hit.obj, hit.p), total);
+}
+<span class="t-k">var</span> FLOOR = { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>], color2: [<span class="t-n">0.12</span>, <span class="t-n">0.12</span>, <span class="t-n">0.14</span>], checker: <span class="t-n">0.7</span> } };
+<span class="t-k">var</span> SUN = { dir: SUN_DIR, color: [<span class="t-n">1.0</span>, <span class="t-n">0.95</span>, <span class="t-n">0.85</span>] };
+
+<span class="t-c">// ---------- a still lake ----------</span>
+<span class="t-k">var</span> scene = { ambient: [<span class="t-n">0.12</span>, <span class="t-n">0.14</span>, <span class="t-n">0.2</span>], lights: [{ dir: <span class="t-f">normalize</span>([-<span class="t-n">0.5</span>, <span class="t-n">0.6</span>, <span class="t-n">0.65</span>]), color: [<span class="t-n">1.0</span>, <span class="t-n">0.95</span>, <span class="t-n">0.85</span>] }], objects: [
+  { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { color: [<span class="t-n">0.3</span>, <span class="t-n">0.35</span>, <span class="t-n">0.4</span>], mirror: <span class="t-n">1</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.3</span>, <span class="t-n">0.75</span>, -<span class="t-n">1.2</span>], radius: <span class="t-n">0.6</span>, material: { color: [<span class="t-n">0.85</span>, <span class="t-n">0.15</span>, <span class="t-n">0.1</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0.2</span>, <span class="t-n">1.0</span>, -<span class="t-n">2.2</span>], radius: <span class="t-n">0.8</span>, material: { color: [<span class="t-n">0.9</span>, <span class="t-n">0.75</span>, <span class="t-n">0.2</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">1.5</span>, <span class="t-n">0.55</span>, -<span class="t-n">0.6</span>], radius: <span class="t-n">0.45</span>, material: { color: [<span class="t-n">0.15</span>, <span class="t-n">0.35</span>, <span class="t-n">0.85</span>] } },
+] };
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0</span>, <span class="t-n">1.1</span>, <span class="t-n">3.5</span>], [<span class="t-n">0</span>, <span class="t-n">0.6</span>, -<span class="t-n">1</span>], <span class="t-n">45</span>);
+</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 402px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 402px; width: max(100%, 569px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">reflect</span>(d, n) {
+  <span class="t-c">// TODO: d minus 2 times (d · n) times n</span>
+  <span class="t-k">return</span> d;
+}
+
+<span class="t-f">render</span>(<span class="t-k">function</span> (x, y) {
+  <span class="t-k">var</span> ray = <span class="t-f">cameraRay</span>(cam, x, y);
+  <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, ray.o, ray.d);
+  <span class="t-k">if</span> (!hit) <span class="t-k">return</span> <span class="t-f">sky</span>(ray.d);
+  <span class="t-k">if</span> (hit.obj.material.mirror) {
+    <span class="t-c">// one bounce: what does the mirror's reflected ray see?</span>
+    <span class="t-k">var</span> r = <span class="t-f">reflect</span>(ray.d, hit.n);
+    <span class="t-k">var</span> hit2 = <span class="t-f">intersect</span>(scene, <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(hit.n, EPS)), r);
+    <span class="t-k">var</span> seen = hit2 ? <span class="t-f">directLight</span>(scene, hit2) : <span class="t-f">sky</span>(r);
+    <span class="t-k">return</span> <span class="t-f">mul</span>(seen, <span class="t-n">0.8</span>);
+  }
+  <span class="t-k">return</span> <span class="t-f">directLight</span>(scene, hit);
+}, { gamma: <span class="t-t">true</span> });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">reflect</span>(d, n) {
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-f">render</span>(<span class="t-k">function</span> (x, y) {
+  <span class="t-k">var</span> ray = <span class="t-f">cameraRay</span>(cam, x, y);
+  <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, ray.o, ray.d);
+  <span class="t-k">if</span> (!hit) <span class="t-k">return</span> <span class="t-f">sky</span>(ray.d);
+  <span class="t-k">if</span> (hit.obj.material.mirror) {
+    <span class="t-c">// one bounce: what does the mirror's reflected ray see?</span>
+    <span class="t-k">var</span> r = <span class="t-f">reflect</span>(ray.d, hit.n);
+    <span class="t-k">var</span> hit2 = <span class="t-f">intersect</span>(scene, <span class="t-f">add</span>(hit.p, <span class="t-f">mul</span>(hit.n, EPS)), r);
+    <span class="t-k">var</span> seen = hit2 ? <span class="t-f">directLight</span>(scene, hit2) : <span class="t-f">sky</span>(r);
+    <span class="t-k">return</span> <span class="t-f">mul</span>(seen, <span class="t-n">0.8</span>);
+  }
+  <span class="t-k">return</span> <span class="t-f">directLight</span>(scene, hit);
+}, { gamma: <span class="t-t">true</span> });</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 320 × 180 · x 0…319 → right, y 0…179 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (2 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><h2 class="b-h" id="s-mirrors-glass-7">Recursion: what does the mirror see?</h2><div class="b-text prose"><p>Your lake reflects once. But what if the reflected ray hits <i>another</i> mirror? Then we need what <i>that</i> mirror sees, and so on. The question "what colour comes along this ray?" is the same at every bounce, so the natural code is a function that calls itself: <button type="button" class="term" data-k="recursion">recursion</button>.</p></div><div class="b-steps"><div class="st-title">trace(scene, o, d, depth)</div><div class="st-nav"><button class="st-pill on"><span>1</span>1. Too deep? Stop.</button><button class="st-pill"><span>2</span>2. Find the hit</button><button class="st-pill"><span>3</span>3. Local light</button><button class="st-pill"><span>4</span>4. Mirror? Recurse.</button></div><div class="st-body prose"><h4>1. Too deep? Stop.</h4><p><code>depth</code> counts the bounces so far: the camera ray starts with 0, and every recursive call passes <code>depth + 1</code>. If <code>depth &gt; MAX_DEPTH</code>, return black. Without this, two facing mirrors would send a ray back and forth forever, and the program would crash with "maximum call stack size exceeded".</p></div><div class="st-foot"><button class="btn" disabled="">← Back</button><button class="btn pri">Next →</button></div></div><figure class="b-widget"><div class="w-head"><div class="w-title">Depth limit, live</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>MAX_DEPTH (bounces allowed)</span><b>2</b></span><input type="range" min="0" max="8" step="1"></label><label class="ctl-c"><input type="checkbox"><span>show cut-off rays in magenta</span></label></div><div class="readout">rays traced: <b>20,472</b> for 17,424 pixels (<b>1.17</b> per pixel) · rays cut off by the limit: <b>56</b></div><div class="fig" style="height: 300px;"><canvas></canvas></div></div><figcaption>Three mirror balls reflecting each other. Slide the maximum depth: at 0, mirrors show nothing; each extra level adds one more generation of reflections inside reflections. Magenta marks rays that were cut off by the limit.</figcaption></figure><aside class="b-callout k-intuition"><div class="co-k">Intuition</div><div class="co-t">Why a small depth is enough</div><div class="prose"><p>Each bounce off a real mirror loses some light (a good silvered mirror keeps about 95%, polished steel about 60%), and each generation of reflections is smaller on screen. After four or five bounces, what is left is tiny and dim. In the widget, look how few magenta pixels remain at depth 5. Renderers typically stop at 5–10 bounces, or decide randomly when to stop (a trick called Russian roulette that you will meet with path tracing).</p></div></aside><div class="b-text prose"><p>One more piece before you code it. Real mirrors are not perfect: a silver ball keeps 92% of the light, and a gold ball reflects red and green much more than blue. So the colour of a mirror hit is a blend of two things: the ordinary lesson 7 shading at that point ("local"), and the reflection multiplied by the material colour. The material stores the share of the reflection as a number <code>mirror</code> from 0 (matte) to 1 (perfect mirror):</p>
+<p><code>(1 − mirror) · local + mirror · colour ⊙ reflected</code></p>
+<p>(⊙ is the channel-by-channel product from lesson 7: red times red, green times green, blue times blue.) Play with the blend:</p></div><figure class="b-widget"><div class="w-head"><div class="w-title">Mirror strength</div><button class="w-reset" type="button" title="Put everything back as it was at the start">↺ Reset</button></div><div class="w-body"><div class="ctl"><label class="ctl-s"><span class="ctl-top"><span>mirror strength</span><b>0.50</b></span><input type="range" min="0" max="1" step="0.01"></label><label class="ctl-c"><span>the mirror sees</span><select><option value="sky">blue sky</option><option value="red">a red ball</option><option value="white">a white floor tile</option></select></label><label class="ctl-c"><span>tint (material colour)</span><select><option value="white">white (perfect)</option><option value="silver">silver</option><option value="gold">gold</option><option value="copper">copper</option></select></label></div><div class="readout">red: (1 − 0.50) · 0.30 + 0.50 · 1.00 × 0.50 = <b>0.400</b><br>green: (1 − 0.50) · 0.30 + 0.50 · 0.76 × 0.68 = <b>0.408</b><br>blue: (1 − 0.50) · 0.32 + 0.50 · 0.33 × 1.00 = <b>0.325</b></div><div class="fig" style="height: 200px;"><canvas></canvas></div></div><figcaption>Left: the ordinary shading at the hit (“local”). Middle: what the reflected ray sees, multiplied by the mirror’s tint (the material colour). Right: the blend. Slide the mirror strength from 0 (matte) to 1 (perfect mirror) and change the tint.</figcaption></figure><div class="b-code"><div class="cb-head"><span class="cb-lang">JavaScript</span><b class="cb-title">A recursive mirror tracer</b><span class="cb-state">to do</span><div class="cb-mode"><button data-m="0" class="on">⌨️ Write</button><button data-m="1">🧩 Assemble</button></div></div><div class="cb-task prose"><p>Write <code>trace(scene, o, d, depth)</code> as in the steps above. The scene has a silver ball (<code>mirror: 0.92</code>), a gold ball (<code>mirror: 1</code> with a gold colour), two matte balls and a checkerboard floor. Available: <code>intersect</code>, <code>sky(d)</code>, <code>directLight(scene, hit)</code>, <code>reflect</code>, <code>EPS</code> and <code>MAX_DEPTH = 5</code>.</p>
+<p>For a material with <code>mirror</code>, return <code>(1 − mirror) · local + mirror · color ⊙ trace(reflected ray, depth + 1)</code>; for other materials just <code>local</code>. In code ⊙ is <code>mul(a, b)</code> with two colours.</p></div><details class="cb-prelude"><summary>Code already written for you (119 lines, runs before yours)</summary><pre class="hl"><span class="t-c">// ---------- camera (lesson 4) ----------</span>
+<span class="t-k">function</span> <span class="t-f">makeCamera</span>(pos, lookAt, fovDeg) {
+  <span class="t-k">var</span> forward = <span class="t-f">normalize</span>(<span class="t-f">sub</span>(lookAt, pos));
+  <span class="t-k">var</span> right = <span class="t-f">normalize</span>(<span class="t-f">cross</span>(forward, [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]));
+  <span class="t-k">var</span> up = <span class="t-f">cross</span>(right, forward);
+  <span class="t-k">return</span> { pos: pos, forward: forward, right: right, up: up, tanHalf: <span class="t-t">Math</span>.<span class="t-f">tan</span>(fovDeg * PI / <span class="t-n">360</span>) };
+}
+<span class="t-k">function</span> <span class="t-f">cameraRay</span>(cam, x, y) {
+  <span class="t-k">var</span> u = (<span class="t-n">2</span> * (x + <span class="t-n">0.5</span>) / width - <span class="t-n">1</span>) * cam.tanHalf * (width / height);
+  <span class="t-k">var</span> v = (<span class="t-n">1</span> - <span class="t-n">2</span> * (y + <span class="t-n">0.5</span>) / height) * cam.tanHalf;
+  <span class="t-k">return</span> { o: cam.pos, d: <span class="t-f">normalize</span>(<span class="t-f">add</span>(cam.forward, <span class="t-f">add</span>(<span class="t-f">mul</span>(cam.right, u), <span class="t-f">mul</span>(cam.up, v)))) };
+}
+
+<span class="t-c">// ---------- shapes (lessons 5 and 6) ----------</span>
+<span class="t-k">function</span> <span class="t-f">hitSphere</span>(o, d, s) {
+  <span class="t-k">var</span> oc = <span class="t-f">sub</span>(o, s.center);
+  <span class="t-k">var</span> b = <span class="t-f">dot</span>(oc, d), c = <span class="t-f">dot</span>(oc, oc) - s.radius * s.radius;
+  <span class="t-k">var</span> disc = b * b - c;
+  <span class="t-k">if</span> (disc &lt; <span class="t-n">0</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> sq = <span class="t-t">Math</span>.<span class="t-f">sqrt</span>(disc);
+  <span class="t-k">if</span> (-b - sq &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b - sq;
+  <span class="t-k">if</span> (-b + sq &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> -b + sq;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitPlane</span>(o, d, pl) {
+  <span class="t-k">var</span> denom = <span class="t-f">dot</span>(d, pl.normal);
+  <span class="t-k">if</span> (<span class="t-t">Math</span>.<span class="t-f">abs</span>(denom) &lt; <span class="t-n">1e-9</span>) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">var</span> t = <span class="t-f">dot</span>(<span class="t-f">sub</span>(pl.point, o), pl.normal) / denom;
+  <span class="t-k">return</span> t &gt; <span class="t-n">1e-4</span> ? t : <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">hitBox</span>(o, d, b) {
+  <span class="t-k">var</span> t0 = -<span class="t-t">Infinity</span>, t1 = <span class="t-t">Infinity</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> ta = (b.min[i] - o[i]) / d[i], tb = (b.max[i] - o[i]) / d[i];
+    <span class="t-k">if</span> (ta &gt; tb) { <span class="t-k">var</span> s = ta; ta = tb; tb = s; }
+    <span class="t-k">if</span> (ta &gt; t0) t0 = ta;
+    <span class="t-k">if</span> (tb &lt; t1) t1 = tb;
+  }
+  <span class="t-k">if</span> (t0 &gt; t1) <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+  <span class="t-k">if</span> (t0 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t0;
+  <span class="t-k">if</span> (t1 &gt; <span class="t-n">1e-4</span>) <span class="t-k">return</span> t1;
+  <span class="t-k">return</span> <span class="t-t">Infinity</span>;
+}
+<span class="t-k">function</span> <span class="t-f">boxNormal</span>(b, p) {
+  <span class="t-k">var</span> best = <span class="t-t">Infinity</span>, n = [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>];
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; <span class="t-n">3</span>; i++) {
+    <span class="t-k">var</span> lo = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - b.min[i]), hi = <span class="t-t">Math</span>.<span class="t-f">abs</span>(p[i] - b.max[i]);
+    <span class="t-k">if</span> (lo &lt; best) { best = lo; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = -<span class="t-n">1</span>; }
+    <span class="t-k">if</span> (hi &lt; best) { best = hi; n = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]; n[i] = <span class="t-n">1</span>; }
+  }
+  <span class="t-k">return</span> n;
+}
+<span class="t-c">// nearest hit: { t, p, n, obj, front }; n always faces against d,</span>
+<span class="t-c">// front = true when the ray hit the OUTSIDE of the object (entering it)</span>
+<span class="t-k">function</span> <span class="t-f">intersect</span>(scene, o, d) {
+  <span class="t-k">var</span> best = <span class="t-t">null</span>, bt = <span class="t-t">Infinity</span>;
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; scene.objects.length; i++) {
+    <span class="t-k">var</span> ob = scene.objects[i], t = <span class="t-t">Infinity</span>;
+    <span class="t-k">if</span> (ob.type === <span class="t-s">'sphere'</span>) t = <span class="t-f">hitSphere</span>(o, d, ob);
+    <span class="t-k">else</span> <span class="t-k">if</span> (ob.type === <span class="t-s">'plane'</span>) t = <span class="t-f">hitPlane</span>(o, d, ob);
+    <span class="t-k">else</span> <span class="t-k">if</span> (ob.type === <span class="t-s">'box'</span>) t = <span class="t-f">hitBox</span>(o, d, ob);
+    <span class="t-k">if</span> (t &lt; bt) { bt = t; best = ob; }
+  }
+  <span class="t-k">if</span> (!best) <span class="t-k">return</span> <span class="t-t">null</span>;
+  <span class="t-k">var</span> p = <span class="t-f">add</span>(o, <span class="t-f">mul</span>(d, bt));
+  <span class="t-k">var</span> n = best.type === <span class="t-s">'sphere'</span> ? <span class="t-f">div</span>(<span class="t-f">sub</span>(p, best.center), best.radius)
+        : best.type === <span class="t-s">'plane'</span> ? best.normal : <span class="t-f">boxNormal</span>(best, p);
+  <span class="t-k">var</span> front = <span class="t-f">dot</span>(n, d) &lt; <span class="t-n">0</span>;
+  <span class="t-k">return</span> { t: bt, p: p, n: front ? n : <span class="t-f">mul</span>(n, -<span class="t-n">1</span>), obj: best, front: front };
+}
+
+<span class="t-c">// ---------- lighting from lesson 7 ----------</span>
+<span class="t-k">var</span> EPS = <span class="t-n">1e-3</span>;
+<span class="t-k">var</span> MAX_DEPTH = <span class="t-n">5</span>;
+<span class="t-k">var</span> SUN_DIR = <span class="t-f">normalize</span>([-<span class="t-n">0.5</span>, <span class="t-n">0.75</span>, -<span class="t-n">0.35</span>]);
+<span class="t-k">function</span> <span class="t-f">sky</span>(d) {
+  <span class="t-k">var</span> c = <span class="t-f">mix</span>([<span class="t-n">0.85</span>, <span class="t-n">0.88</span>, <span class="t-n">0.95</span>], [<span class="t-n">0.3</span>, <span class="t-n">0.5</span>, <span class="t-n">0.9</span>], <span class="t-f">clamp</span>(d[<span class="t-n">1</span>] * <span class="t-n">1.6</span> + <span class="t-n">0.1</span>));
+  <span class="t-k">return</span> <span class="t-f">add</span>(c, <span class="t-f">mul</span>([<span class="t-n">1</span>, <span class="t-n">0.9</span>, <span class="t-n">0.7</span>], <span class="t-n">8</span> * <span class="t-t">Math</span>.<span class="t-f">pow</span>(<span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-f">dot</span>(d, SUN_DIR)), <span class="t-n">800</span>)));
+}
+<span class="t-k">function</span> <span class="t-f">albedoAt</span>(obj, p) {
+  <span class="t-k">var</span> m = obj.material;
+  <span class="t-k">if</span> (m.checker) {
+    <span class="t-k">var</span> s = <span class="t-t">Math</span>.<span class="t-f">floor</span>(p[<span class="t-n">0</span>] / m.checker) + <span class="t-t">Math</span>.<span class="t-f">floor</span>(p[<span class="t-n">2</span>] / m.checker);
+    <span class="t-k">return</span> (s &amp; <span class="t-n">1</span>) ? m.color2 : m.color;
+  }
+  <span class="t-k">return</span> m.color;
+}
+<span class="t-k">function</span> <span class="t-f">inShadow</span>(scene, p, n, toLight, maxDist) {
+  <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, <span class="t-f">add</span>(p, <span class="t-f">mul</span>(n, EPS)), toLight);
+  <span class="t-k">return</span> hit !== <span class="t-t">null</span> &amp;&amp; hit.t &lt; maxDist;
+}
+<span class="t-k">function</span> <span class="t-f">lightAt</span>(light, p) {
+  <span class="t-k">if</span> (light.dir) <span class="t-k">return</span> { toL: light.dir, dist: <span class="t-t">Infinity</span>, E: light.color };
+  <span class="t-k">var</span> v = <span class="t-f">sub</span>(light.pos, p), dist = <span class="t-f">length</span>(v);
+  <span class="t-k">return</span> { toL: <span class="t-f">div</span>(v, dist), dist: dist, E: <span class="t-f">div</span>(light.power, dist * dist) };
+}
+<span class="t-c">// Lambert + shadows + ambient: the whole of lesson 7 in one function</span>
+<span class="t-k">function</span> <span class="t-f">directLight</span>(scene, hit) {
+  <span class="t-k">var</span> total = scene.ambient.<span class="t-f">slice</span>();
+  <span class="t-k">for</span> (<span class="t-k">var</span> i = <span class="t-n">0</span>; i &lt; scene.lights.length; i++) {
+    <span class="t-k">var</span> L = <span class="t-f">lightAt</span>(scene.lights[i], hit.p);
+    <span class="t-k">var</span> cosine = <span class="t-t">Math</span>.<span class="t-f">max</span>(<span class="t-n">0</span>, <span class="t-f">dot</span>(hit.n, L.toL));
+    <span class="t-k">if</span> (cosine &gt; <span class="t-n">0</span> &amp;&amp; !<span class="t-f">inShadow</span>(scene, hit.p, hit.n, L.toL, L.dist)) total = <span class="t-f">add</span>(total, <span class="t-f">mul</span>(L.E, cosine));
+  }
+  <span class="t-k">return</span> <span class="t-f">mul</span>(<span class="t-f">albedoAt</span>(hit.obj, hit.p), total);
+}
+<span class="t-k">var</span> FLOOR = { type: <span class="t-s">'plane'</span>, point: [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>], normal: [<span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">0</span>], material: { color: [<span class="t-n">0.8</span>, <span class="t-n">0.8</span>, <span class="t-n">0.8</span>], color2: [<span class="t-n">0.12</span>, <span class="t-n">0.12</span>, <span class="t-n">0.14</span>], checker: <span class="t-n">0.7</span> } };
+<span class="t-k">var</span> SUN = { dir: SUN_DIR, color: [<span class="t-n">1.0</span>, <span class="t-n">0.95</span>, <span class="t-n">0.85</span>] };
+
+<span class="t-c">// ---------- the mirror scene ----------</span>
+<span class="t-k">var</span> scene = { ambient: [<span class="t-n">0.1</span>, <span class="t-n">0.12</span>, <span class="t-n">0.17</span>], lights: [SUN], objects: [
+  FLOOR,
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">1.0</span>, <span class="t-n">0.75</span>, -<span class="t-n">0.5</span>], radius: <span class="t-n">0.75</span>, material: { color: [<span class="t-n">0.95</span>, <span class="t-n">0.95</span>, <span class="t-n">0.95</span>], mirror: <span class="t-n">0.92</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0.95</span>, <span class="t-n">0.6</span>, <span class="t-n">0.05</span>], radius: <span class="t-n">0.6</span>, material: { color: [<span class="t-n">1.0</span>, <span class="t-n">0.76</span>, <span class="t-n">0.33</span>], mirror: <span class="t-n">1</span> } },
+  { type: <span class="t-s">'sphere'</span>, center: [<span class="t-n">0.25</span>, <span class="t-n">0.35</span>, -<span class="t-n">1.55</span>], radius: <span class="t-n">0.35</span>, material: { color: [<span class="t-n">0.85</span>, <span class="t-n">0.15</span>, <span class="t-n">0.1</span>] } },
+  { type: <span class="t-s">'sphere'</span>, center: [-<span class="t-n">0.05</span>, <span class="t-n">0.22</span>, <span class="t-n">0.95</span>], radius: <span class="t-n">0.22</span>, material: { color: [<span class="t-n">0.15</span>, <span class="t-n">0.35</span>, <span class="t-n">0.85</span>] } },
+] };
+<span class="t-k">var</span> cam = <span class="t-f">makeCamera</span>([<span class="t-n">0</span>, <span class="t-n">1.3</span>, <span class="t-n">4.2</span>], [<span class="t-n">0</span>, <span class="t-n">0.55</span>, <span class="t-n">0</span>], <span class="t-n">42</span>);
+</pre></details><div class="cb-body"><div class="cb-left"><div class="ed"><div class="ed-gut" style="height: 360px;"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div></div><div class="ed-scroll"><div class="ed-layer" style="height: 360px; width: max(100%, 617px);"><div class="ed-band" style="display: none; top: -9px;"></div><pre class="ed-hl"><span class="t-k">function</span> <span class="t-f">trace</span>(scene, o, d, depth) {
+  <span class="t-c">// TODO 1: if depth &gt; MAX_DEPTH, return black</span>
+  <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+  <span class="t-k">if</span> (!hit) <span class="t-k">return</span> <span class="t-f">sky</span>(d);
+  <span class="t-k">var</span> m = hit.obj.material;
+  <span class="t-k">var</span> local = <span class="t-f">directLight</span>(scene, hit);
+  <span class="t-c">// TODO 2: if m.mirror, reflect d around hit.n, trace that ray from</span>
+  <span class="t-c">//         hit.p + hit.n * EPS with depth + 1, and blend:</span>
+  <span class="t-c">//         (1 - m.mirror) * local + m.mirror * (m.color ⊙ reflected)</span>
+  <span class="t-k">return</span> local;
+}
+
+<span class="t-f">render</span>(<span class="t-k">function</span> (x, y) {
+  <span class="t-k">var</span> ray = <span class="t-f">cameraRay</span>(cam, x, y);
+  <span class="t-k">return</span> <span class="t-f">trace</span>(scene, ray.o, ray.d, <span class="t-n">0</span>);
+}, { gamma: <span class="t-t">true</span> });
+</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div></div></div><div class="asm" style="display: none;"><pre class="hl asm-code"><span class="t-k">function</span> <span class="t-f">trace</span>(scene, o, d, depth) {
+  <button class="asm-slot empty" data-k="0"><span class="asm-n">1</span><span class="asm-empty">tap to choose</span></button>
+  <span class="t-k">var</span> hit = <span class="t-f">intersect</span>(scene, o, d);
+  <span class="t-k">if</span> (!hit) <span class="t-k">return</span> <span class="t-f">sky</span>(d);
+  <span class="t-k">var</span> m = hit.obj.material;
+  <span class="t-k">var</span> local = <span class="t-f">directLight</span>(scene, hit);
+  <button class="asm-slot empty" data-k="1"><span class="asm-n">2</span><span class="asm-empty">tap to choose</span></button>
+}
+
+<span class="t-f">render</span>(<span class="t-k">function</span> (x, y) {
+  <span class="t-k">var</span> ray = <span class="t-f">cameraRay</span>(cam, x, y);
+  <span class="t-k">return</span> <span class="t-f">trace</span>(scene, ray.o, ray.d, <span class="t-n">0</span>);
+}, { gamma: <span class="t-t">true</span> });</pre><div class="asm-menu"></div></div></div><div class="cb-right"><div class="cb-out"><canvas class="cb-canvas"></canvas></div><div class="cb-coord">canvas 320 × 180 · x 0…319 → right, y 0…179 ↓ down · hover to inspect</div><div class="cb-status">Press Run (or ⌘ + Enter).</div></div></div><div class="cb-bar"><button class="btn pri">▶ Run <kbd>⌘↵</kbd></button><button class="btn">■ Stop</button><button class="btn">Hint (3 left)</button><button class="btn">Show solution</button><button class="btn ghost">Reset</button></div><div class="cb-hints"></div><div class="cb-console"></div></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">A ray going in direction d = (0.6, −0.8, 0) hits a floor with normal n = (0, 1, 0). Where does it go next?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>(−0.6, 0.8, 0)</span></button><button class="opt"><span class="mk">B</span><span>(0.6, 0.8, 0)</span></button><button class="opt"><span class="mk">C</span><span>(0.6, −0.8, 0)</span></button><button class="opt"><span class="mk">D</span><span>(0, 1, 0)</span></button></div><div class="explain prose"></div></div><div class="b-quiz"><div class="co-k">Check yourself</div><div class="q">Two mirrors face each other and a ray bounces between them forever. What does the depth limit do?</div><div class="opts"><button class="opt"><span class="mk">A</span><span>It makes the mirrors less shiny</span></button><button class="opt"><span class="mk">B</span><span>It stops trace() from calling itself after a fixed number of bounces, so the program ends</span></button><button class="opt"><span class="mk">C</span><span>It moves the ray origin off the surface</span></button></div><div class="explain prose"></div></div><div class="b-recap"><div class="co-k">What you now know</div><ul><li>A mirror keeps the sideways part of a ray and flips the part along the normal: r = d − 2(d · n)n.</li><li>A mirror has no colour of its own; trace() calls itself to find what the mirror sees. That is <button type="button" class="term" data-k="recursion">recursion</button>.</li><li>A depth limit stops the recursion, and the new ray starts a small step EPS off the surface.</li><li>The colour of a shiny surface is a blend: its own shaded colour and what the mirror ray returns.</li></ul></div><div class="b-text prose"><p><b>Next: glass.</b> A mirror sends the ray back. Glass lets most of it through, and bends it on the way. The next lesson has three new ideas, one per section: how a ray bends, how much of the light is reflected instead, and how the two combine into a glass ball.</p></div><div class="l-nav"><a class="btn" href="lessons/shading/">← 7. Light and shadow</a><span class="l-prog">0 / 4 done</span><a class="btn pri" href="lessons/glass/">9. Glass →</a></div></article></main><div class="pop" hidden=""></div>
+
+
+<i style="position: absolute; width: 0px; height: 0px; overflow: hidden; pointer-events: none; color: var(--panel);"></i>
+<script>window.BOOK_SITE={"route":{"kind":"lesson","id":"mirrors-glass"}};</script>
+<script src="assets/book.js?v=e34a7d0d21"></script>
+<script>Course.boot();</script>
+</body>
+</html>

@@ -878,7 +878,7 @@ function refreshSidebar() {
   const lb = $('#langBtn', sideEl);
   if (lb) lb.onclick = () => {
     lang = nextLang();
-    try { localStorage.setItem(cfg.storageKey + '.lang', lang); } catch (e) {}
+    try { localStorage.setItem(cfg.storageKey + '.lang', lang); localStorage.setItem(cfg.storageKey + '.langChosen', '1'); } catch (e) {}
     if (PATHS) { location.href = pathFor(currentRoute()); return; }
     document.documentElement.lang = lang;
     route();

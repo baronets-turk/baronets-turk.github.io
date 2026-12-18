@@ -26,6 +26,14 @@ export function structured({ lang, id, title, lesson }) {
   return ch;
 }
 
+/** On the published site, a page in the first language sends a reader whose browser is set to another of the book's languages to the same page in that language, until the reader picks a language with the button. Never the other way, so crawlers (English browsers) still see every page. */
+function langRedirect(lang, id) {
+  if (lang !== langs[0] || langs.length < 2) return '';
+  const to = Object.fromEntries(langs.slice(1).map(l => [l, SITE_URL + pagePath(l, id)]));
+  const key = JSON.stringify(config.runtime.storageKey + '.langChosen');
+  return `<script>try{if(location.hostname===${JSON.stringify(new URL(SITE_URL).hostname)}&&!localStorage.getItem(${key})){var u=${JSON.stringify(to)}[(navigator.language||'').slice(0,2).toLowerCase()];if(u)location.replace(u+location.hash)}}catch(e){}</script>\n`;
+}
+
 /** The <head> tags that search engines and link previews read: title, description, canonical address, language versions, Open Graph, Twitter card, structured data. */
 export function seoHead({ lang, id, title, description, home, lesson }) {
   const icon = S.icon ? `\n<link rel="icon" href="${S.icon}">` : '';
@@ -33,7 +41,7 @@ export function seoHead({ lang, id, title, description, home, lesson }) {
   const url = SITE_URL + pagePath(lang, id);
   const alt = langs.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE_URL + pagePath(l, id)}">`).join('\n');
   const ld = `\n<script type="application/ld+json">${JSON.stringify(structured({ lang, id, title, lesson }))}</script>`;
-  return `<title>${esc(title)}</title>
+  return `${langRedirect(lang, id)}<title>${esc(title)}</title>
 ${S.analytics ? analytics(S.analytics) + '\n' : ''}${S.verification ? `<meta name="google-site-verification" content="${esc(S.verification)}">\n` : ''}<meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 ${alt}

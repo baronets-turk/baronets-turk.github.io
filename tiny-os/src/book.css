@@ -1,0 +1,23 @@
+.brand .mark{font:600 12.5px var(--mono);flex:none}
+.hero h1{font:600 clamp(40px,6.2vw,72px)/1.02 var(--serif)}
+.hero .sub{max-width:60ch}
+.l-head{margin-bottom:22px}
+.b-widget{isolation:auto}
+.b-text{font:18px/1.65 var(--serif)}
+.d-body .b-text{font-size:17px}
+.o-key-t{font:18px/1.55 var(--serif)}
+.reveal-body{max-width:560px}
+.ctl{gap:10px 22px}
+.readout{line-height:1.6;min-height:3.2em}
+@media(max-width:600px){.b-text{font-size:17.5px}}
+
+body.print{font:10.5pt/1.5 var(--serif);--panel:#f6f6f4}
+.print .pg-title h1{font:600 38pt/1.05 var(--serif)}
+.print .pg-toc .tn{font-variant:normal}
+.print .pg-toc .tp{font-variant-numeric:normal}
+.print .pc-title{margin:10pt 0 14pt}
+.print .b-text{font-size:10.5pt}
+.print .d-body .b-text{font-size:10pt}
+.print .o-key-t{font-size:10.5pt}
+.print .readout{display:block;min-height:0;font-size:8.5pt}
+.print .pa-list b{min-width:4em}

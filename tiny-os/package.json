@@ -1,0 +1,8 @@
+{
+  "name": "os-book",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
